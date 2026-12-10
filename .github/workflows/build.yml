@@ -82,3 +82,25 @@ jobs:
               --title "PLA Store $TAG" \
               --notes-file CATATAN-RILIS.md
           fi
+
+      # Jalur katalog aplikasi repo privat: APK yang sudah dititipkan di
+      # katalog-apk/ diterbitkan sebagai aset Release publik repo ini.
+      - name: Publish katalog APK aplikasi privat
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          terbit() {
+            TAG="$1"; JUDUL="$2"; BERKAS="$3"; CATATAN="$4"
+            if [ ! -f "$BERKAS" ]; then cat "$BERKAS".part* > "$BERKAS"; fi
+            if [ ! -s "$BERKAS" ]; then echo "Lewati $TAG: $BERKAS kosong"; return; fi
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "$BERKAS" --clobber
+            else
+              gh release create "$TAG" "$BERKAS" --title "$JUDUL" --notes-file "$CATATAN"
+            fi
+          }
+          terbit "mata-netra-v1.2.3" "PLA Mata Netra v1.2.3" \
+            "katalog-apk/PLA-Mata-Netra-v1.2.3.apk" "katalog-apk/mata-netra-CATATAN.md"
+          terbit "tap-tap-layar-v1.0.17" "Tap-Tap Layar v1.0.17" \
+            "katalog-apk/Tap-Tap-Layar-v1.0.17.apk" "katalog-apk/tap-tap-CATATAN.md"
