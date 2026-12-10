@@ -1,0 +1,363 @@
+package id.pla.store
+
+import kotlin.math.roundToLong
+
+/**
+ * Logika murni PLA Store: parsing manifes katalog, pemilihan varian
+ * 32-bit/64-bit, perbandingan versi, kata tombol per keadaan,
+ * pemeriksaan sidik jari, dan teks kemajuan unduhan.
+ * Tidak bergantung pada Android agar bisa diuji unit di komputer.
+ */
+
+data class Varian(
+    val label: String,
+    val abi: String,
+    val repo: String,
+    val status: String,
+    val versionName: String,
+    val versionCode: Long,
+    val ukuranByte: Long,
+    val url: String
+) {
+    val sudahTerbit: Boolean get() = status == "terbit" && url.isNotBlank()
+}
+
+data class Aplikasi(
+    val nama: String,
+    val packageName: String,
+    val repo: String,
+    val catatan: String,
+    val ikonUrl: String,
+    val varian: List<Varian>
+)
+
+data class Katalog(
+    val versiKatalog: Int,
+    val diperbarui: String,
+    val sidikJariWajib: String,
+    val aplikasi: List<Aplikasi>
+)
+
+enum class Keadaan {
+    BELUM_TERBIT,
+    TIDAK_TERSEDIA_UNTUK_HP_INI,
+    BELUM_TERPASANG,
+    ADA_PEMBARUAN,
+    SUDAH_TERBARU
+}
+
+object StoreLogic {
+
+    const val SIDIK_JARI_PLA =
+        "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F"
+
+    // ---------- Pemilihan varian (memori cerdas) ----------
+
+    private fun cocokUntukHp(varian: Varian, perangkat64Bit: Boolean): Boolean = when (varian.abi) {
+        "arm64-v8a" -> perangkat64Bit
+        "armeabi-v7a", "universal" -> true
+        else -> true
+    }
+
+    /**
+     * Memilih berkas yang tepat untuk HP pengguna secara otomatis.
+     * HP 64-bit: utamakan 64-bit, lalu universal, lalu 32-bit.
+     * HP 32-bit: utamakan 32-bit, lalu universal; berkas 64-bit tidak
+     * pernah disajikan karena pasti gagal pasang.
+     * Varian terakhir yang berhasil terpasang (memori cerdas) dihormati
+     * selama masih cocok untuk HP ini.
+     */
+    fun pilihVarian(aplikasi: Aplikasi, perangkat64Bit: Boolean, labelTerakhir: String?): Varian? {
+        val cocok = aplikasi.varian.filter { cocokUntukHp(it, perangkat64Bit) }
+        if (cocok.isEmpty()) return null
+        if (!labelTerakhir.isNullOrBlank()) {
+            cocok.firstOrNull { it.label == labelTerakhir }?.let { return it }
+        }
+        val urutan = if (perangkat64Bit) {
+            listOf("arm64-v8a", "universal", "armeabi-v7a")
+        } else {
+            listOf("armeabi-v7a", "universal")
+        }
+        for (abi in urutan) {
+            cocok.firstOrNull { it.abi == abi }?.let { return it }
+        }
+        return cocok.first()
+    }
+
+    // ---------- Keadaan dan kata tombol ----------
+
+    fun keadaan(versionCodeTerpasang: Long?, varian: Varian?): Keadaan {
+        if (varian == null) return Keadaan.TIDAK_TERSEDIA_UNTUK_HP_INI
+        if (!varian.sudahTerbit) return Keadaan.BELUM_TERBIT
+        if (versionCodeTerpasang == null) return Keadaan.BELUM_TERPASANG
+        return if (varian.versionCode > versionCodeTerpasang) {
+            Keadaan.ADA_PEMBARUAN
+        } else {
+            Keadaan.SUDAH_TERBARU
+        }
+    }
+
+    /** Kata tombol persis menurut aturan resmi Lutfi. */
+    fun teksTombol(keadaan: Keadaan): String = when (keadaan) {
+        Keadaan.BELUM_TERPASANG -> "Instal aplikasi"
+        Keadaan.ADA_PEMBARUAN -> "Perbarui aplikasi"
+        Keadaan.SUDAH_TERBARU -> "Buka"
+        Keadaan.BELUM_TERBIT -> "Belum diterbitkan"
+        Keadaan.TIDAK_TERSEDIA_UNTUK_HP_INI -> "Belum tersedia untuk HP ini"
+    }
+
+    fun keteranganKeadaan(keadaan: Keadaan): String = when (keadaan) {
+        Keadaan.BELUM_TERPASANG -> "Belum terpasang"
+        Keadaan.ADA_PEMBARUAN -> "Ada pembaruan"
+        Keadaan.SUDAH_TERBARU -> "Sudah terbaru"
+        Keadaan.BELUM_TERBIT -> "Belum diterbitkan di PLA Store"
+        Keadaan.TIDAK_TERSEDIA_UNTUK_HP_INI -> "Belum tersedia untuk HP ini"
+    }
+
+    // ---------- Sidik jari sertifikat ----------
+
+    fun normalisasiSidik(sidik: String): String =
+        sidik.replace(":", "").replace(" ", "").uppercase()
+
+    /**
+     * APK hanya boleh ditawarkan bila SEMUA penandatangannya bersidik jari
+     * persis kunci PLA resmi. Daftar kosong atau satu saja berbeda = tolak.
+     */
+    fun sidikCocok(daftarSidikApk: List<String>, sidikWajib: String = SIDIK_JARI_PLA): Boolean {
+        if (daftarSidikApk.isEmpty()) return false
+        val wajib = normalisasiSidik(sidikWajib)
+        return daftarSidikApk.all { normalisasiSidik(it) == wajib }
+    }
+
+    // ---------- Teks kemajuan unduhan (angka nyata) ----------
+
+    fun formatMB(byte: Long): String {
+        val mb = byte.toDouble() / (1024.0 * 1024.0)
+        val satuDesimal = (mb * 10).roundToLong() / 10.0
+        val teks = if (satuDesimal == satuDesimal.toLong().toDouble()) {
+            satuDesimal.toLong().toString() + ",0"
+        } else {
+            satuDesimal.toString().replace('.', ',')
+        }
+        return "$teks MB"
+    }
+
+    fun formatDurasi(detik: Long): String {
+        if (detik < 60) return "$detik detik"
+        val menit = detik / 60
+        val sisa = detik % 60
+        return if (sisa == 0L) "$menit menit" else "$menit menit $sisa detik"
+    }
+
+    fun persenKemajuan(terunduh: Long, total: Long): Int {
+        if (total <= 0) return 0
+        return ((terunduh * 100) / total).toInt().coerceIn(0, 100)
+    }
+
+    fun teksKemajuan(
+        terunduh: Long,
+        total: Long,
+        detikBerjalan: Long,
+        bytePerDetik: Long
+    ): String {
+        val sb = StringBuilder("Mengunduh")
+        if (total > 0) {
+            sb.append(" ${persenKemajuan(terunduh, total)} persen")
+            sb.append(", ${formatMB(terunduh)} dari ${formatMB(total)}")
+        } else {
+            sb.append(" ${formatMB(terunduh)}")
+        }
+        sb.append(", berjalan ${formatDurasi(detikBerjalan)}")
+        if (total > 0 && bytePerDetik > 0 && terunduh < total) {
+            val sisaDetik = (total - terunduh) / bytePerDetik
+            sb.append(", perkiraan sisa ${formatDurasi(sisaDetik)}")
+        }
+        if (bytePerDetik > 0) {
+            sb.append(", kecepatan ${formatMB(bytePerDetik)} per detik")
+        }
+        return sb.toString()
+    }
+
+    /** Pengumuman suara hanya pada tonggak 25/50/75/100 persen. */
+    class PenandaKemajuan {
+        private var tonggakTerakhir = 0
+        fun tonggakBaru(persen: Int): Int? {
+            val tonggak = when {
+                persen >= 100 -> 100
+                persen >= 75 -> 75
+                persen >= 50 -> 50
+                persen >= 25 -> 25
+                else -> 0
+            }
+            return if (tonggak > tonggakTerakhir) {
+                tonggakTerakhir = tonggak
+                tonggak
+            } else {
+                null
+            }
+        }
+    }
+
+    // ---------- Parsing manifes katalog ----------
+
+    fun parseKatalog(json: String): Katalog {
+        val root = JsonMini.parse(json) as? Map<*, *>
+            ?: throw IllegalArgumentException("Manifes katalog tidak valid")
+        val daftar = (root["aplikasi"] as? List<*>) ?: emptyList<Any>()
+        val aplikasi = daftar.mapNotNull { item ->
+            val a = item as? Map<*, *> ?: return@mapNotNull null
+            val varianList = (a["varian"] as? List<*>) ?: emptyList<Any>()
+            Aplikasi(
+                nama = a.teks("nama"),
+                packageName = a.teks("package"),
+                repo = a.teks("repo"),
+                catatan = a.teks("catatan"),
+                ikonUrl = a.teks("ikon"),
+                varian = varianList.mapNotNull { vItem ->
+                    val v = vItem as? Map<*, *> ?: return@mapNotNull null
+                    Varian(
+                        label = v.teks("label"),
+                        abi = v.teks("abi"),
+                        repo = v.teks("repo").ifBlank { a.teks("repo") },
+                        status = v.teks("status"),
+                        versionName = v.teks("versionName"),
+                        versionCode = v.angka("versionCode"),
+                        ukuranByte = v.angka("ukuranByte"),
+                        url = v.teks("url")
+                    )
+                }
+            )
+        }
+        return Katalog(
+            versiKatalog = root.angka("versiKatalog").toInt(),
+            diperbarui = root.teks("diperbarui"),
+            sidikJariWajib = root.teks("sidikJariWajib").ifBlank { SIDIK_JARI_PLA },
+            aplikasi = aplikasi
+        )
+    }
+
+    private fun Map<*, *>.teks(kunci: String): String = (this[kunci] as? String) ?: ""
+    private fun Map<*, *>.angka(kunci: String): Long = when (val v = this[kunci]) {
+        is Number -> v.toLong()
+        is String -> v.toLongOrNull() ?: 0L
+        else -> 0L
+    }
+}
+
+/** Parser JSON kecil (objek, larik, teks, angka, boolean, null). */
+object JsonMini {
+    fun parse(json: String): Any? {
+        val p = Parser(json)
+        val hasil = p.nilai()
+        p.lewatiSpasi()
+        if (!p.selesai()) throw IllegalArgumentException("JSON berlebih di posisi ${p.pos}")
+        return hasil
+    }
+
+    private class Parser(private val s: String) {
+        var pos = 0
+        fun selesai(): Boolean = pos >= s.length
+        fun lewatiSpasi() {
+            while (pos < s.length && s[pos].isWhitespace()) pos++
+        }
+
+        fun nilai(): Any? {
+            lewatiSpasi()
+            if (selesai()) throw IllegalArgumentException("JSON kosong")
+            return when (s[pos]) {
+                '{' -> objek()
+                '[' -> larik()
+                '"' -> teks()
+                't' -> { kata("true"); true }
+                'f' -> { kata("false"); false }
+                'n' -> { kata("null"); null }
+                else -> angka()
+            }
+        }
+
+        private fun kata(k: String) {
+            if (!s.startsWith(k, pos)) throw IllegalArgumentException("JSON tidak valid di posisi $pos")
+            pos += k.length
+        }
+
+        private fun objek(): Map<String, Any?> {
+            pos++ // {
+            val hasil = LinkedHashMap<String, Any?>()
+            lewatiSpasi()
+            if (!selesai() && s[pos] == '}') { pos++; return hasil }
+            while (true) {
+                lewatiSpasi()
+                val kunci = teks()
+                lewatiSpasi()
+                if (selesai() || s[pos] != ':') throw IllegalArgumentException("Tanda : hilang di posisi $pos")
+                pos++
+                hasil[kunci] = nilai()
+                lewatiSpasi()
+                if (selesai()) throw IllegalArgumentException("Objek JSON tidak ditutup")
+                when (s[pos]) {
+                    ',' -> pos++
+                    '}' -> { pos++; return hasil }
+                    else -> throw IllegalArgumentException("JSON tidak valid di posisi $pos")
+                }
+            }
+        }
+
+        private fun larik(): List<Any?> {
+            pos++ // [
+            val hasil = mutableListOf<Any?>()
+            lewatiSpasi()
+            if (!selesai() && s[pos] == ']') { pos++; return hasil }
+            while (true) {
+                hasil.add(nilai())
+                lewatiSpasi()
+                if (selesai()) throw IllegalArgumentException("Larik JSON tidak ditutup")
+                when (s[pos]) {
+                    ',' -> pos++
+                    ']' -> { pos++; return hasil }
+                    else -> throw IllegalArgumentException("JSON tidak valid di posisi $pos")
+                }
+            }
+        }
+
+        private fun teks(): String {
+            if (selesai() || s[pos] != '"') throw IllegalArgumentException("Teks JSON diharapkan di posisi $pos")
+            pos++
+            val sb = StringBuilder()
+            while (pos < s.length) {
+                val c = s[pos++]
+                when (c) {
+                    '"' -> return sb.toString()
+                    '\\' -> {
+                        if (pos >= s.length) break
+                        when (val e = s[pos++]) {
+                            '"' -> sb.append('"')
+                            '\\' -> sb.append('\\')
+                            '/' -> sb.append('/')
+                            'b' -> sb.append('\b')
+                            'f' -> sb.append('\u000C')
+                            'n' -> sb.append('\n')
+                            'r' -> sb.append('\r')
+                            't' -> sb.append('\t')
+                            'u' -> {
+                                val hex = s.substring(pos, minOf(pos + 4, s.length))
+                                sb.append(hex.toInt(16).toChar())
+                                pos += 4
+                            }
+                            else -> sb.append(e)
+                        }
+                    }
+                    else -> sb.append(c)
+                }
+            }
+            throw IllegalArgumentException("Teks JSON tidak ditutup")
+        }
+
+        private fun angka(): Number {
+            val mulai = pos
+            while (pos < s.length && s[pos] in "-+0123456789.eE") pos++
+            val teksAngka = s.substring(mulai, pos)
+            return teksAngka.toLongOrNull() ?: teksAngka.toDoubleOrNull()
+                ?: throw IllegalArgumentException("Angka JSON tidak valid: $teksAngka")
+        }
+    }
+}

@@ -1,0 +1,187 @@
+package id.pla.store
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class StoreLogicTest {
+
+    private val katalogContoh = """
+        {
+          "versiKatalog": 1,
+          "diperbarui": "11 Desember 2026",
+          "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
+          "aplikasi": [
+            {
+              "nama": "pla-Manager",
+              "package": "com.pla.manajer",
+              "repo": "pla-Manager",
+              "catatan": "pla-Manager update kali ini: pemutar musik diperbaiki.",
+              "ikon": "",
+              "varian": [
+                {"label": "64-bit", "abi": "arm64-v8a", "repo": "pla-Manager",
+                 "status": "terbit", "versionName": "1.4.0", "versionCode": 10020,
+                 "ukuranByte": 70540026,
+                 "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.0/pla-manager-64bit.apk"},
+                {"label": "32-bit", "abi": "armeabi-v7a", "repo": "pla-Manager-C30",
+                 "status": "terbit", "versionName": "1.4.0", "versionCode": 10020,
+                 "ukuranByte": 36500000,
+                 "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.0/pla-manager-32bit.apk"}
+              ]
+            },
+            {
+              "nama": "PLA Game",
+              "package": "com.pla.game",
+              "repo": "pla-game",
+              "catatan": "PLA Game update kali ini: belum diterbitkan di PLA Store.",
+              "ikon": "",
+              "varian": [
+                {"label": "Universal", "abi": "universal", "repo": "pla-game",
+                 "status": "belum_diterbitkan", "versionName": "1.0", "versionCode": 1,
+                 "ukuranByte": 0, "url": ""}
+              ]
+            }
+          ]
+        }
+    """.trimIndent()
+
+    @Test
+    fun parsingManifesBerhasil() {
+        val katalog = StoreLogic.parseKatalog(katalogContoh)
+        assertEquals(1, katalog.versiKatalog)
+        assertEquals(2, katalog.aplikasi.size)
+        val manajer = katalog.aplikasi[0]
+        assertEquals("pla-Manager", manajer.nama)
+        assertEquals("com.pla.manajer", manajer.packageName)
+        assertEquals(2, manajer.varian.size)
+        assertEquals("64-bit", manajer.varian[0].label)
+        assertEquals(10020L, manajer.varian[0].versionCode)
+        assertTrue(manajer.varian[0].sudahTerbit)
+        assertFalse(katalog.aplikasi[1].varian[0].sudahTerbit)
+        assertEquals(StoreLogic.SIDIK_JARI_PLA, katalog.sidikJariWajib)
+    }
+
+    @Test
+    fun hp64BitMendapatBerkas64Bit() {
+        val manajer = StoreLogic.parseKatalog(katalogContoh).aplikasi[0]
+        val varian = StoreLogic.pilihVarian(manajer, perangkat64Bit = true, labelTerakhir = null)
+        assertEquals("64-bit", varian?.label)
+    }
+
+    @Test
+    fun hp32BitMendapatBerkas32Bit() {
+        val manajer = StoreLogic.parseKatalog(katalogContoh).aplikasi[0]
+        val varian = StoreLogic.pilihVarian(manajer, perangkat64Bit = false, labelTerakhir = null)
+        assertEquals("32-bit", varian?.label)
+    }
+
+    @Test
+    fun memoriCerdasMenghormatiVarianTerakhirYangCocok() {
+        val manajer = StoreLogic.parseKatalog(katalogContoh).aplikasi[0]
+        val varian = StoreLogic.pilihVarian(manajer, perangkat64Bit = true, labelTerakhir = "32-bit")
+        assertEquals("32-bit", varian?.label)
+    }
+
+    @Test
+    fun hp32BitTidakPernahDisajikanBerkas64Bit() {
+        val hanya64 = Aplikasi(
+            nama = "Contoh", packageName = "com.contoh", repo = "contoh",
+            catatan = "", ikonUrl = "",
+            varian = listOf(
+                Varian("64-bit", "arm64-v8a", "contoh", "terbit", "2.0", 20, 1000, "https://x/y.apk")
+            )
+        )
+        assertNull(StoreLogic.pilihVarian(hanya64, perangkat64Bit = false, labelTerakhir = null))
+        assertEquals(
+            Keadaan.TIDAK_TERSEDIA_UNTUK_HP_INI,
+            StoreLogic.keadaan(null, null)
+        )
+    }
+
+    @Test
+    fun varianUniversalUntukSemuaHp() {
+        val game = StoreLogic.parseKatalog(katalogContoh).aplikasi[1]
+        assertEquals(
+            "Universal",
+            StoreLogic.pilihVarian(game, perangkat64Bit = true, labelTerakhir = null)?.label
+        )
+        assertEquals(
+            "Universal",
+            StoreLogic.pilihVarian(game, perangkat64Bit = false, labelTerakhir = null)?.label
+        )
+    }
+
+    @Test
+    fun perbandinganVersionCodeMenentukanKeadaan() {
+        val varian = Varian(
+            "Universal", "universal", "r", "terbit", "2.0", 20, 1000, "https://x/y.apk"
+        )
+        assertEquals(Keadaan.BELUM_TERPASANG, StoreLogic.keadaan(null, varian))
+        assertEquals(Keadaan.ADA_PEMBARUAN, StoreLogic.keadaan(19, varian))
+        assertEquals(Keadaan.SUDAH_TERBARU, StoreLogic.keadaan(20, varian))
+        assertEquals(Keadaan.SUDAH_TERBARU, StoreLogic.keadaan(21, varian))
+        val belumTerbit = varian.copy(status = "belum_diterbitkan", url = "")
+        assertEquals(Keadaan.BELUM_TERBIT, StoreLogic.keadaan(null, belumTerbit))
+        assertEquals(Keadaan.BELUM_TERBIT, StoreLogic.keadaan(1, belumTerbit))
+    }
+
+    @Test
+    fun kataTombolPersisPerKeadaan() {
+        assertEquals("Instal aplikasi", StoreLogic.teksTombol(Keadaan.BELUM_TERPASANG))
+        assertEquals("Perbarui aplikasi", StoreLogic.teksTombol(Keadaan.ADA_PEMBARUAN))
+        assertEquals("Buka", StoreLogic.teksTombol(Keadaan.SUDAH_TERBARU))
+        assertEquals("Sudah terbaru", StoreLogic.keteranganKeadaan(Keadaan.SUDAH_TERBARU))
+    }
+
+    @Test
+    fun sidikJariResmiDiterima() {
+        assertTrue(StoreLogic.sidikCocok(listOf(StoreLogic.SIDIK_JARI_PLA)))
+        // Tanpa kolon dan huruf kecil tetap sama.
+        assertTrue(
+            StoreLogic.sidikCocok(
+                listOf(StoreLogic.SIDIK_JARI_PLA.replace(":", "").lowercase())
+            )
+        )
+    }
+
+    @Test
+    fun sidikJariTidakCocokDitolak() {
+        val palsu = "AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:" +
+            "AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99"
+        assertFalse(StoreLogic.sidikCocok(listOf(palsu)))
+        // Satu penandatangan resmi + satu asing tetap ditolak.
+        assertFalse(StoreLogic.sidikCocok(listOf(StoreLogic.SIDIK_JARI_PLA, palsu)))
+        // Tanpa penandatangan ditolak.
+        assertFalse(StoreLogic.sidikCocok(emptyList()))
+    }
+
+    @Test
+    fun teksKemajuanBerisiAngkaNyata() {
+        val teks = StoreLogic.teksKemajuan(
+            terunduh = 13_000_000,
+            total = 48_234_496, // 46,0 MB
+            detikBerjalan = 8,
+            bytePerDetik = 1_600_000
+        )
+        assertTrue(teks.contains("persen"))
+        assertTrue(teks.contains("dari 46,0 MB"))
+        assertTrue(teks.contains("berjalan 8 detik"))
+        assertTrue(teks.contains("perkiraan sisa"))
+        assertTrue(teks.contains("kecepatan"))
+        assertEquals("12,4 MB", StoreLogic.formatMB(13_000_000))
+    }
+
+    @Test
+    fun pengumumanHanyaPadaTonggak25Persen() {
+        val penanda = StoreLogic.PenandaKemajuan()
+        assertNull(penanda.tonggakBaru(10))
+        assertEquals(25, penanda.tonggakBaru(26))
+        assertNull(penanda.tonggakBaru(30))
+        assertEquals(50, penanda.tonggakBaru(50))
+        assertEquals(75, penanda.tonggakBaru(80))
+        assertEquals(100, penanda.tonggakBaru(100))
+        assertNull(penanda.tonggakBaru(100))
+    }
+}

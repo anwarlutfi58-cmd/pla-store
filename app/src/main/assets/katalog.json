@@ -1,0 +1,188 @@
+{
+    "aplikasi": [
+        {
+            "catatan": "pla-Manager update kali ini: belum diterbitkan di PLA Store. Berkas 64-bit untuk Samsung dan 32-bit untuk Realme C30 akan bisa diinstal dan diperbarui dari toko setelah rilis resminya diterbitkan di GitHub Releases.",
+            "ikon": "",
+            "nama": "pla-Manager",
+            "package": "com.pla.manajer",
+            "repo": "pla-Manager",
+            "varian": [
+                {
+                    "abi": "arm64-v8a",
+                    "label": "64-bit",
+                    "repo": "pla-Manager",
+                    "status": "belum_diterbitkan",
+                    "ukuranByte": 0,
+                    "url": "",
+                    "versionCode": 14,
+                    "versionName": "1.3.2"
+                },
+                {
+                    "abi": "armeabi-v7a",
+                    "label": "32-bit",
+                    "repo": "pla-Manager-C30",
+                    "status": "belum_diterbitkan",
+                    "ukuranByte": 0,
+                    "url": "",
+                    "versionCode": 14,
+                    "versionName": "1.3.2"
+                }
+            ]
+        },
+        {
+            "catatan": "PLA Game update kali ini: belum diterbitkan di PLA Store. Aplikasi ini akan bisa diinstal dan diperbarui dari toko setelah rilis resminya diterbitkan di GitHub Releases.",
+            "ikon": "",
+            "nama": "PLA Game",
+            "package": "com.pla.game",
+            "repo": "pla-game",
+            "varian": [
+                {
+                    "abi": "universal",
+                    "label": "Universal",
+                    "repo": "pla-game",
+                    "status": "belum_diterbitkan",
+                    "ukuranByte": 0,
+                    "url": "",
+                    "versionCode": 1,
+                    "versionName": "1.0"
+                }
+            ]
+        },
+        {
+            "catatan": "PLA Player update kali ini: belum diterbitkan di PLA Store. Aplikasi ini akan bisa diinstal dan diperbarui dari toko setelah rilis resminya diterbitkan di GitHub Releases.",
+            "ikon": "",
+            "nama": "PLA Player",
+            "package": "com.pla.player",
+            "repo": "pla-player",
+            "varian": [
+                {
+                    "abi": "universal",
+                    "label": "Universal",
+                    "repo": "pla-player",
+                    "status": "belum_diterbitkan",
+                    "ukuranByte": 0,
+                    "url": "",
+                    "versionCode": 1,
+                    "versionName": "1.0"
+                }
+            ]
+        },
+        {
+            "catatan": "PLA Voice Keyboard update kali ini: belum diterbitkan di PLA Store. Aplikasi ini akan bisa diinstal dan diperbarui dari toko setelah rilis resminya diterbitkan di GitHub Releases.",
+            "ikon": "",
+            "nama": "PLA Voice Keyboard",
+            "package": "com.pla.voice",
+            "repo": "pla-voice-keyboard",
+            "varian": [
+                {
+                    "abi": "universal",
+                    "label": "Universal",
+                    "repo": "pla-voice-keyboard",
+                    "status": "belum_diterbitkan",
+                    "ukuranByte": 0,
+                    "url": "",
+                    "versionCode": 1,
+                    "versionName": "1.0"
+                }
+            ]
+        },
+        {
+            "catatan": "TTS2 update kali ini: belum diterbitkan di PLA Store. Aplikasi ini akan bisa diinstal dan diperbarui dari toko setelah rilis resminya diterbitkan di GitHub Releases.",
+            "ikon": "",
+            "nama": "TTS2",
+            "package": "com.pla.tts",
+            "repo": "tts2",
+            "varian": [
+                {
+                    "abi": "universal",
+                    "label": "Universal",
+                    "repo": "tts2",
+                    "status": "belum_diterbitkan",
+                    "ukuranByte": 0,
+                    "url": "",
+                    "versionCode": 3,
+                    "versionName": "1.2.0"
+                }
+            ]
+        },
+        {
+            "catatan": "PLA Installer update kali ini: belum diterbitkan di PLA Store. Aplikasi ini akan bisa diinstal dan diperbarui dari toko setelah rilis resminya diterbitkan di GitHub Releases.",
+            "ikon": "",
+            "nama": "PLA Installer",
+            "package": "id.pla.installer",
+            "repo": "pla-installer",
+            "varian": [
+                {
+                    "abi": "universal",
+                    "label": "Universal",
+                    "repo": "pla-installer",
+                    "status": "belum_diterbitkan",
+                    "ukuranByte": 0,
+                    "url": "",
+                    "versionCode": 1,
+                    "versionName": "1.0.0"
+                }
+            ]
+        },
+        {
+            "catatan": "PLA Room Player update kali ini: belum diterbitkan di PLA Store. Aplikasi ini akan bisa diinstal dan diperbarui dari toko setelah rilis resminya diterbitkan di GitHub Releases.",
+            "ikon": "",
+            "nama": "PLA Room Player",
+            "package": "com.pla.roomplayer",
+            "repo": "pla-room-player",
+            "varian": [
+                {
+                    "abi": "universal",
+                    "label": "Universal",
+                    "repo": "pla-room-player",
+                    "status": "belum_diterbitkan",
+                    "ukuranByte": 0,
+                    "url": "",
+                    "versionCode": 1,
+                    "versionName": "1.0"
+                }
+            ]
+        },
+        {
+            "catatan": "PLA Mata Netra update kali ini: belum diterbitkan di PLA Store. Aplikasi ini akan bisa diinstal dan diperbarui dari toko setelah rilis resminya diterbitkan untuk toko.",
+            "ikon": "",
+            "nama": "PLA Mata Netra",
+            "package": "com.pla.smartvision",
+            "repo": "Smart-Vision",
+            "varian": [
+                {
+                    "abi": "universal",
+                    "label": "Universal",
+                    "repo": "Smart-Vision",
+                    "status": "belum_diterbitkan",
+                    "ukuranByte": 0,
+                    "url": "",
+                    "versionCode": 5,
+                    "versionName": "1.2.0"
+                }
+            ]
+        },
+        {
+            "catatan": "Tap-Tap Layar update kali ini: belum diterbitkan di PLA Store. Aplikasi ini akan bisa diinstal dan diperbarui dari toko setelah rilis resminya diterbitkan untuk toko.",
+            "ikon": "",
+            "nama": "Tap-Tap Layar",
+            "package": "com.pla.humantap",
+            "repo": "tap-tap-layar",
+            "varian": [
+                {
+                    "abi": "universal",
+                    "label": "Universal",
+                    "repo": "tap-tap-layar",
+                    "status": "belum_diterbitkan",
+                    "ukuranByte": 0,
+                    "url": "",
+                    "versionCode": 1,
+                    "versionName": "1.0.0"
+                }
+            ]
+        }
+    ],
+    "diperbarui": "11 Desember 2026",
+    "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
+    "versiKatalog": 1
+}
