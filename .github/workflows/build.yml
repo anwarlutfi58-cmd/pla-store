@@ -35,7 +35,11 @@ jobs:
           printf '%s' "$PLA_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pla-release.p12"
 
       - name: Test and build signed release APK
-        run: gradle testDebugUnitTest assembleRelease --stacktrace --no-daemon
+        run: |
+          export PLA_VERSION_CODE=$((10000 + GITHUB_RUN_NUMBER))
+          export PLA_VERSION_NAME="1.0.$GITHUB_RUN_NUMBER"
+          echo "Versi PLA Store: $PLA_VERSION_NAME (versionCode $PLA_VERSION_CODE)"
+          gradle testDebugUnitTest assembleRelease --stacktrace --no-daemon
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -43,8 +47,6 @@ jobs:
           PLA_KEYSTORE_PASSWORD: ${{ secrets.PLA_KEYSTORE_PASSWORD }}
           PLA_KEY_ALIAS: ${{ secrets.PLA_KEY_ALIAS }}
           PLA_KEY_PASSWORD: ${{ secrets.PLA_KEY_PASSWORD }}
-          PLA_VERSION_CODE: ${{ 10000 + github.run_number }}
-          PLA_VERSION_NAME: 1.0.${{ github.run_number }}
 
       - name: Verify signing certificate fingerprint
         run: |
