@@ -7,9 +7,20 @@
          dari toko ini (Android 12+, syarat installer-of-record). -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Toko ini milik Lutfi sendiri (bukan untuk Google Play Store):
+         izin ini membuat toko bisa mendeteksi aplikasi terpasang apa pun
+         yang kelak masuk katalog, tanpa harus memperbarui toko dulu.
+         Tanpa izin ini, sejak Android 11 toko hanya bisa melihat paket
+         di daftar <queries> di bawah — aplikasi katalog baru yang belum
+         terdaftar di sana akan dikira belum terpasang dan tombolnya
+         tetap "Instal aplikasi" walau sudah diperbarui (cacat Nusantara
+         AI, 12 Des 2026). -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 
     <!-- Paket aplikasi katalog yang perlu dilihat toko untuk memeriksa
-         versi terpasang dan membuka aplikasi. -->
+         versi terpasang dan membuka aplikasi. Daftar ini tetap dijaga
+         lengkap (CI gagal bila ada paket katalog yang belum tercakup),
+         sebagai lapis kedua di samping QUERY_ALL_PACKAGES. -->
     <queries>
         <package android:name="com.pla.manajer" />
         <package android:name="com.pla.game" />
@@ -20,6 +31,7 @@
         <package android:name="com.pla.roomplayer" />
         <package android:name="com.pla.smartvision" />
         <package android:name="com.pla.humantap" />
+        <package android:name="com.lutfi.nusantaraai" />
     </queries>
 
     <application

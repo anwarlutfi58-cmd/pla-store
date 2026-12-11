@@ -128,6 +128,23 @@ class StoreLogicTest {
     }
 
     @Test
+    fun nusantaraAiTerpasangSamaDenganKatalogBerbunyiBuka() {
+        // Kasus nyata 12 Des 2026: Nusantara AI v1.0.31 (versionCode 31)
+        // sudah terpasang dan sama dengan katalog. Begitu paketnya
+        // terdeteksi (QUERY_ALL_PACKAGES + <queries>), keadaannya
+        // SUDAH_TERBARU: tombol daftar "Buka", detail Uninstall + Buka,
+        // bukan "Instal aplikasi".
+        val varian = Varian(
+            "Universal", "universal", "Nusantara", "terbit", "1.0.31", 31, 1000,
+            "https://x/nusantara.apk"
+        )
+        val keadaan = StoreLogic.keadaan(31, varian)
+        assertEquals(Keadaan.SUDAH_TERBARU, keadaan)
+        assertEquals("Buka", StoreLogic.teksTombol(keadaan))
+        assertEquals(listOf("Uninstall", "Buka"), StoreLogic.tombolDetail(keadaan))
+    }
+
+    @Test
     fun kataTombolPersisPerKeadaan() {
         assertEquals("Instal aplikasi", StoreLogic.teksTombol(Keadaan.BELUM_TERPASANG))
         assertEquals("Perbarui aplikasi", StoreLogic.teksTombol(Keadaan.ADA_PEMBARUAN))

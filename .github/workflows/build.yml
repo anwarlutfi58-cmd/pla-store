@@ -14,6 +14,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Anti-kambuh cacat 12 Des 2026: Nusantara AI sudah terpasang dan
+      # diperbarui dari toko, tetapi tombolnya tetap "Instal aplikasi"
+      # karena paketnya belum ada di <queries> manifest toko dan toko
+      # tidak punya QUERY_ALL_PACKAGES, sehingga Android menyembunyikan
+      # paket itu dari toko. Build GAGAL bila izin itu hilang atau ada
+      # paket katalog yang belum tercakup <queries>.
+      - name: Periksa deteksi aplikasi terpasang (queries + QUERY_ALL_PACKAGES)
+        run: |
+          python3 - <<'PY'
+          import json, re, sys
+          manifest = open('app/src/main/AndroidManifest.xml', encoding='utf-8').read()
+          katalog = json.load(open('katalog.json', encoding='utf-8'))
+          queries = set(re.findall(r'<package\s+android:name="([^"]+)"', manifest))
+          masalah = []
+          if 'android.permission.QUERY_ALL_PACKAGES' not in manifest:
+              masalah.append('izin QUERY_ALL_PACKAGES hilang dari AndroidManifest.xml')
+          for aplikasi in katalog['aplikasi']:
+              paket = aplikasi['package']
+              if paket not in queries:
+                  masalah.append(f"paket katalog {paket} ({aplikasi['nama']}) belum ada di <queries> manifest toko")
+          if masalah:
+              print('PEMERIKSAAN GAGAL — toko tidak akan bisa mendeteksi aplikasi terpasang:')
+              for m in masalah:
+                  print(' -', m)
+              sys.exit(1)
+          print(f"OK: QUERY_ALL_PACKAGES ada dan {len(katalog['aplikasi'])} paket katalog semuanya tercakup <queries>.")
+          PY
+
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
