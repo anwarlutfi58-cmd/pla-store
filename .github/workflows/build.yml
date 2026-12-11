@@ -67,7 +67,19 @@ jobs:
           export PLA_VERSION_CODE=$((10000 + GITHUB_RUN_NUMBER))
           export PLA_VERSION_NAME="1.0.$GITHUB_RUN_NUMBER"
           echo "Versi PLA Store: $PLA_VERSION_NAME (versionCode $PLA_VERSION_CODE)"
-          gradle testDebugUnitTest assembleRelease --stacktrace --no-daemon
+          # Maven Central kadang membalas 429 (Too Many Requests) sesaat;
+          # coba lagi beberapa kali sebelum menyatakan build gagal.
+          for percobaan in 1 2 3 4 5 6; do
+            if gradle testDebugUnitTest assembleRelease --stacktrace --no-daemon; then
+              break
+            fi
+            if [ "$percobaan" = "6" ]; then
+              echo "Build gagal sesudah 6 percobaan" >&2
+              exit 1
+            fi
+            echo "Percobaan $percobaan gagal, menunggu 60 detik lalu mencoba lagi..."
+            sleep 60
+          done
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
           ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
