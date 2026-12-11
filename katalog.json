@@ -68,7 +68,7 @@
       ]
     },
     {
-      "catatan": "PLA Voice Keyboard update kali ini: cakupan hapus di panel suara-ke-teks sekarang punya pengaturan sendiri dan tidak lagi mengikuti cakupan hapus saat mengetik. Jadi tombol Hapus (⌫) saat mengetik bisa tetap per karakter, sedangkan hapus di panel suara bisa per kata, per paragraf, atau semua — mengganti yang satu tidak mengubah yang lain. Di pengaturan Aksesibilitas kini ada dua pilihan terpisah: \"Aksi Tombol Hapus (⌫) saat mengetik\" dan \"Cakupan Hapus di Panel Suara\". Selama belum diganti, cakupan panel suara mengikuti nilai yang selama ini tersimpan, jadi tidak ada perubahan mendadak. Tersedia dua berkas terpisah, 64-bit dan 32-bit, dan PLA Store memilihkan yang sesuai dengan HP masing-masing.",
+      "catatan": "PLA Voice Keyboard update kali ini: mengetik kembali secepat sebelum ketik jelajah ditambahkan, tanpa bayangan huruf sebelumnya. Sebabnya ketemu: ketik jelajah (geser lalu angkat, untuk HP yang sentuhannya dicegat pembaca layar) selama ini bisa ikut campur berulang-ulang di HP yang sentuhannya sebenarnya sampai langsung, karena pengamannya dibuka lagi di setiap sesi mengetik baru. Sekarang sekali sentuhan langsung terbukti sampai di HP Anda, ketik jelajah mati permanen di HP itu dan tidak pernah mengganggu lagi. Di HP yang sentuhannya benar-benar dicegat pembaca layar, ketik jelajah tetap bekerja seperti sebelumnya. Di pengaturan Aksesibilitas ada pilihan baru \"Ketik Jelajah (Geser lalu Angkat)\": Otomatis, Selalu aktif, atau Mati. Selain itu, tanda seru otomatis perintah TikTok sekarang juga berlaku untuk \"play\": mengetik play di awal baris komentar TikTok lalu spasi menjadi \"!play\", sama seperti \"!req\" selama ini, supaya request lagu terbaca. Tersedia dua berkas terpisah, 64-bit dan 32-bit, dan PLA Store memilihkan yang sesuai dengan HP masing-masing.",
       "ikon": "",
       "nama": "PLA Voice Keyboard",
       "package": "com.pla.voice",
@@ -79,20 +79,20 @@
           "label": "64-bit",
           "repo": "pla-voice-keyboard",
           "status": "terbit",
-          "ukuranByte": 19077556,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.220/PLA-Voice-Keyboard-64bit-v1.0.220.apk",
-          "versionCode": 10220,
-          "versionName": "1.0.220"
+          "ukuranByte": 19080252,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.222/PLA-Voice-Keyboard-64bit-v1.0.222.apk",
+          "versionCode": 10222,
+          "versionName": "1.0.222"
         },
         {
           "abi": "armeabi-v7a",
           "label": "32-bit",
           "repo": "pla-voice-keyboard",
           "status": "terbit",
-          "ukuranByte": 14325318,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.220/PLA-Voice-Keyboard-32bit-v1.0.220.apk",
-          "versionCode": 10220,
-          "versionName": "1.0.220"
+          "ukuranByte": 14328014,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.222/PLA-Voice-Keyboard-32bit-v1.0.222.apk",
+          "versionCode": 10222,
+          "versionName": "1.0.222"
         }
       ]
     },
@@ -194,5 +194,5 @@
   ],
   "diperbarui": "12 Desember 2026",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
-  "versiKatalog": 7
+  "versiKatalog": 8
 }
