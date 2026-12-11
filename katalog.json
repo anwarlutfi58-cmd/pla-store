@@ -1,188 +1,169 @@
 {
-    "aplikasi": [
+  "aplikasi": [
+    {
+      "catatan": "pla-Manager update kali ini: varian 64-bit untuk HP Samsung dan 32-bit untuk Realme C30 kini diterbitkan lewat GitHub Release supaya bisa diunduh dan diperbarui langsung dari PLA Store tanpa dikirim APK satu-satu lewat chat. Pemutar terakhir di Beranda memulihkan antrean lagu secara utuh dari sumbernya lengkap dengan tombol tutup sesi, judul lagu dibacakan satu kali disertai keterangan \"Lagu X dari N\", mode ulangi/acak kini satu sumber kebenaran, isian Ekspor Audio menyesuaikan format yang dipilih, notifikasi pemutar punya bilah kemajuan yang bergerak, semua izin dikumpulkan di halaman Izin Aplikasi pada pemasangan baru, penjelajah berkas punya jejak folder yang bisa diketuk, dan Pemisah Suara mendukung rute headset kabel dengan saklar mati yang terverifikasi.",
+      "ikon": "",
+      "nama": "pla-Manager",
+      "package": "com.pla.manajer",
+      "repo": "pla-Manager",
+      "varian": [
         {
-            "catatan": "pla-Manager update kali ini: varian 64-bit untuk HP Samsung dan 32-bit untuk Realme C30 kini diterbitkan lewat GitHub Release supaya bisa diunduh dan diperbarui langsung dari PLA Store tanpa dikirim APK satu-satu lewat chat. Pemutar terakhir di Beranda memulihkan antrean lagu secara utuh dari sumbernya lengkap dengan tombol tutup sesi, judul lagu dibacakan satu kali disertai keterangan \"Lagu X dari N\", mode ulangi/acak kini satu sumber kebenaran, isian Ekspor Audio menyesuaikan format yang dipilih, notifikasi pemutar punya bilah kemajuan yang bergerak, semua izin dikumpulkan di halaman Izin Aplikasi pada pemasangan baru, penjelajah berkas punya jejak folder yang bisa diketuk, dan Pemisah Suara mendukung rute headset kabel dengan saklar mati yang terverifikasi.",
-            "ikon": "",
-            "nama": "pla-Manager",
-            "package": "com.pla.manajer",
-            "repo": "pla-Manager",
-            "varian": [
-                {
-                    "abi": "arm64-v8a",
-                    "label": "64-bit",
-                    "repo": "pla-Manager",
-                    "status": "terbit",
-                    "ukuranByte": 31166126,
-                    "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.653/PLA-Manajer-64bit-v1.4.653.apk",
-                    "versionCode": 1653,
-                    "versionName": "1.4.653"
-                },
-                {
-                    "abi": "armeabi-v7a",
-                    "label": "32-bit",
-                    "repo": "pla-Manager-C30",
-                    "status": "terbit",
-                    "ukuranByte": 41641430,
-                    "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.3/PLA-Manajer-C30-32bit-v1.4.3.apk",
-                    "versionCode": 1003,
-                    "versionName": "1.4.3"
-                }
-            ]
+          "abi": "arm64-v8a",
+          "label": "64-bit",
+          "repo": "pla-Manager",
+          "status": "terbit",
+          "ukuranByte": 31166126,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.653/PLA-Manajer-64bit-v1.4.653.apk",
+          "versionCode": 1653,
+          "versionName": "1.4.653"
         },
         {
-            "catatan": "PLA Game update kali ini: kini berisi 24 permainan dalam satu aplikasi, termasuk Candy ala Candy Crush, Mencocokkan Gambar, Perang Kapal, Ranjau, Labirin, Menara Hanoi, Susun Kata, dan Tebak Warna. Ronde terakhir memperbaiki keunikan soal dan susunan antar-pemasangan agar tidak cepat berulang — termasuk Sudoku, Ranjau, Perang Kapal, dan Tebak Warna — serta memperbesar gudang soal Kuis Pengetahuan dan Teka-Teki. Setiap permainan punya layar awal yang mengingat level terakhir, tombol Bantuan, pilihan suara hidup/mati, progres tersimpan otomatis, dan label Bahasa Indonesia yang ramah TalkBack. Mulai rilis ini PLA Game juga bisa diperbarui langsung lewat PLA Store.",
-            "ikon": "",
-            "nama": "PLA Game",
-            "package": "com.pla.game",
-            "repo": "pla-game",
-            "varian": [
-                {
-                    "abi": "universal",
-                    "label": "Universal",
-                    "repo": "pla-game",
-                    "status": "terbit",
-                    "ukuranByte": 5685913,
-                    "url": "https://github.com/anwarlutfi58-cmd/pla-game/releases/download/v1.0.13/PLA-Game-v1.0.13.apk",
-                    "versionCode": 10013,
-                    "versionName": "1.0.13"
-                }
-            ]
-        },
-        {
-            "catatan": "PLA Player update kali ini: perbaikan crash untuk HP kelas Galaxy A10s (RAM 2 GB) supaya aplikasi tidak mudah tertutup saat memutar lagu. Buffer dan cache sekarang menyesuaikan kemampuan HP, data tersimpan yang rusak tidak lagi membuat aplikasi gagal dibuka, thumbnail dibuat cukup tajam dengan cache gambar terbatas, pencarian baru membatalkan pencarian lama, dan layanan pemutar lebih tahan terhadap error. Ditambah pencatat crash yang tampil sekali agar penyebab masalah bisa diketahui. Rilis ini juga membuat PLA Player tersedia lewat PLA Store, sehingga pembaruan berikutnya bisa dipasang langsung dari toko.",
-            "ikon": "",
-            "nama": "PLA Player",
-            "package": "com.pla.player",
-            "repo": "pla-player",
-            "varian": [
-                {
-                    "abi": "universal",
-                    "label": "Universal",
-                    "repo": "pla-player",
-                    "status": "terbit",
-                    "ukuranByte": 9690001,
-                    "url": "https://github.com/anwarlutfi58-cmd/pla-player/releases/download/v1.1.25/PLA-Player-v1.1.25.apk",
-                    "versionCode": 10025,
-                    "versionName": "1.1.25"
-                }
-            ]
-        },
-        {
-            "catatan": "PLA Voice Keyboard update kali ini: kunci sentuh langsung (ronde 23) — sentuhan langsung pertama yang sampai ke tombol kini mematikan ketik jelajah (hover) sepenuhnya untuk sesi itu, supaya hover tidak ikut campur dan memperlambat ketikan di HP yang pembaca layarnya meneruskan sentuhan mentah. Kunci dibuka lagi setiap sesi masukan baru dan setiap keadaan jelajah sentuh berubah. Termasuk juga susunan tanda baca yang mengikuti Gboard (ronde 22) dan ketik jelajah ala Gboard untuk pemakai pembaca layar jelajah sentuh (ronde 21). Versi kini naik otomatis di setiap rilis dan APK diterbitkan sebagai GitHub Release, supaya pembaruan dari PLA Store terdeteksi dan bisa langsung ditimpa tanpa lepas pasang.",
-            "ikon": "",
-            "nama": "PLA Voice Keyboard",
-            "package": "com.pla.voice",
-            "repo": "pla-voice-keyboard",
-            "varian": [
-                {
-                    "abi": "arm64-v8a",
-                    "label": "64-bit",
-                    "repo": "pla-voice-keyboard",
-                    "status": "terbit",
-                    "ukuranByte": 19076988,
-                    "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.217/PLA-Voice-Keyboard-v1.0.217.apk",
-                    "versionCode": 10217,
-                    "versionName": "1.0.217"
-                }
-            ]
-        },
-        {
-            "catatan": "TTS2 update kali ini: mesin Supertonic dihapus sepenuhnya sehingga TTS2 kini hanya memakai mesin Piper, pengaturan lama dimigrasikan dan sisa pengaturan lama dibersihkan, menu utama menjadi hub menu berkelompok bergaya WhatsApp dengan halaman tersendiri untuk tiap menu, dan APK ditandatangani dengan kunci PLA yang sama seperti aplikasi PLA lain agar pembaruan berikutnya dapat dipasang menimpa versi sebelumnya.",
-            "ikon": "",
-            "nama": "TTS2",
-            "package": "com.pla.tts",
-            "repo": "tts2",
-            "varian": [
-                {
-                    "abi": "universal",
-                    "label": "Universal",
-                    "repo": "tts2",
-                    "status": "terbit",
-                    "ukuranByte": 44087880,
-                    "url": "https://github.com/anwarlutfi58-cmd/tts2/releases/download/v1.2.77/TTS2-v1.2.77.apk",
-                    "versionCode": 10077,
-                    "versionName": "1.2.77"
-                }
-            ]
-        },
-        {
-            "catatan": "PLA Installer update kali ini: Beranda dibersihkan (penjelasan Perlindungan dan arti warna status pindah ke layar Bantuan), PLA Installer kini muncul di pilihan saat membuka file APK dari aplikasi lain dan langsung memeriksanya, ada menu Bongkar APK untuk melihat daftar isi arsip APK apa adanya, dan ada menu Sambungan ADB tanpa Shizuku untuk menyambung ke debugging nirkabel HP sendiri. Pemeriksaan keamanan sebelum instalasi tetap lengkap: SHA-256 file, sidik jari signer, daftar izin berbahaya beserta risiko, perbandingan versi dengan aplikasi terinstal, skor risiko 0–100, dan status hasil instalasi dari PackageInstaller ditampilkan apa adanya bila gagal. Rilis ini juga compact berkat R8 dan kini diterbitkan lewat PLA Store dengan kunci tanda tangan PLA resmi yang sama, supaya update berikutnya bisa langsung menimpa tanpa copot pasang.",
-            "ikon": "",
-            "nama": "PLA Installer",
-            "package": "id.pla.installer",
-            "repo": "pla-installer",
-            "varian": [
-                {
-                    "abi": "universal",
-                    "label": "Universal",
-                    "repo": "pla-installer",
-                    "status": "terbit",
-                    "ukuranByte": 13390959,
-                    "url": "https://github.com/anwarlutfi58-cmd/pla-installer/releases/download/v1.0.14/PLA-Installer-v1.0.14.apk",
-                    "versionCode": 10014,
-                    "versionName": "1.0.14"
-                }
-            ]
-        },
-        {
-            "catatan": "PLA Room Player update kali ini: pemutar request lagu untuk room musik TikTok Live kini diterbitkan lewat GitHub Release agar bisa dipasang dan diperbarui langsung dari PLA Store, dengan nomor versi yang naik otomatis setiap rilis dan tetap ditandatangani kunci PLA yang sama sehingga update bisa langsung ditimpa tanpa lepas-pasang. Fitur utamanya tetap sama: layanan pembaca komentar membaca komentar yang tampil di layar room TikTok Live dan hanya menerima format `!req <judul/artis>` atau `play req <judul/artis>`, request yang lolos dicari lagunya di YouTube lalu masuk antrean FIFO dan diputar otomatis berurutan di latar belakang sementara TikTok tetap di depan. Host bisa mengatur batas request menunggu per orang (1, 2, atau 5), melihat status tiap request (Menunggu, Diputar, Selesai, Dilewati, Ditolak, Tidak ditemukan), memakai kontrol Putar/Jeda, Berikutnya (Lewati), Hapus satu request, dan Bersihkan Antrean, serta memeriksa log Komentar Terakhir Terbaca di Pengaturan. Semua pengumuman berupa teks status yang dibacakan pembaca layar pengguna.",
-            "ikon": "",
-            "nama": "PLA Room Player",
-            "package": "com.pla.roomplayer",
-            "repo": "pla-room-player",
-            "varian": [
-                {
-                    "abi": "universal",
-                    "label": "Universal",
-                    "repo": "pla-room-player",
-                    "status": "terbit",
-                    "ukuranByte": 9628540,
-                    "url": "https://github.com/anwarlutfi58-cmd/pla-room-player/releases/download/v1.0.4/PLA-Room-Player-v1.0.4.apk",
-                    "versionCode": 10004,
-                    "versionName": "1.0.4"
-                }
-            ]
-        },
-        {
-            "catatan": "PLA Mata Netra update kali ini: asisten visual untuk tunanetra dengan deteksi warna yang diucapkan (nama warna dari area tengah kamera), deteksi wajah yang diucapkan (jumlah wajah terdeteksi), dan foto wajah otomatis yang disimpan ke folder Pictures/SmartVision. Pengaturan tersedia untuk memilih kamera belakang/depan, mode flash (nonaktif, aktif, atau otomatis saat gelap), format foto (JPG, PNG, WEBP), ukuran maksimum foto, dan mode foto wajah (sekali per posisi atau berulang otomatis). Rilis ini diterbitkan lewat PLA Store dengan tanda tangan resmi PLA dan nomor versi yang naik otomatis, supaya pembaruan berikutnya bisa langsung ditimpa tanpa lepas-pasang.",
-            "ikon": "",
-            "nama": "PLA Mata Netra",
-            "package": "com.pla.smartvision",
-            "repo": "Smart-Vision",
-            "varian": [
-                {
-                    "abi": "universal",
-                    "label": "Universal",
-                    "repo": "Smart-Vision",
-                    "status": "terbit",
-                    "ukuranByte": 43589147,
-                    "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/mata-netra-v1.2.3/PLA-Mata-Netra-v1.2.3.apk",
-                    "versionCode": 10003,
-                    "versionName": "1.2.3"
-                }
-            ]
-        },
-        {
-            "catatan": "Tap-Tap Layar update kali ini: cara menyalakan fitur tap layar kini bisa dipilih semua pengguna di pengaturan \"Cara Menyalakan Fitur Tap Layar\" — saklar di aplikasi saja, dua ketukan tombol volume atas, tombol aksesibilitas, atau semua cara sekaligus, dan satu tekanan volume tetap mengatur suara seperti biasa. Penanda kecil di layar tidak lagi membekukan layar, sasaran tombol hati dicari otomatis tanpa geser manual, dan ketukan berhenti sendiri (jeda otomatis) saat Anda sedang mengetik. Rilis ini juga yang pertama ditandatangani dengan kunci resmi PLA dan nomor versinya naik otomatis setiap rilis, supaya pembaruan berikutnya bisa dipasang langsung menimpa versi lama tanpa hapus aplikasi dulu.",
-            "ikon": "",
-            "nama": "Tap-Tap Layar",
-            "package": "com.pla.humantap",
-            "repo": "tap-tap-layar",
-            "varian": [
-                {
-                    "abi": "universal",
-                    "label": "Universal",
-                    "repo": "tap-tap-layar",
-                    "status": "terbit",
-                    "ukuranByte": 4592291,
-                    "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/tap-tap-layar-v1.0.17/Tap-Tap-Layar-v1.0.17.apk",
-                    "versionCode": 10017,
-                    "versionName": "1.0.17"
-                }
-            ]
+          "abi": "armeabi-v7a",
+          "label": "32-bit",
+          "repo": "pla-Manager-C30",
+          "status": "terbit",
+          "ukuranByte": 41641430,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.3/PLA-Manajer-C30-32bit-v1.4.3.apk",
+          "versionCode": 1003,
+          "versionName": "1.4.3"
         }
-    ],
-    "diperbarui": "11 Desember 2026",
-    "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
-    "versiKatalog": 2
+      ]
+    },
+    {
+      "catatan": "PLA Game update kali ini: kini berisi 24 permainan dalam satu aplikasi, termasuk Candy ala Candy Crush, Mencocokkan Gambar, Perang Kapal, Ranjau, Labirin, Menara Hanoi, Susun Kata, dan Tebak Warna. Ronde terakhir memperbaiki keunikan soal dan susunan antar-pemasangan agar tidak cepat berulang — termasuk Sudoku, Ranjau, Perang Kapal, dan Tebak Warna — serta memperbesar gudang soal Kuis Pengetahuan dan Teka-Teki. Setiap permainan punya layar awal yang mengingat level terakhir, tombol Bantuan, pilihan suara hidup/mati, progres tersimpan otomatis, dan label Bahasa Indonesia yang ramah TalkBack. Mulai rilis ini PLA Game juga bisa diperbarui langsung lewat PLA Store.",
+      "ikon": "",
+      "nama": "PLA Game",
+      "package": "com.pla.game",
+      "repo": "pla-game",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "pla-game",
+          "status": "terbit",
+          "ukuranByte": 5685913,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-game/releases/download/v1.0.13/PLA-Game-v1.0.13.apk",
+          "versionCode": 10013,
+          "versionName": "1.0.13"
+        }
+      ]
+    },
+    {
+      "catatan": "PLA Player update kali ini: perbaikan crash untuk HP kelas Galaxy A10s (RAM 2 GB) supaya aplikasi tidak mudah tertutup saat memutar lagu. Buffer dan cache sekarang menyesuaikan kemampuan HP, data tersimpan yang rusak tidak lagi membuat aplikasi gagal dibuka, thumbnail dibuat cukup tajam dengan cache gambar terbatas, pencarian baru membatalkan pencarian lama, dan layanan pemutar lebih tahan terhadap error. Ditambah pencatat crash yang tampil sekali agar penyebab masalah bisa diketahui. Rilis ini juga membuat PLA Player tersedia lewat PLA Store, sehingga pembaruan berikutnya bisa dipasang langsung dari toko.",
+      "ikon": "",
+      "nama": "PLA Player",
+      "package": "com.pla.player",
+      "repo": "pla-player",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "pla-player",
+          "status": "terbit",
+          "ukuranByte": 9690001,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-player/releases/download/v1.1.25/PLA-Player-v1.1.25.apk",
+          "versionCode": 10025,
+          "versionName": "1.1.25"
+        }
+      ]
+    },
+    {
+      "catatan": "PLA Voice Keyboard update kali ini: kunci sentuh langsung (ronde 23) — sentuhan langsung pertama yang sampai ke tombol kini mematikan ketik jelajah (hover) sepenuhnya untuk sesi itu, supaya hover tidak ikut campur dan memperlambat ketikan di HP yang pembaca layarnya meneruskan sentuhan mentah. Kunci dibuka lagi setiap sesi masukan baru dan setiap keadaan jelajah sentuh berubah. Termasuk juga susunan tanda baca yang mengikuti Gboard (ronde 22) dan ketik jelajah ala Gboard untuk pemakai pembaca layar jelajah sentuh (ronde 21). Versi kini naik otomatis di setiap rilis dan APK diterbitkan sebagai GitHub Release, supaya pembaruan dari PLA Store terdeteksi dan bisa langsung ditimpa tanpa lepas pasang.",
+      "ikon": "",
+      "nama": "PLA Voice Keyboard",
+      "package": "com.pla.voice",
+      "repo": "pla-voice-keyboard",
+      "varian": [
+        {
+          "abi": "arm64-v8a",
+          "label": "64-bit",
+          "repo": "pla-voice-keyboard",
+          "status": "terbit",
+          "ukuranByte": 19076988,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.217/PLA-Voice-Keyboard-v1.0.217.apk",
+          "versionCode": 10217,
+          "versionName": "1.0.217"
+        }
+      ]
+    },
+    {
+      "catatan": "TTS2 update kali ini: mesin Supertonic dihapus sepenuhnya sehingga TTS2 kini hanya memakai mesin Piper, pengaturan lama dimigrasikan dan sisa pengaturan lama dibersihkan, menu utama menjadi hub menu berkelompok bergaya WhatsApp dengan halaman tersendiri untuk tiap menu, dan APK ditandatangani dengan kunci PLA yang sama seperti aplikasi PLA lain agar pembaruan berikutnya dapat dipasang menimpa versi sebelumnya.",
+      "ikon": "",
+      "nama": "TTS2",
+      "package": "com.pla.tts",
+      "repo": "tts2",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "tts2",
+          "status": "terbit",
+          "ukuranByte": 44087880,
+          "url": "https://github.com/anwarlutfi58-cmd/tts2/releases/download/v1.2.77/TTS2-v1.2.77.apk",
+          "versionCode": 10077,
+          "versionName": "1.2.77"
+        }
+      ]
+    },
+    {
+      "catatan": "PLA Installer update kali ini: Beranda dibersihkan (penjelasan Perlindungan dan arti warna status pindah ke layar Bantuan), PLA Installer kini muncul di pilihan saat membuka file APK dari aplikasi lain dan langsung memeriksanya, ada menu Bongkar APK untuk melihat daftar isi arsip APK apa adanya, dan ada menu Sambungan ADB tanpa Shizuku untuk menyambung ke debugging nirkabel HP sendiri. Pemeriksaan keamanan sebelum instalasi tetap lengkap: SHA-256 file, sidik jari signer, daftar izin berbahaya beserta risiko, perbandingan versi dengan aplikasi terinstal, skor risiko 0–100, dan status hasil instalasi dari PackageInstaller ditampilkan apa adanya bila gagal. Rilis ini juga compact berkat R8 dan kini diterbitkan lewat PLA Store dengan kunci tanda tangan PLA resmi yang sama, supaya update berikutnya bisa langsung menimpa tanpa copot pasang.",
+      "ikon": "",
+      "nama": "PLA Installer",
+      "package": "id.pla.installer",
+      "repo": "pla-installer",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "pla-installer",
+          "status": "terbit",
+          "ukuranByte": 13390959,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-installer/releases/download/v1.0.14/PLA-Installer-v1.0.14.apk",
+          "versionCode": 10014,
+          "versionName": "1.0.14"
+        }
+      ]
+    },
+    {
+      "catatan": "PLA Room Player update kali ini: pemutar request lagu untuk room musik TikTok Live kini diterbitkan lewat GitHub Release agar bisa dipasang dan diperbarui langsung dari PLA Store, dengan nomor versi yang naik otomatis setiap rilis dan tetap ditandatangani kunci PLA yang sama sehingga update bisa langsung ditimpa tanpa lepas-pasang. Fitur utamanya tetap sama: layanan pembaca komentar membaca komentar yang tampil di layar room TikTok Live dan hanya menerima format `!req <judul/artis>` atau `play req <judul/artis>`, request yang lolos dicari lagunya di YouTube lalu masuk antrean FIFO dan diputar otomatis berurutan di latar belakang sementara TikTok tetap di depan. Host bisa mengatur batas request menunggu per orang (1, 2, atau 5), melihat status tiap request (Menunggu, Diputar, Selesai, Dilewati, Ditolak, Tidak ditemukan), memakai kontrol Putar/Jeda, Berikutnya (Lewati), Hapus satu request, dan Bersihkan Antrean, serta memeriksa log Komentar Terakhir Terbaca di Pengaturan. Semua pengumuman berupa teks status yang dibacakan pembaca layar pengguna.",
+      "ikon": "",
+      "nama": "PLA Room Player",
+      "package": "com.pla.roomplayer",
+      "repo": "pla-room-player",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "pla-room-player",
+          "status": "terbit",
+          "ukuranByte": 9628540,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-room-player/releases/download/v1.0.4/PLA-Room-Player-v1.0.4.apk",
+          "versionCode": 10004,
+          "versionName": "1.0.4"
+        }
+      ]
+    },
+    {
+      "catatan": "Tap-Tap Layar update kali ini: cara menyalakan fitur tap layar kini bisa dipilih semua pengguna di pengaturan \"Cara Menyalakan Fitur Tap Layar\" — saklar di aplikasi saja, dua ketukan tombol volume atas, tombol aksesibilitas, atau semua cara sekaligus, dan satu tekanan volume tetap mengatur suara seperti biasa. Penanda kecil di layar tidak lagi membekukan layar, sasaran tombol hati dicari otomatis tanpa geser manual, dan ketukan berhenti sendiri (jeda otomatis) saat Anda sedang mengetik. Rilis ini juga yang pertama ditandatangani dengan kunci resmi PLA dan nomor versinya naik otomatis setiap rilis, supaya pembaruan berikutnya bisa dipasang langsung menimpa versi lama tanpa hapus aplikasi dulu.",
+      "ikon": "",
+      "nama": "Tap-Tap Layar",
+      "package": "com.pla.humantap",
+      "repo": "tap-tap-layar",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "tap-tap-layar",
+          "status": "terbit",
+          "ukuranByte": 4592291,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/tap-tap-layar-v1.0.17/Tap-Tap-Layar-v1.0.17.apk",
+          "versionCode": 10017,
+          "versionName": "1.0.17"
+        }
+      ]
+    }
+  ],
+  "diperbarui": "11 Desember 2026",
+  "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
+  "versiKatalog": 3
 }
