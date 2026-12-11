@@ -106,6 +106,42 @@ object StoreLogic {
         Keadaan.TIDAK_TERSEDIA_UNTUK_HP_INI -> "Belum tersedia untuk HP ini"
     }
 
+    /**
+     * Tombol halaman detail ala Google Play Store (perintah Lutfi
+     * 11 Des 2026): sesudah terpasang wajib ada "Uninstall" dan "Buka"
+     * supaya keadaannya ketahuan beda; bila ada versi baru,
+     * "Perbarui aplikasi" tampil menonjol di atas pasangan itu.
+     */
+    fun tombolDetail(keadaan: Keadaan): List<String> = when (keadaan) {
+        Keadaan.BELUM_TERPASANG -> listOf("Instal aplikasi")
+        Keadaan.ADA_PEMBARUAN -> listOf("Perbarui aplikasi", "Uninstall", "Buka")
+        Keadaan.SUDAH_TERBARU -> listOf("Uninstall", "Buka")
+        Keadaan.BELUM_TERBIT -> listOf("Belum diterbitkan")
+        Keadaan.TIDAK_TERSEDIA_UNTUK_HP_INI -> listOf("Belum tersedia untuk HP ini")
+    }
+
+    /**
+     * Instal/update senyap (tanpa ketukan kedua) hanya diminta bila
+     * Android mengizinkan: Android 12+ (API 31), aplikasi sudah
+     * terpasang (update, bukan instal pertama), dan PLA Store adalah
+     * pemasang tercatatnya (installer-of-record). Di luar itu Android
+     * mewajibkan konfirmasi sistem dan toko menampilkannya apa adanya.
+     */
+    fun instalSenyapBoleh(
+        sdkInt: Int,
+        sudahTerpasang: Boolean,
+        tokoPemasangTercatat: Boolean
+    ): Boolean = sdkInt >= 31 && sudahTerpasang && tokoPemasangTercatat
+
+    /**
+     * Kepala halaman detail bersih ala Google Play Store: hanya tombol
+     * Kembali, nama aplikasi, dan nama pengembang. Tulisan jenis HP
+     * (64-bit/32-bit), tombol Segarkan, dan pernak-pernik beranda lain
+     * tidak ikut ke halaman detail.
+     */
+    fun elemenKepalaDetail(namaAplikasi: String): List<String> =
+        listOf("Kembali", namaAplikasi, "M Lutfi Anwar")
+
     fun keteranganKeadaan(keadaan: Keadaan): String = when (keadaan) {
         Keadaan.BELUM_TERPASANG -> "Belum terpasang"
         Keadaan.ADA_PEMBARUAN -> "Ada pembaruan"

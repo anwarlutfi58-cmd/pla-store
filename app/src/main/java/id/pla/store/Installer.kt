@@ -21,6 +21,9 @@ object Installer {
     const val ACTION_STATUS = "id.pla.store.INSTALL_STATUS"
     const val EXTRA_PACKAGE = "paket"
     const val EXTRA_LABEL_VARIAN = "label_varian"
+    const val EXTRA_AKSI = "aksi"
+    const val AKSI_PASANG = "pasang"
+    const val AKSI_UNINSTALL = "uninstall"
 
     /** Sidik jari SHA-256 semua penandatangan APK, format berkolon huruf besar. */
     fun daftarSidikJari(context: Context, berkasApk: File): List<String> {
@@ -55,16 +58,74 @@ object Installer {
     }
 
     /**
+     * Apakah PLA Store adalah pemasang tercatat (installer-of-record)
+     * aplikasi ini. Syarat Android agar update boleh senyap.
+     */
+    fun tokoPemasangTercatat(context: Context, namaPaket: String): Boolean {
+        val pm = context.packageManager
+        val pemasang = try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                pm.getInstallSourceInfo(namaPaket).installingPackageName
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getInstallerPackageName(namaPaket)
+            }
+        } catch (_: Exception) {
+            null
+        }
+        return pemasang == context.packageName
+    }
+
+    private fun pengirimStatus(
+        context: Context,
+        kodePermintaan: Int,
+        namaPaket: String,
+        aksi: String,
+        labelVarian: String?
+    ): PendingIntent {
+        val intent = Intent(ACTION_STATUS).apply {
+            setPackage(context.packageName)
+            putExtra(EXTRA_PACKAGE, namaPaket)
+            putExtra(EXTRA_AKSI, aksi)
+            if (labelVarian != null) putExtra(EXTRA_LABEL_VARIAN, labelVarian)
+        }
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                PendingIntent.FLAG_MUTABLE
+            } else {
+                0
+            }
+        return PendingIntent.getBroadcast(context, kodePermintaan, intent, flags)
+    }
+
+    /**
      * Memulai sesi pemasangan. Hasilnya datang lewat broadcast
      * [ACTION_STATUS] yang diterima MainActivity.
+     *
+     * [senyap] true hanya bila [StoreLogic.instalSenyapBoleh] mengizinkan
+     * (Android 12+, update aplikasi yang dulu dipasang dari toko ini):
+     * pemasangan berjalan sampai selesai tanpa ketukan kedua. Bila
+     * false, konfirmasi sistem ditampilkan apa adanya oleh Android.
      */
-    fun pasang(context: Context, berkasApk: File, namaPaket: String, labelVarian: String) {
+    fun pasang(
+        context: Context,
+        berkasApk: File,
+        namaPaket: String,
+        labelVarian: String,
+        senyap: Boolean
+    ) {
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(
             PackageInstaller.SessionParams.MODE_FULL_INSTALL
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
+            params.setRequireUserAction(
+                if (senyap) {
+                    PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED
+                } else {
+                    PackageInstaller.SessionParams.USER_ACTION_REQUIRED
+                }
+            )
             // Jujur: PLA Store memang bertindak sebagai toko.
             params.setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE)
         }
@@ -77,20 +138,21 @@ object Installer {
                     session.fsync(output)
                 }
             }
-            val intent = Intent(ACTION_STATUS).apply {
-                setPackage(context.packageName)
-                putExtra(EXTRA_PACKAGE, namaPaket)
-                putExtra(EXTRA_LABEL_VARIAN, labelVarian)
-            }
-            val flags = PendingIntent.FLAG_UPDATE_CURRENT or
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    PendingIntent.FLAG_MUTABLE
-                } else {
-                    0
-                }
-            val pi = PendingIntent.getBroadcast(context, sessionId, intent, flags)
+            val pi = pengirimStatus(context, sessionId, namaPaket, AKSI_PASANG, labelVarian)
             session.commit(pi.intentSender)
         }
+    }
+
+    /**
+     * Menghapus aplikasi lewat jalur sistem PackageInstaller.
+     * Android menampilkan konfirmasi sistemnya; hasilnya datang lewat
+     * broadcast [ACTION_STATUS] dengan aksi [AKSI_UNINSTALL].
+     */
+    fun uninstall(context: Context, namaPaket: String) {
+        val pi = pengirimStatus(
+            context, namaPaket.hashCode(), namaPaket, AKSI_UNINSTALL, null
+        )
+        context.packageManager.packageInstaller.uninstall(namaPaket, pi.intentSender)
     }
 
     /** Menerjemahkan kode status PackageInstaller ke Bahasa Indonesia yang jelas. */

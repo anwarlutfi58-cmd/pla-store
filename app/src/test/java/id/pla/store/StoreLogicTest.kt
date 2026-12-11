@@ -136,6 +136,46 @@ class StoreLogicTest {
     }
 
     @Test
+    fun tombolDetailSesuaiKeadaanAlaPlayStore() {
+        // Belum terpasang: hanya Instal aplikasi.
+        assertEquals(
+            listOf("Instal aplikasi"),
+            StoreLogic.tombolDetail(Keadaan.BELUM_TERPASANG)
+        )
+        // Terpasang + ada versi baru: Perbarui menonjol, plus Uninstall dan Buka.
+        assertEquals(
+            listOf("Perbarui aplikasi", "Uninstall", "Buka"),
+            StoreLogic.tombolDetail(Keadaan.ADA_PEMBARUAN)
+        )
+        // Terpasang + sudah terbaru (termasuk sesudah update): Uninstall dan Buka.
+        assertEquals(
+            listOf("Uninstall", "Buka"),
+            StoreLogic.tombolDetail(Keadaan.SUDAH_TERBARU)
+        )
+    }
+
+    @Test
+    fun instalSenyapHanyaBilaSyaratAndroidTerpenuhi() {
+        // Android 12+ + update + toko pemasang tercatat: senyap boleh.
+        assertTrue(StoreLogic.instalSenyapBoleh(31, sudahTerpasang = true, tokoPemasangTercatat = true))
+        assertTrue(StoreLogic.instalSenyapBoleh(34, sudahTerpasang = true, tokoPemasangTercatat = true))
+        // Instal pertama selalu konfirmasi sistem.
+        assertFalse(StoreLogic.instalSenyapBoleh(34, sudahTerpasang = false, tokoPemasangTercatat = true))
+        // Aplikasi lama dipasang bukan dari toko: konfirmasi sistem.
+        assertFalse(StoreLogic.instalSenyapBoleh(34, sudahTerpasang = true, tokoPemasangTercatat = false))
+        // Android di bawah 12: konfirmasi sistem.
+        assertFalse(StoreLogic.instalSenyapBoleh(30, sudahTerpasang = true, tokoPemasangTercatat = true))
+    }
+
+    @Test
+    fun kepalaDetailBersihTanpaPernakPernikBeranda() {
+        val kepala = StoreLogic.elemenKepalaDetail("pla-Manager")
+        assertEquals(listOf("Kembali", "pla-Manager", "M Lutfi Anwar"), kepala)
+        assertFalse(kepala.any { it.contains("64-bit") || it.contains("32-bit") })
+        assertFalse(kepala.any { it.contains("Segarkan") || it.contains("PLA Store") })
+    }
+
+    @Test
     fun sidikJariResmiDiterima() {
         assertTrue(StoreLogic.sidikCocok(listOf(StoreLogic.SIDIK_JARI_PLA)))
         // Tanpa kolon dan huruf kecil tetap sama.

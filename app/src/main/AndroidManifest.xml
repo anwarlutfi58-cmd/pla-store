@@ -3,6 +3,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Update senyap tanpa ketukan kedua untuk aplikasi yang dipasang
+         dari toko ini (Android 12+, syarat installer-of-record). -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Paket aplikasi katalog yang perlu dilihat toko untuk memeriksa
