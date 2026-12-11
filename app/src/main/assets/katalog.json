@@ -68,7 +68,7 @@
       ]
     },
     {
-      "catatan": "PLA Voice Keyboard update kali ini: kunci sentuh langsung (ronde 23) — sentuhan langsung pertama yang sampai ke tombol kini mematikan ketik jelajah (hover) sepenuhnya untuk sesi itu, supaya hover tidak ikut campur dan memperlambat ketikan di HP yang pembaca layarnya meneruskan sentuhan mentah. Kunci dibuka lagi setiap sesi masukan baru dan setiap keadaan jelajah sentuh berubah. Termasuk juga susunan tanda baca yang mengikuti Gboard (ronde 22) dan ketik jelajah ala Gboard untuk pemakai pembaca layar jelajah sentuh (ronde 21). Versi kini naik otomatis di setiap rilis dan APK diterbitkan sebagai GitHub Release, supaya pembaruan dari PLA Store terdeteksi dan bisa langsung ditimpa tanpa lepas pasang.",
+      "catatan": "PLA Voice Keyboard update kali ini: sekarang tersedia dua berkas terpisah — 64-bit untuk HP seperti Samsung, dan 32-bit untuk HP seperti Realme C30. Sebelumnya hanya berkas 64-bit yang diterbitkan, jadi keyboard ini tidak bisa dipasang atau diperbarui di HP 32-bit; sekarang PLA Store memilihkan berkas yang sesuai dengan HP masing-masing. Termasuk juga kunci sentuh langsung (ronde 23) supaya ketikan tidak terasa delay di HP yang pembaca layarnya meneruskan sentuhan mentah, susunan tanda baca yang mengikuti Gboard (ronde 22), dan ketik jelajah ala Gboard untuk pemakai pembaca layar jelajah sentuh (ronde 21).",
       "ikon": "",
       "nama": "PLA Voice Keyboard",
       "package": "com.pla.voice",
@@ -80,9 +80,19 @@
           "repo": "pla-voice-keyboard",
           "status": "terbit",
           "ukuranByte": 19076988,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.217/PLA-Voice-Keyboard-v1.0.217.apk",
-          "versionCode": 10217,
-          "versionName": "1.0.217"
+          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.219/PLA-Voice-Keyboard-64bit-v1.0.219.apk",
+          "versionCode": 10219,
+          "versionName": "1.0.219"
+        },
+        {
+          "abi": "armeabi-v7a",
+          "label": "32-bit",
+          "repo": "pla-voice-keyboard",
+          "status": "terbit",
+          "ukuranByte": 14324750,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.219/PLA-Voice-Keyboard-32bit-v1.0.219.apk",
+          "versionCode": 10219,
+          "versionName": "1.0.219"
         }
       ]
     },
@@ -165,5 +175,5 @@
   ],
   "diperbarui": "11 Desember 2026",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
-  "versiKatalog": 3
+  "versiKatalog": 4
 }
