@@ -171,9 +171,28 @@
           "versionName": "1.0.17"
         }
       ]
+    },
+    {
+      "catatan": "Nusantara AI update kali ini: audio Al-Qur'an qari Khalifa Al-Tunaiji diperbaiki sehingga bisa diputar per ayat dan per juz, tombol Ayat sebelumnya, Ayat berikutnya, dan Kembali kini terbaca jelas oleh pembaca layar, dan Musik Karya Saya kini menerima lagu dari bot Telegram serta unduhan Google Drive. Nusantara AI berisi menu AI, Musik Karya Saya, Jadwal Salat, Al-Qur'an, Hadis, Doa, Audio Al-Qur'an, novel, dan pengaturan, dan mulai rilis ini bisa dipasang serta diperbarui langsung lewat PLA Store di HP 32-bit maupun 64-bit.",
+      "ikon": "",
+      "nama": "Nusantara AI",
+      "package": "com.lutfi.nusantaraai",
+      "repo": "Nusantara",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "Nusantara",
+          "status": "terbit",
+          "ukuranByte": 14412091,
+          "url": "https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/v1.0.31/Nusantara-AI-v1.0.31.apk",
+          "versionCode": 31,
+          "versionName": "1.0.31"
+        }
+      ]
     }
   ],
   "diperbarui": "11 Desember 2026",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
-  "versiKatalog": 5
+  "versiKatalog": 6
 }
