@@ -38,7 +38,12 @@ class MainActivity : Activity() {
 
     private lateinit var akarToko: LinearLayout
     private lateinit var judulToko: TextView
+    private lateinit var wadahTombolAtas: LinearLayout
     private lateinit var tombolSegarkanToko: Button
+    private lateinit var tombolPerbaruiToko: Button
+    private lateinit var prosesToko: ProsesBaris
+    private var rilisTokoTerbaru: RilisToko? = null
+    private var versiTokoTerakhirDiumumkan: Long = 0L
     private lateinit var wadahDaftar: LinearLayout
     private lateinit var gulirDaftar: ScrollView
     private lateinit var wadahDetail: LinearLayout
@@ -167,13 +172,65 @@ class MainActivity : Activity() {
             setOnClickListener { muatDanTampilkan() }
         }
         tombolSegarkanToko = tombolSegarkan
+        // Update diri (perintah Lutfi 12 Des 2026): tombol
+        // "Perbarui PLA Store" di sebelah Segarkan, hanya tampil bila
+        // ada versi toko lebih baru. Bila sudah terbaru, disembunyikan
+        // supaya beranda tetap bersih.
+        val tombolPerbarui = Button(this).apply {
+            text = "Perbarui PLA Store"
+            contentDescription = "Perbarui PLA Store"
+            visibility = View.GONE
+            setOnClickListener { mulaiUpdateToko() }
+        }
+        tombolPerbaruiToko = tombolPerbarui
+        wadahTombolAtas = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(
+                tombolSegarkan,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            )
+            addView(
+                tombolPerbarui,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            )
+        }
         akar.addView(
-            tombolSegarkan,
+            wadahTombolAtas,
             LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
         )
+        // Kemajuan update diri toko: bilah, status, dan Batal.
+        val bilahToko = ProgressBar(
+            this, null, android.R.attr.progressBarStyleHorizontal
+        ).apply {
+            max = 100
+            progress = 0
+            visibility = View.GONE
+            contentDescription = "Kemajuan unduhan PLA Store"
+        }
+        akar.addView(bilahToko)
+        val statusToko = TextView(this).apply {
+            textSize = 15f
+            visibility = View.GONE
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        akar.addView(statusToko)
+        val batalToko = Button(this).apply {
+            text = "Batal"
+            contentDescription = "Batal mengunduh PLA Store"
+            visibility = View.GONE
+        }
+        akar.addView(
+            batalToko,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
+        prosesToko = ProsesBaris(statusToko, bilahToko, tombolPerbarui, batalToko)
+        batalToko.setOnClickListener { prosesToko.pengunduh?.batalkan() }
 
         wadahDaftar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -236,7 +293,7 @@ class MainActivity : Activity() {
         val visibilitas = if (tampil) View.VISIBLE else View.GONE
         judulToko.visibility = visibilitas
         teksStatusAtas.visibility = visibilitas
-        tombolSegarkanToko.visibility = visibilitas
+        wadahTombolAtas.visibility = visibilitas
     }
 
     /** Sesudah pasang/uninstall selesai, gambar ulang tampilan saat ini. */
@@ -250,7 +307,72 @@ class MainActivity : Activity() {
         }
     }
 
+    /**
+     * Memeriksa versi PLA Store terbaru (setiap toko dibuka dan setiap
+     * Segarkan ditekan). Bila ada yang lebih baru, tombol
+     * "Perbarui PLA Store" tampil di sebelah Segarkan dan diumumkan
+     * sekali per versi; bila sudah terbaru tombol disembunyikan.
+     */
+    private fun periksaUpdateToko() {
+        if (prosesToko.sedangProses) return
+        thread {
+            val rilis = KatalogLoader.muatRilisTokoTerbaru()
+            runOnUiThread {
+                if (prosesToko.sedangProses) return@runOnUiThread
+                if (rilis != null) rilisTokoTerbaru = rilis
+                val kodeTerpasang = KatalogLoader.versionCodeTerpasang(this, packageName)
+                val tampil = StoreLogic.tombolPerbaruiTokoTampil(
+                    kodeTerpasang, rilisTokoTerbaru
+                )
+                tombolPerbaruiToko.visibility = if (tampil) View.VISIBLE else View.GONE
+                val rilisSaatIni = rilisTokoTerbaru
+                if (tampil && rilisSaatIni != null) {
+                    tombolPerbaruiToko.contentDescription =
+                        StoreLogic.labelTombolPerbaruiToko(rilisSaatIni)
+                    if (rilisSaatIni.versionCode != versiTokoTerakhirDiumumkan) {
+                        versiTokoTerakhirDiumumkan = rilisSaatIni.versionCode
+                        umumkan(
+                            "Ada pembaruan PLA Store versi ${rilisSaatIni.versionName}. " +
+                                "Tombol Perbarui PLA Store ada di sebelah tombol Segarkan."
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    /** Sekali ketuk: unduh dan pasang PLA Store terbaru menimpa diri sendiri. */
+    private fun mulaiUpdateToko() {
+        val rilis = rilisTokoTerbaru ?: return
+        val katalogSaatIni = katalog ?: return
+        val aplikasiToko = Aplikasi(
+            nama = "PLA Store",
+            packageName = packageName,
+            repo = "pla-store",
+            catatan = "",
+            ikonUrl = "",
+            varian = listOf(
+                Varian(
+                    label = "Universal",
+                    abi = "universal",
+                    repo = "pla-store",
+                    status = "terbit",
+                    versionName = rilis.versionName,
+                    versionCode = rilis.versionCode,
+                    ukuranByte = rilis.ukuranByte,
+                    url = rilis.url
+                )
+            )
+        )
+        aplikasiPerPaket[packageName] = aplikasiToko
+        prosesPerPaket[packageName] = prosesToko
+        mulaiUnduhDanPasang(
+            aplikasiToko, aplikasiToko.varian.first(), katalogSaatIni, prosesToko
+        )
+    }
+
     private fun muatDanTampilkan() {
+        periksaUpdateToko()
         teksStatusAtas.text = "Memuat…"
         thread {
             val hasil = try {
@@ -274,6 +396,12 @@ class MainActivity : Activity() {
         wadahDaftar.removeAllViews()
         prosesPerPaket.clear()
         aplikasiPerPaket.clear()
+        // Proses update diri toko jangan ikut terhapus gambar ulang katalog.
+        prosesPerPaket[packageName] = prosesToko
+        aplikasiPerPaket[packageName] = Aplikasi(
+            nama = "PLA Store", packageName = packageName, repo = "pla-store",
+            catatan = "", ikonUrl = "", varian = emptyList()
+        )
         val perangkat64 = KatalogLoader.perangkat64Bit()
         val labelBitHp = if (perangkat64) "64-bit" else "32-bit"
         teksStatusAtas.text = "HP $labelBitHp • berkas dipilih otomatis"

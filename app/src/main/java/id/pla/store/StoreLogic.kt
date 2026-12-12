@@ -38,6 +38,14 @@ data class Katalog(
     val aplikasi: List<Aplikasi>
 )
 
+/** Rilis PLA Store terbaru dari GitHub Releases repo pla-store. */
+data class RilisToko(
+    val versionName: String,
+    val versionCode: Long,
+    val ukuranByte: Long,
+    val url: String
+)
+
 enum class Keadaan {
     BELUM_TERBIT,
     TIDAK_TERSEDIA_UNTUK_HP_INI,
@@ -141,6 +149,77 @@ object StoreLogic {
      */
     fun elemenKepalaDetail(namaAplikasi: String): List<String> =
         listOf("Kembali", namaAplikasi, "M Lutfi Anwar")
+
+    // ---------- Update diri PLA Store (perintah Lutfi 12 Des 2026) ----------
+
+    /**
+     * Mengurai respons GitHub API "Release terbaru" repo pla-store
+     * (tanpa token) menjadi rilis toko yang bisa dipasang.
+     *
+     * Skema versi toko dari workflow: tag "v1.0.N", versionName "1.0.N",
+     * versionCode 10000 + N, aset "PLA-Store-v1.0.N.apk". Respons yang
+     * tidak mengikuti skema itu (tag aneh, aset APK toko tidak ada,
+     * URL kosong) menghasilkan null — toko tidak menawarkan update
+     * yang tidak jelas asal-usulnya.
+     */
+    fun parseRilisTokoTerbaru(json: String): RilisToko? {
+        val root = try {
+            JsonMini.parse(json) as? Map<*, *> ?: return null
+        } catch (_: Exception) {
+            return null
+        }
+        val tag = root.teks("tag_name").trim()
+        val cocok = Regex("""v(\d+)\.(\d+)\.(\d+)""").matchEntire(tag) ?: return null
+        val mayor = cocok.groupValues[1].toLong()
+        val minor = cocok.groupValues[2].toLong()
+        val nomorRun = cocok.groupValues[3].toLong()
+        // Skema resmi toko: 1.0.N dengan versionCode 10000 + N.
+        if (mayor != 1L || minor != 0L) return null
+        val versionName = "$mayor.$minor.$nomorRun"
+        val versionCode = 10000L + nomorRun
+        val asetList = (root["assets"] as? List<*>) ?: return null
+        val aset = asetList.mapNotNull { it as? Map<*, *> }
+            .firstOrNull { it.teks("name") == "PLA-Store-v$versionName.apk" }
+            ?: asetList.mapNotNull { it as? Map<*, *> }
+                .firstOrNull {
+                    it.teks("name").startsWith("PLA-Store-") &&
+                        it.teks("name").endsWith(".apk")
+                }
+            ?: return null
+        val url = aset.teks("browser_download_url")
+        if (url.isBlank()) return null
+        return RilisToko(
+            versionName = versionName,
+            versionCode = versionCode,
+            ukuranByte = aset.angka("size"),
+            url = url
+        )
+    }
+
+    /** Update toko tersedia hanya bila rilis terbaru lebih baru dari terpasang. */
+    fun updateTokoTersedia(versionCodeTokoTerpasang: Long?, rilisTerbaru: RilisToko?): Boolean =
+        rilisTerbaru != null &&
+            versionCodeTokoTerpasang != null &&
+            rilisTerbaru.versionCode > versionCodeTokoTerpasang
+
+    /**
+     * Tombol "Perbarui PLA Store" di sebelah Segarkan hanya tampil bila
+     * memang ada versi toko lebih baru; bila sudah terbaru beranda
+     * tetap bersih ala Google Play Store.
+     */
+    fun tombolPerbaruiTokoTampil(
+        versionCodeTokoTerpasang: Long?,
+        rilisTerbaru: RilisToko?
+    ): Boolean = updateTokoTersedia(versionCodeTokoTerpasang, rilisTerbaru)
+
+    /** Label pembaca layar tombol update diri, menyebut versi barunya. */
+    fun labelTombolPerbaruiToko(rilisTerbaru: RilisToko): String =
+        "Perbarui PLA Store ke versi ${rilisTerbaru.versionName}" +
+            if (rilisTerbaru.ukuranByte > 0) {
+                ", ukuran ${formatMB(rilisTerbaru.ukuranByte)}"
+            } else {
+                ""
+            }
 
     fun keteranganKeadaan(keadaan: Keadaan): String = when (keadaan) {
         Keadaan.BELUM_TERPASANG -> "Belum terpasang"

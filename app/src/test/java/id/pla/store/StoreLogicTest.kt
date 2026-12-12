@@ -192,6 +192,71 @@ class StoreLogicTest {
         assertFalse(kepala.any { it.contains("Segarkan") || it.contains("PLA Store") })
     }
 
+    private val rilisTokoContoh = """
+        {
+          "tag_name": "v1.0.21",
+          "name": "PLA Store v1.0.21",
+          "assets": [
+            {"name": "PLA-Store-v1.0.21.apk", "size": 1885000,
+             "browser_download_url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.21/PLA-Store-v1.0.21.apk"}
+          ]
+        }
+    """.trimIndent()
+
+    @Test
+    fun parsingRilisTokoTerbaruBerhasil() {
+        val rilis = StoreLogic.parseRilisTokoTerbaru(rilisTokoContoh)
+        assertEquals("1.0.21", rilis?.versionName)
+        // Skema workflow toko: versionCode = 10000 + nomor run pada tag.
+        assertEquals(10021L, rilis?.versionCode)
+        assertEquals(1885000L, rilis?.ukuranByte)
+        assertTrue(rilis!!.url.endsWith("PLA-Store-v1.0.21.apk"))
+    }
+
+    @Test
+    fun parsingRilisTokoTidakValidDitolak() {
+        // Tag bukan skema versi toko.
+        assertNull(StoreLogic.parseRilisTokoTerbaru("""{"tag_name":"mata-netra-v1.2.3","assets":[]}"""))
+        // Aset APK toko tidak ada.
+        assertNull(
+            StoreLogic.parseRilisTokoTerbaru(
+                """{"tag_name":"v1.0.21","assets":[{"name":"lain.apk","size":1,"browser_download_url":"https://x/lain.apk"}]}"""
+            )
+        )
+        // URL unduhan kosong.
+        assertNull(
+            StoreLogic.parseRilisTokoTerbaru(
+                """{"tag_name":"v1.0.21","assets":[{"name":"PLA-Store-v1.0.21.apk","size":1,"browser_download_url":""}]}"""
+            )
+        )
+        // JSON rusak.
+        assertNull(StoreLogic.parseRilisTokoTerbaru("bukan json"))
+    }
+
+    @Test
+    fun updateTokoTersediaHanyaBilaLebihBaru() {
+        val rilis = StoreLogic.parseRilisTokoTerbaru(rilisTokoContoh)
+        // Toko terpasang lebih lama: update tersedia, tombol tampil.
+        assertTrue(StoreLogic.updateTokoTersedia(10020, rilis))
+        assertTrue(StoreLogic.tombolPerbaruiTokoTampil(10020, rilis))
+        // Sudah sama dengan terbaru: tidak ada update, tombol sembunyi.
+        assertFalse(StoreLogic.updateTokoTersedia(10021, rilis))
+        assertFalse(StoreLogic.tombolPerbaruiTokoTampil(10021, rilis))
+        // Terpasang lebih baru dari rilis (mis. build percobaan): sembunyi.
+        assertFalse(StoreLogic.tombolPerbaruiTokoTampil(10022, rilis))
+        // Rilis tidak diketahui / versi terpasang tidak diketahui: sembunyi.
+        assertFalse(StoreLogic.tombolPerbaruiTokoTampil(10020, null))
+        assertFalse(StoreLogic.tombolPerbaruiTokoTampil(null, rilis))
+    }
+
+    @Test
+    fun labelTombolPerbaruiTokoMenyebutVersiBaru() {
+        val rilis = StoreLogic.parseRilisTokoTerbaru(rilisTokoContoh)!!
+        val label = StoreLogic.labelTombolPerbaruiToko(rilis)
+        assertTrue(label.startsWith("Perbarui PLA Store ke versi 1.0.21"))
+        assertTrue(label.contains("MB"))
+    }
+
     @Test
     fun sidikJariResmiDiterima() {
         assertTrue(StoreLogic.sidikCocok(listOf(StoreLogic.SIDIK_JARI_PLA)))
