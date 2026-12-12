@@ -173,7 +173,7 @@
       ]
     },
     {
-      "catatan": "Nusantara AI update kali ini: Musik Karya Saya kini mengingat lagu-lagu lama yang pernah masuk, jadi tidak perlu kirim ulang lewat Telegram walaupun pesan bot sudah banyak, dan tombol Ekspor yang tidak penting sudah tidak ada. Qari Syaikh Khalifa Al-Tunaiji kini ada juga di mode surat, Audio MP3 Quran memutar per surat penuh, dan menu Al-Qur'an tetap teks dengan audio per ayat. Server perantara token bot juga disiapkan supaya nanti pemakai tidak perlu memasukkan token.",
+      "catatan": "Nusantara AI update kali ini: Musik Karya Saya kini mengambil lagu dari bot Telegram secara otomatis lewat GitHub, jadi pemakai tidak perlu memasukkan token bot dan tidak perlu mendaftar server apa pun. Kirim lagu atau tautan Google Drive ke bot, lagu diambil berkala dan muncul di Musik Karya Saya. Lagu lama yang pernah masuk tetap diingat aplikasi. Catatan jujur: daftar lagu dan berkas lagu dari bot diterbitkan di repo publik, jadi bisa dilihat siapa pun yang tahu alamatnya; jangan kirim lagu yang tidak boleh publik.",
       "ikon": "",
       "nama": "Nusantara AI",
       "package": "com.lutfi.nusantaraai",
@@ -184,15 +184,15 @@
           "label": "Universal",
           "repo": "Nusantara",
           "status": "terbit",
-          "ukuranByte": 14414655,
-          "url": "https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/v1.0.32/Nusantara-AI-v1.0.32.apk",
-          "versionCode": 32,
-          "versionName": "1.0.32"
+          "ukuranByte": 14416107,
+          "url": "https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/v1.0.33/Nusantara-AI-v1.0.33.apk",
+          "versionCode": 33,
+          "versionName": "1.0.33"
         }
       ]
     }
   ],
   "diperbarui": "12 Desember 2026",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
-  "versiKatalog": 9
+  "versiKatalog": 10
 }
