@@ -87,11 +87,13 @@ class Downloader {
             if (kode !in 200..299) {
                 return Hasil.Gagal("Server menjawab kode $kode saat mengunduh.")
             }
-            val total = conn.contentLengthLong
+            val koneksiAktif = conn
+                ?: return Hasil.Gagal("Koneksi unduhan tidak tersedia.")
+            val total = koneksiAktif.contentLengthLong
             val mulai = System.currentTimeMillis()
             var terunduh = 0L
             var laporanTerakhir = 0L
-            conn.inputStream.use { input ->
+            koneksiAktif.inputStream.use { input ->
                 FileOutputStream(berkasSebagian).use { output ->
                     val penyangga = ByteArray(64 * 1024)
                     while (true) {
