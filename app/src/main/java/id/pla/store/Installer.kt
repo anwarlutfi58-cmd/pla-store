@@ -57,6 +57,19 @@ object Installer {
         return info?.packageName
     }
 
+    /** versionCode di dalam berkas APK unduhan, untuk anti penurunan versi. */
+    fun versionCodeApk(context: Context, berkasApk: File): Long? {
+        @Suppress("DEPRECATION")
+        val info = context.packageManager.getPackageArchiveInfo(berkasApk.absolutePath, 0)
+            ?: return null
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            info.versionCode.toLong()
+        }
+    }
+
     /**
      * Apakah PLA Store adalah pemasang tercatat (installer-of-record)
      * aplikasi ini. Syarat Android agar update boleh senyap.

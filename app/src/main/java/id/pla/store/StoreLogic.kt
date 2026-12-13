@@ -187,7 +187,8 @@ object StoreLogic {
                 }
             ?: return null
         val url = aset.teks("browser_download_url")
-        if (url.isBlank()) return null
+        // Update diri hanya dari Release resmi repo pla-store sendiri.
+        if (!urlUnduhanResmi(url)) return null
         return RilisToko(
             versionName = versionName,
             versionCode = versionCode,
@@ -243,6 +244,51 @@ object StoreLogic {
         val wajib = normalisasiSidik(sidikWajib)
         return daftarSidikApk.all { normalisasiSidik(it) == wajib }
     }
+
+    // ---------- Keamanan unduhan (upgrade keamanan 14 Des 2026) ----------
+
+    /**
+     * URL unduhan APK hanya resmi bila HTTPS dari GitHub Releases milik
+     * akun Lutfi sendiri: github.com/anwarlutfi58-cmd/<repo>/releases/
+     * download/... Katalog yang diubah penyerang tidak bisa mengarahkan
+     * toko mengunduh dari host atau akun asing.
+     */
+    fun urlUnduhanResmi(url: String): Boolean {
+        val pola = Regex(
+            """https://github\.com/anwarlutfi58-cmd/[A-Za-z0-9._-]+/releases/download/.+"""
+        )
+        return pola.matches(url.trim())
+    }
+
+    /**
+     * Pengalihan unduhan GitHub Releases menuju host unduhan resmi
+     * GitHub (githubusercontent). Pengalihan ke host lain ditolak.
+     */
+    fun urlPengalihanResmi(url: String): Boolean {
+        val bersih = url.trim()
+        if (urlUnduhanResmi(bersih)) return true
+        val pola = Regex(
+            """https://[A-Za-z0-9-]+\.githubusercontent\.com/.+"""
+        )
+        return pola.matches(bersih)
+    }
+
+    /**
+     * Keputusan akhir sebelum memasang APK unduhan: nama paket harus
+     * persis entri katalog, versionCode APK tidak boleh lebih rendah
+     * dari katalog (anti penurunan versi), dan SEMUA penandatangan
+     * bersidik jari kunci PLA resmi yang dipaku di aplikasi.
+     */
+    fun apkLayakPasang(
+        paketApk: String?,
+        paketKatalog: String,
+        versionCodeApk: Long?,
+        versionCodeKatalog: Long,
+        daftarSidikApk: List<String>
+    ): Boolean =
+        paketApk != null && paketApk == paketKatalog &&
+            versionCodeApk != null && versionCodeApk >= versionCodeKatalog &&
+            sidikCocok(daftarSidikApk)
 
     // ---------- Teks kemajuan unduhan (angka nyata) ----------
 
@@ -346,7 +392,10 @@ object StoreLogic {
         return Katalog(
             versiKatalog = root.angka("versiKatalog").toInt(),
             diperbarui = root.teks("diperbarui"),
-            sidikJariWajib = root.teks("sidikJariWajib").ifBlank { SIDIK_JARI_PLA },
+            // Sidik jari wajib DIPAKU ke konstanta di aplikasi, tidak
+            // pernah diambil dari katalog jarak jauh: katalog yang
+            // diubah penyerang tidak boleh bisa mengganti kunci resmi.
+            sidikJariWajib = SIDIK_JARI_PLA,
             aplikasi = aplikasi
         )
     }

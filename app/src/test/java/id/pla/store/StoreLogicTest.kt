@@ -306,4 +306,103 @@ class StoreLogicTest {
         assertEquals(100, penanda.tonggakBaru(100))
         assertNull(penanda.tonggakBaru(100))
     }
+
+    @Test
+    fun urlUnduhanHanyaGitHubReleasesResmi() {
+        assertTrue(
+            StoreLogic.urlUnduhanResmi(
+                "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.21/PLA-Store-v1.0.21.apk"
+            )
+        )
+        assertTrue(
+            StoreLogic.urlUnduhanResmi(
+                "https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/v1.0.34/Nusantara-AI-v1.0.34.apk"
+            )
+        )
+        // HTTP, host asing, akun asing, dan bukan Releases ditolak.
+        assertFalse(
+            StoreLogic.urlUnduhanResmi(
+                "http://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1/PLA-Store.apk"
+            )
+        )
+        assertFalse(StoreLogic.urlUnduhanResmi("https://contoh.com/PLA-Store.apk"))
+        assertFalse(
+            StoreLogic.urlUnduhanResmi(
+                "https://github.com/orang-lain/pla-store/releases/download/v1/PLA-Store.apk"
+            )
+        )
+        assertFalse(
+            StoreLogic.urlUnduhanResmi(
+                "https://github.com/anwarlutfi58-cmd/pla-store/archive/main.zip"
+            )
+        )
+        assertFalse(StoreLogic.urlUnduhanResmi(""))
+    }
+
+    @Test
+    fun urlPengalihanHanyaHostResmiGitHub() {
+        assertTrue(
+            StoreLogic.urlPengalihanResmi(
+                "https://objects.githubusercontent.com/github-production-release-asset/1/PLA-Store.apk"
+            )
+        )
+        assertTrue(
+            StoreLogic.urlPengalihanResmi(
+                "https://release-assets.githubusercontent.com/github-production-release-asset/1/PLA-Store.apk"
+            )
+        )
+        assertFalse(StoreLogic.urlPengalihanResmi("https://contoh.com/PLA-Store.apk"))
+        assertFalse(
+            StoreLogic.urlPengalihanResmi("http://objects.githubusercontent.com/PLA-Store.apk")
+        )
+        assertFalse(
+            StoreLogic.urlPengalihanResmi("https://githubusercontent.com.evil.com/PLA-Store.apk")
+        )
+    }
+
+    @Test
+    fun apkLayakPasangMemeriksaPaketVersiDanSidik() {
+        val sidik = listOf(StoreLogic.SIDIK_JARI_PLA)
+        assertTrue(
+            StoreLogic.apkLayakPasang("com.lutfi.nusantaraai", "com.lutfi.nusantaraai", 34, 34, sidik)
+        )
+        // Paket berbeda ditolak.
+        assertFalse(
+            StoreLogic.apkLayakPasang("com.palsu.app", "com.lutfi.nusantaraai", 34, 34, sidik)
+        )
+        // Penurunan versi ditolak.
+        assertFalse(
+            StoreLogic.apkLayakPasang("com.lutfi.nusantaraai", "com.lutfi.nusantaraai", 33, 34, sidik)
+        )
+        // Sidik asing ditolak.
+        assertFalse(
+            StoreLogic.apkLayakPasang(
+                "com.lutfi.nusantaraai", "com.lutfi.nusantaraai", 34, 34,
+                listOf("AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:" +
+                    "AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99")
+            )
+        )
+        assertFalse(
+            StoreLogic.apkLayakPasang(null, "com.lutfi.nusantaraai", 34, 34, sidik)
+        )
+    }
+
+    @Test
+    fun sidikJariWajibDipakuBukanDariKatalog() {
+        // Katalog yang diubah penyerang tidak bisa mengganti kunci resmi.
+        val katalog = StoreLogic.parseKatalog(
+            """{"versiKatalog":99,"sidikJariWajib":"AA:BB","aplikasi":[]}"""
+        )
+        assertEquals(StoreLogic.SIDIK_JARI_PLA, katalog.sidikJariWajib)
+    }
+
+    @Test
+    fun rilisTokoDariUrlAsingDitolak() {
+        assertNull(
+            StoreLogic.parseRilisTokoTerbaru(
+                """{"tag_name":"v1.0.21","assets":[{"name":"PLA-Store-v1.0.21.apk","size":1,""" +
+                    """"browser_download_url":"https://contoh.com/PLA-Store-v1.0.21.apk"}]}"""
+            )
+        )
+    }
 }

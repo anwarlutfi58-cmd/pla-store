@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- INTERNET: membaca katalog dan mengunduh APK dari GitHub Releases
+         resmi, tanpa token. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- REQUEST_INSTALL_PACKAGES: toko memasang aplikasi katalog dan
+         memperbarui dirinya sendiri lewat PackageInstaller. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Update senyap tanpa ketukan kedua untuk aplikasi yang dipasang
          dari toko ini (Android 12+, syarat installer-of-record). -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- POST_NOTIFICATIONS: pemberitahuan berkala bila ada pembaruan
+         aplikasi katalog (UpdateCheckWorker). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Toko ini milik Lutfi sendiri (bukan untuk Google Play Store):
          izin ini membuat toko bisa mendeteksi aplikasi terpasang apa pun
@@ -34,11 +40,18 @@
         <package android:name="com.lutfi.nusantaraai" />
     </queries>
 
+    <!-- allowBackup=false (upgrade keamanan 14 Des 2026): toko memegang
+         izin instal, jadi datanya (salinan katalog, pilihan varian)
+         tidak boleh ikut backup cloud/transfer perangkat. Datanya
+         kecil dan bisa dibuat ulang dari katalog jarak jauh, jadi
+         mematikan backup adalah pilihan paling aman. Lalu lintas
+         teks jernih (HTTP) juga dimatikan: semua unduhan HTTPS. -->
     <application
         android:label="PLA Store"
         android:icon="@drawable/ic_launcher"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:supportsRtl="true">
         <activity
             android:name=".MainActivity"

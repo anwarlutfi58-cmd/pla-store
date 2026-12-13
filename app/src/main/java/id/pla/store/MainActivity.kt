@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import android.content.pm.PackageInstaller
 import android.graphics.Typeface
 import android.net.Uri
@@ -256,12 +257,11 @@ class MainActivity : Activity() {
         setContentView(akar)
 
         val filter = IntentFilter(Installer.ACTION_STATUS)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(penerimaStatusPasang, filter, RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("UnspecifiedRegisterReceiverFlag")
-            registerReceiver(penerimaStatusPasang, filter)
-        }
+        // Penerima status pemasangan hanya untuk aplikasi sendiri di
+        // semua versi Android, tidak pernah diekspor ke aplikasi lain.
+        ContextCompat.registerReceiver(
+            this, penerimaStatusPasang, filter, ContextCompat.RECEIVER_NOT_EXPORTED
+        )
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
@@ -790,6 +790,15 @@ class MainActivity : Activity() {
     ) {
         if (proses.sedangProses) return
 
+        if (!StoreLogic.urlUnduhanResmi(varian.url)) {
+            proses.teksStatus.visibility = View.VISIBLE
+            proses.teksStatus.text =
+                "Gagal: alamat unduhan ${aplikasi.nama} tidak resmi, " +
+                    "unduhan ditolak demi keamanan."
+            umumkan(proses.teksStatus.text.toString())
+            return
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             !packageManager.canRequestPackageInstalls()
         ) {
@@ -885,6 +894,11 @@ class MainActivity : Activity() {
             } catch (_: Exception) {
                 null
             }
+            val kodeApk = try {
+                Installer.versionCodeApk(this, berkasApk)
+            } catch (_: Exception) {
+                null
+            }
             runOnUiThread {
                 when {
                     paketApk != aplikasi.packageName -> {
@@ -895,11 +909,15 @@ class MainActivity : Activity() {
                         proses.aturTombolAktif(true)
                         umumkan(proses.teksStatus.text.toString())
                     }
-                    !StoreLogic.sidikCocok(daftarSidik, katalog.sidikJariWajib) -> {
+                    !StoreLogic.apkLayakPasang(
+                        paketApk, aplikasi.packageName,
+                        kodeApk, varian.versionCode, daftarSidik
+                    ) -> {
                         proses.sedangProses = false
                         proses.bilahKemajuan.visibility = View.GONE
                         proses.teksStatus.text =
-                            "Gagal: tanda tangan ${aplikasi.nama} tidak cocok dengan kunci PLA resmi, " +
+                            "Gagal: tanda tangan atau versi ${aplikasi.nama} tidak cocok " +
+                                "dengan kunci PLA resmi dan katalog, " +
                                 "pemasangan ditolak demi keamanan."
                         proses.aturTombolAktif(true)
                         umumkan(proses.teksStatus.text.toString())

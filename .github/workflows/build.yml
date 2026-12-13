@@ -42,6 +42,68 @@ jobs:
           print(f"OK: QUERY_ALL_PACKAGES ada dan {len(katalog['aplikasi'])} paket katalog semuanya tercakup <queries>.")
           PY
 
+
+      # Daftar periksa keamanan MASVS (KEAMANAN.md) sebagai syarat rilis:
+      # build GAGAL bila ada rahasia tertanam, backup menyala tanpa
+      # aturan, komponen exported tanpa alasan, izin di luar daftar
+      # yang disetujui, atau URL katalog di luar host resmi.
+      - name: Daftar periksa keamanan MASVS
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          masalah = []
+          manifest = open('app/src/main/AndroidManifest.xml', encoding='utf-8').read()
+          if 'android:allowBackup="false"' not in manifest:
+              masalah.append('allowBackup harus false (data toko tidak boleh ikut backup)')
+          if 'android:usesCleartextTraffic="false"' not in manifest:
+              masalah.append('usesCleartextTraffic harus false (semua unduhan HTTPS)')
+          izin_disetujui = {
+              'android.permission.INTERNET',
+              'android.permission.REQUEST_INSTALL_PACKAGES',
+              'android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION',
+              'android.permission.POST_NOTIFICATIONS',
+              'android.permission.QUERY_ALL_PACKAGES',
+          }
+          izin = set(re.findall(r'<uses-permission\s+android:name="([^"]+)"', manifest))
+          for i in sorted(izin - izin_disetujui):
+              masalah.append(f'izin di luar daftar yang disetujui: {i}')
+          diekspor = re.findall(r'android:name="([^"]+)"[^>]*android:exported="true"', manifest)
+          diekspor += re.findall(r'android:exported="true"[^>]*android:name="([^"]+)"', manifest)
+          if set(diekspor) != {'.MainActivity'}:
+              masalah.append(f'komponen exported hanya boleh .MainActivity, ditemukan: {sorted(set(diekspor))}')
+          katalog = json.load(open('katalog.json', encoding='utf-8'))
+          pola_url = re.compile(r'https://github\.com/anwarlutfi58-cmd/[A-Za-z0-9._-]+/releases/download/.+')
+          for aplikasi in katalog['aplikasi']:
+              for varian in aplikasi['varian']:
+                  url = varian.get('url', '')
+                  if url and not pola_url.fullmatch(url):
+                      masalah.append(f"URL katalog di luar host resmi: {aplikasi['nama']} -> {url}")
+          pola_rahasia = [
+              (r'ghp_[A-Za-z0-9]{20,}', 'token GitHub klasik'),
+              (r'github_pat_[A-Za-z0-9_]{20,}', 'token GitHub fine-grained'),
+              (r'AIza[0-9A-Za-z_-]{20,}', 'kunci API Google'),
+              (r'AKIA[0-9A-Z]{16}', 'kunci akses AWS'),
+              (r'-----BEGIN [A-Z ]*PRIVATE KEY-----', 'kunci privat'),
+              (r'\b\d{8,}:[A-Za-z0-9_-]{30,}\b', 'token bot Telegram'),
+          ]
+          for akar, _, berkas in os.walk('app/src'):
+              for nama in berkas:
+                  jalur = os.path.join(akar, nama)
+                  try:
+                      isi = open(jalur, encoding='utf-8', errors='ignore').read()
+                  except Exception:
+                      continue
+                  for pola, label in pola_rahasia:
+                      if re.search(pola, isi):
+                          masalah.append(f'pola rahasia tertanam ({label}) di {jalur}')
+          if masalah:
+              print('DAFTAR PERIKSA KEAMANAN GAGAL:')
+              for m in masalah:
+                  print(' -', m)
+              sys.exit(1)
+          print('OK: daftar periksa keamanan MASVS lulus (backup mati, izin minimal, exported hanya launcher, URL katalog resmi, tanpa rahasia tertanam).')
+          PY
+
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'

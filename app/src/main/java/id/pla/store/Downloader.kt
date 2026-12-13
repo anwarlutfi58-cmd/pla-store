@@ -44,18 +44,46 @@ class Downloader {
         onKemajuan: (terunduh: Long, total: Long, detikBerjalan: Long, bytePerDetik: Long) -> Unit
     ): Hasil {
         dibatalkan = false
+        // Keamanan: hanya unduh dari GitHub Releases resmi akun Lutfi.
+        if (!StoreLogic.urlUnduhanResmi(url)) {
+            return Hasil.Gagal(
+                "Alamat unduhan tidak resmi, unduhan ditolak demi keamanan."
+            )
+        }
         tujuan.parentFile?.mkdirs()
         val berkasSebagian = File(tujuan.parentFile, tujuan.name + ".sebagian")
         var conn: HttpURLConnection? = null
         try {
-            conn = (URL(url).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 30_000
-                readTimeout = 60_000
-                instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "PLA-Store")
+            // Pengalihan diikuti manual dan hanya ke host resmi GitHub,
+            // supaya unduhan tidak bisa dibelokkan ke server asing.
+            var alamat = url
+            var kode = -1
+            var pengalihan = 0
+            while (true) {
+                conn = (URL(alamat).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 30_000
+                    readTimeout = 60_000
+                    instanceFollowRedirects = false
+                    setRequestProperty("User-Agent", "PLA-Store")
+                }
+                koneksi = conn
+                kode = conn.responseCode
+                if (kode in 300..399) {
+                    val tujuanPengalihan = conn.getHeaderField("Location")
+                    conn.disconnect()
+                    pengalihan++
+                    if (tujuanPengalihan.isNullOrBlank() || pengalihan > 5 ||
+                        !StoreLogic.urlPengalihanResmi(tujuanPengalihan)
+                    ) {
+                        return Hasil.Gagal(
+                            "Pengalihan unduhan tidak resmi, unduhan ditolak demi keamanan."
+                        )
+                    }
+                    alamat = tujuanPengalihan
+                    continue
+                }
+                break
             }
-            koneksi = conn
-            val kode = conn.responseCode
             if (kode !in 200..299) {
                 return Hasil.Gagal("Server menjawab kode $kode saat mengunduh.")
             }
