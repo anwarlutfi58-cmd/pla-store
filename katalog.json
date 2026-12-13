@@ -49,7 +49,7 @@
    ]
   },
   {
-   "catatan": "PLA Player update kali ini: perbaikan terhenti saat memutar lagu di HP Android lama seperti Realme C30 dan Galaxy A10s; lagu kini diselesaikan lewat jalur ringan yang aman di Android lama.",
+   "catatan": "PLA Player update kali ini: keamanan data diperkuat. Riwayat lagu yang diputar, riwayat pencarian, posisi terakhir, dan antrean terakhir sekarang disimpan terpisah dan TIDAK ikut cadangan Android maupun pindah perangkat, jadi data pribadi itu tetap hanya di HP ini. Playlist, lagu tidak disukai, daftar unduhan, dan pengaturan tetap bisa dipulihkan seperti biasa bila pindah HP. Semua sambungan aplikasi tetap wajib aman (HTTPS), dan izin aplikasi ditinjau ulang supaya seminimal mungkin — tidak ada izin penyimpanan, kontak, lokasi, atau kamera.",
    "ikon": "",
    "nama": "PLA Player",
    "package": "com.pla.player",
@@ -60,10 +60,10 @@
      "label": "Universal",
      "repo": "pla-player",
      "status": "terbit",
-     "ukuranByte": 9774478,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-player/releases/download/v1.1.60/PLA-Player-v1.1.60.apk",
-     "versionCode": 10060,
-     "versionName": "1.1.60"
+     "ukuranByte": 9777438,
+     "url": "https://github.com/anwarlutfi58-cmd/pla-player/releases/download/v1.1.62/PLA-Player-v1.1.62.apk",
+     "versionCode": 10062,
+     "versionName": "1.1.62"
     }
    ]
   },
@@ -194,5 +194,5 @@
  ],
  "diperbarui": "14 Desember 2026",
  "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
- "versiKatalog": 15
+ "versiKatalog": 16
 }
