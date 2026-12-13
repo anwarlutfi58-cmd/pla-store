@@ -68,7 +68,7 @@
       ]
     },
     {
-      "catatan": "PLA Voice Keyboard update kali ini: mengetik kembali secepat sebelum ketik jelajah ditambahkan, tanpa bayangan huruf sebelumnya, dan tanda seru otomatis TikTok kini mencakup !play.",
+      "catatan": "PLA Voice Keyboard update kali ini: upgrade keamanan. Kata yang dipelajari dari ketikan Anda dan Memori Kontak tidak lagi ikut cadangan awan, hanya tersimpan di HP Anda. Cara mengetik tidak berubah.",
       "ikon": "",
       "nama": "PLA Voice Keyboard",
       "package": "com.pla.voice",
@@ -79,20 +79,20 @@
           "label": "64-bit",
           "repo": "pla-voice-keyboard",
           "status": "terbit",
-          "ukuranByte": 19080252,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.222/PLA-Voice-Keyboard-64bit-v1.0.222.apk",
-          "versionCode": 10222,
-          "versionName": "1.0.222"
+          "ukuranByte": 19080280,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.224/PLA-Voice-Keyboard-64bit-v1.0.224.apk",
+          "versionCode": 10224,
+          "versionName": "1.0.224"
         },
         {
           "abi": "armeabi-v7a",
           "label": "32-bit",
           "repo": "pla-voice-keyboard",
           "status": "terbit",
-          "ukuranByte": 14328014,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.222/PLA-Voice-Keyboard-32bit-v1.0.222.apk",
-          "versionCode": 10222,
-          "versionName": "1.0.222"
+          "ukuranByte": 14328042,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.224/PLA-Voice-Keyboard-32bit-v1.0.224.apk",
+          "versionCode": 10224,
+          "versionName": "1.0.224"
         }
       ]
     },
@@ -194,5 +194,5 @@
   ],
   "diperbarui": "12 Desember 2026",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
-  "versiKatalog": 13
+  "versiKatalog": 14
 }
