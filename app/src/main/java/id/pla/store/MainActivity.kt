@@ -1051,7 +1051,7 @@ class MainActivity : ComponentActivity() {
             BagianBantuan(
                 "Versi toko ini",
                 "PLA Store versi " +
-                    (KatalogLoader.versionNameTerpasang(this, packageName) ?: "-") +
+                    (KatalogLoader.versionNameTerpasang(this@MainActivity, packageName) ?: "-") +
                     "."
             )
         }
