@@ -263,7 +263,7 @@ class MainActivity : ComponentActivity() {
         val kodeKini = KatalogLoader.versionCodeTerpasang(this, packageName) ?: return
         val kodeLalu = prefs.getLong(KUNCI_VERSI_TERAKHIR_DIBUKA, 0L)
         prefs.edit().putLong(KUNCI_VERSI_TERAKHIR_DIBUKA, kodeKini).apply()
-        if (kodeLalu in 1 until kodeKini) {
+        if (kodeLalu > 0L && kodeLalu < kodeKini) {
             val nama = KatalogLoader.versionNameTerpasang(this, packageName)
             window.decorView.postDelayed({
                 umumkan("PLA Store sudah diperbarui ke versi $nama.")
