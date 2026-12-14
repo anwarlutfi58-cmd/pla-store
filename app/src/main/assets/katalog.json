@@ -116,7 +116,7 @@
       ]
     },
     {
-      "catatan": "PLA Installer update kali ini: Beranda dibersihkan, kini muncul di pilihan saat membuka file APK dari aplikasi lain dan langsung memeriksanya, ada menu Bongkar APK dan Sambungan ADB tanpa Shizuku.",
+      "catatan": "PLA Installer kini profesional: menu rapi tanpa nomor, teks pendek, mode gelap, sistem desain PLA bersama. Semua fungsi tetap utuh.",
       "ikon": "",
       "nama": "PLA Installer",
       "package": "id.pla.installer",
@@ -127,10 +127,10 @@
           "label": "Universal",
           "repo": "pla-installer",
           "status": "terbit",
-          "ukuranByte": 13390959,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-installer/releases/download/v1.0.14/PLA-Installer-v1.0.14.apk",
-          "versionCode": 10014,
-          "versionName": "1.0.14"
+          "ukuranByte": 13390962,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-installer/releases/download/v1.0.16/PLA-Installer-v1.0.16.apk",
+          "versionCode": 10016,
+          "versionName": "1.0.16"
         }
       ]
     },
@@ -213,5 +213,5 @@
   ],
   "diperbarui": "2026-12-14",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
-  "versiKatalog": 22
+  "versiKatalog": 23
 }
