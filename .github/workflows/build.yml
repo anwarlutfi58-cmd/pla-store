@@ -202,7 +202,5 @@ jobs:
               gh release create "$TAG" "$BERKAS" --title "$JUDUL" --notes-file "$CATATAN"
             fi
           }
-          terbit "mata-netra-v1.2.3" "PLA Mata Netra v1.2.3" \
-            "katalog-apk/PLA-Mata-Netra-v1.2.3.apk" "katalog-apk/mata-netra-CATATAN.md"
           terbit "tap-tap-layar-v1.0.17" "Tap-Tap Layar v1.0.17" \
             "katalog-apk/Tap-Tap-Layar-v1.0.17.apk" "katalog-apk/tap-tap-CATATAN.md"
