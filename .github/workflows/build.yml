@@ -130,16 +130,32 @@ jobs:
           export PLA_VERSION_NAME="1.0.$GITHUB_RUN_NUMBER"
           echo "Versi PLA Store: $PLA_VERSION_NAME (versionCode $PLA_VERSION_CODE)"
           # Maven Central kadang membalas 429 (Too Many Requests) sesaat;
-          # coba lagi beberapa kali sebelum menyatakan build gagal.
+          # hanya kegagalan jaringan yang dicoba lagi. Kesalahan
+          # kompilasi/uji berhenti segera dan baris galat pertamanya
+          # dijadikan anotasi supaya sebabnya kelihatan dari API.
           for percobaan in 1 2 3 4 5 6; do
-            if gradle testDebugUnitTest assembleRelease --stacktrace --no-daemon; then
+            set +e
+            gradle testDebugUnitTest assembleRelease --stacktrace --no-daemon 2>&1 | tee /tmp/build.log
+            kode=${PIPESTATUS[0]}
+            set -e
+            if [ "$kode" = "0" ]; then
               break
+            fi
+            if ! grep -qiE "429|too many requests|could not resolve|read timed out|connection reset|failed to download" /tmp/build.log; then
+              echo "Build gagal bukan karena jaringan; baris galat pertama:"
+              grep -E "^e: |error:|FAILED|What went wrong" -A 3 /tmp/build.log | head -n 60 || true
+              galat=$(grep -m1 -E "^e: |error:" /tmp/build.log || true)
+              if [ -n "$galat" ]; then
+                echo "::error::$galat"
+              fi
+              tail -n 40 /tmp/build.log
+              exit 1
             fi
             if [ "$percobaan" = "6" ]; then
               echo "Build gagal sesudah 6 percobaan" >&2
               exit 1
             fi
-            echo "Percobaan $percobaan gagal, menunggu 60 detik lalu mencoba lagi..."
+            echo "Percobaan $percobaan gagal karena jaringan, menunggu 60 detik lalu mencoba lagi..."
             sleep 60
           done
         env:
