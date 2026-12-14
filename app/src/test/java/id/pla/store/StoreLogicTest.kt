@@ -351,6 +351,11 @@ class StoreLogicTest {
                 "https://release-assets.githubusercontent.com/github-production-release-asset/1/PLA-Store.apk"
             )
         )
+        assertTrue(
+            StoreLogic.urlPengalihanResmi(
+                "https://release-assets.githubusercontent.com/github-production-release-asset/1/PLA-Store.apk?sig=abc"
+            )
+        )
         assertFalse(StoreLogic.urlPengalihanResmi("https://contoh.com/PLA-Store.apk"))
         assertFalse(
             StoreLogic.urlPengalihanResmi("http://objects.githubusercontent.com/PLA-Store.apk")
@@ -403,6 +408,53 @@ class StoreLogicTest {
                 """{"tag_name":"v1.0.21","assets":[{"name":"PLA-Store-v1.0.21.apk","size":1,""" +
                     """"browser_download_url":"https://contoh.com/PLA-Store-v1.0.21.apk"}]}"""
             )
+        )
+    }
+
+    @Test
+    fun rilisTokoDariKatalogSendiri() {
+        val katalog = StoreLogic.parseKatalog(
+            """
+            {"versiKatalog": 24, "diperbarui": "2026-12-14", "aplikasi": [
+              {"nama": "PLA Store", "package": "id.pla.store", "repo": "pla-store",
+               "catatan": "", "ikon": "",
+               "varian": [{"label": "Universal", "abi": "universal",
+                 "repo": "pla-store", "status": "terbit",
+                 "versionName": "1.0.39", "versionCode": 10039,
+                 "ukuranByte": 6843480,
+                 "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.39/PLA-Store-v1.0.39.apk"}]}
+            ]}
+            """.trimIndent()
+        )
+        val rilis = StoreLogic.rilisTokoDariKatalog(katalog)
+        assertEquals("1.0.39", rilis?.versionName)
+        assertEquals(10039L, rilis?.versionCode)
+        assertEquals(6843480L, rilis?.ukuranByte)
+        // Katalog tanpa entri toko: tidak ada rilis dari katalog.
+        val kosong = StoreLogic.parseKatalog(
+            """{"versiKatalog": 1, "diperbarui": "", "aplikasi": []}"""
+        )
+        assertNull(StoreLogic.rilisTokoDariKatalog(kosong))
+        // Sumber paling baru menang.
+        val lama = RilisToko("1.0.38", 10038, 1886547, "https://x")
+        assertEquals(rilis, StoreLogic.rilisTokoPalingBaru(lama, rilis))
+        assertEquals(rilis, StoreLogic.rilisTokoPalingBaru(rilis, lama))
+        assertEquals(rilis, StoreLogic.rilisTokoPalingBaru(null, rilis))
+    }
+
+    @Test
+    fun detailTokoSendiriTanpaUninstall() {
+        assertEquals(
+            listOf("Perbarui aplikasi", "Buka"),
+            StoreLogic.tombolDetail(Keadaan.ADA_PEMBARUAN, paketSendiri = true)
+        )
+        assertEquals(
+            listOf("Buka"),
+            StoreLogic.tombolDetail(Keadaan.SUDAH_TERBARU, paketSendiri = true)
+        )
+        assertEquals(
+            listOf("Perbarui aplikasi", "Uninstall", "Buka"),
+            StoreLogic.tombolDetail(Keadaan.ADA_PEMBARUAN, paketSendiri = false)
         )
     }
 }

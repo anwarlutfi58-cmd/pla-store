@@ -97,6 +97,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val PREFS = "pla_store"
         private const val KUNCI_JENIS_HP = "jenis_hp"
+        private const val KUNCI_VERSI_TERAKHIR_DIBUKA = "versi_terakhir_dibuka"
         fun kunciVarianTerakhir(namaPaket: String) = "varian_terakhir_$namaPaket"
     }
 
@@ -249,6 +250,25 @@ class MainActivity : ComponentActivity() {
             }
         }
         muatDanTampilkan()
+        umumkanBilaBaruDiperbarui()
+    }
+
+    /**
+     * Sesudah PLA Store memperbarui dirinya, proses lama diganti
+     * Android. Pada pembukaan berikutnya umumkan versi barunya
+     * supaya pengguna tahu update benar-benar masuk.
+     */
+    private fun umumkanBilaBaruDiperbarui() {
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+        val kodeKini = KatalogLoader.versionCodeTerpasang(this, packageName) ?: return
+        val kodeLalu = prefs.getLong(KUNCI_VERSI_TERAKHIR_DIBUKA, 0L)
+        prefs.edit().putLong(KUNCI_VERSI_TERAKHIR_DIBUKA, kodeKini).apply()
+        if (kodeLalu in 1 until kodeKini) {
+            val nama = KatalogLoader.versionNameTerpasang(this, packageName)
+            window.decorView.postDelayed({
+                umumkan("PLA Store sudah diperbarui ke versi $nama.")
+            }, 800)
+        }
     }
 
     override fun onDestroy() {
@@ -281,40 +301,60 @@ class MainActivity : ComponentActivity() {
     private fun periksaUpdateToko() {
         if (prosesToko.sedangProses) return
         thread {
-            val rilis = KatalogLoader.muatRilisTokoTerbaru()
+            val dariApi = KatalogLoader.muatRilisTokoTerbaru()
             runOnUiThread {
                 if (prosesToko.sedangProses) return@runOnUiThread
-                if (rilis != null) rilisTokoTerbaru = rilis
-                val kodeTerpasang = KatalogLoader.versionCodeTerpasang(this, packageName)
-                val tampil = StoreLogic.tombolPerbaruiTokoTampil(
-                    kodeTerpasang, rilisTokoTerbaru
+                // Dua sumber, ambil yang paling baru: GitHub API dan
+                // entri PLA Store di katalog sendiri. Bila API kena
+                // batas laju, katalog tetap memberi jalan update.
+                val dariKatalog = katalog?.let { StoreLogic.rilisTokoDariKatalog(it) }
+                rilisTokoTerbaru = StoreLogic.rilisTokoPalingBaru(
+                    StoreLogic.rilisTokoPalingBaru(rilisTokoTerbaru, dariApi),
+                    dariKatalog
                 )
-                tampilPerbaruiToko = tampil
-                val rilisSaatIni = rilisTokoTerbaru
-                if (tampil && rilisSaatIni != null) {
-                    labelPerbaruiToko = StoreLogic.labelTombolPerbaruiToko(rilisSaatIni)
-                    keteranganPerbaruiToko = buildList {
-                        add("Versi ${rilisSaatIni.versionName}")
-                        if (rilisSaatIni.ukuranByte > 0) {
-                            add(StoreLogic.formatMB(rilisSaatIni.ukuranByte))
-                        }
-                    }.joinToString(" • ")
-                    if (rilisSaatIni.versionCode != versiTokoTerakhirDiumumkan) {
-                        versiTokoTerakhirDiumumkan = rilisSaatIni.versionCode
-                        umumkan(
-                            "Ada pembaruan PLA Store versi ${rilisSaatIni.versionName}. " +
-                                "Tombol Perbarui PLA Store ada di beranda."
-                        )
-                    }
+                tampilkanKartuUpdateToko()
+            }
+        }
+    }
+
+    /** Menampilkan atau menyembunyikan kartu Perbarui PLA Store. */
+    private fun tampilkanKartuUpdateToko() {
+        val kodeTerpasang = KatalogLoader.versionCodeTerpasang(this, packageName)
+        val tampil = StoreLogic.tombolPerbaruiTokoTampil(
+            kodeTerpasang, rilisTokoTerbaru
+        )
+        tampilPerbaruiToko = tampil
+        val rilisSaatIni = rilisTokoTerbaru
+        if (tampil && rilisSaatIni != null) {
+            labelPerbaruiToko = StoreLogic.labelTombolPerbaruiToko(rilisSaatIni)
+            keteranganPerbaruiToko = buildList {
+                add("Versi ${rilisSaatIni.versionName}")
+                if (rilisSaatIni.ukuranByte > 0) {
+                    add(StoreLogic.formatMB(rilisSaatIni.ukuranByte))
                 }
+            }.joinToString(" • ")
+            if (rilisSaatIni.versionCode != versiTokoTerakhirDiumumkan) {
+                versiTokoTerakhirDiumumkan = rilisSaatIni.versionCode
+                umumkan(
+                    "Ada pembaruan PLA Store versi ${rilisSaatIni.versionName}. " +
+                        "Tombol Perbarui PLA Store ada di beranda."
+                )
             }
         }
     }
 
     /** Sekali ketuk: unduh dan pasang PLA Store terbaru menimpa diri sendiri. */
     private fun mulaiUpdateToko() {
-        val rilis = rilisTokoTerbaru ?: return
-        val katalogSaatIni = katalog ?: return
+        // Tidak pernah diam: bila data rilis belum ada, katakan dan
+        // periksa lagi, jangan ketukan tanpa jawaban.
+        val rilis = rilisTokoTerbaru
+            ?: katalog?.let { StoreLogic.rilisTokoDariKatalog(it) }
+        if (rilis == null) {
+            umumkan("Memeriksa pembaruan PLA Store. Tunggu sebentar, lalu coba lagi.")
+            periksaUpdateToko()
+            return
+        }
+        rilisTokoTerbaru = rilis
         val aplikasiToko = Aplikasi(
             nama = "PLA Store",
             packageName = packageName,
@@ -337,7 +377,7 @@ class MainActivity : ComponentActivity() {
         aplikasiPerPaket[packageName] = aplikasiToko
         prosesPerPaket[packageName] = prosesToko
         mulaiUnduhDanPasang(
-            aplikasiToko, aplikasiToko.varian.first(), katalogSaatIni, prosesToko
+            aplikasiToko, aplikasiToko.varian.first(), katalog, prosesToko
         )
     }
 
@@ -358,6 +398,12 @@ class MainActivity : ComponentActivity() {
                 } else {
                     gagalMuat = false
                     katalog = hasil
+                    // Entri PLA Store di katalog ikut memberi jalan
+                    // update diri, tanpa menunggu GitHub API.
+                    rilisTokoTerbaru = StoreLogic.rilisTokoPalingBaru(
+                        rilisTokoTerbaru, StoreLogic.rilisTokoDariKatalog(hasil)
+                    )
+                    tampilkanKartuUpdateToko()
                     for (aplikasi in hasil.aplikasi) {
                         aplikasiPerPaket[aplikasi.packageName] = aplikasi
                         prosesUntuk(aplikasi.packageName)
@@ -809,7 +855,9 @@ class MainActivity : ComponentActivity() {
             KatalogLoader.versionNameTerpasang(this, aplikasi.packageName)
         val keadaan = StoreLogic.keadaan(kodeTerpasang, varian)
         val proses = prosesUntuk(aplikasi.packageName)
-        val daftarTombol = StoreLogic.tombolDetail(keadaan)
+        val daftarTombol = StoreLogic.tombolDetail(
+            keadaan, paketSendiri = aplikasi.packageName == packageName
+        )
 
         Column(
             modifier = Modifier
@@ -912,6 +960,18 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
+            } else if (daftarTombol == listOf("Buka")) {
+                // PLA Store sendiri yang sudah terbaru: cukup Buka.
+                PlaPrimaryButton(
+                    text = "Buka",
+                    onClick = { bukaAplikasi(aplikasi, proses) },
+                    enabled = proses.tombolAktif,
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = "Buka ${aplikasi.nama}"
+                        role = Role.Button
+                        onClick { bukaAplikasi(aplikasi, proses); true }
+                    }
+                )
             } else if (teksUtama == null) {
                 // Belum diterbitkan / belum tersedia untuk HP ini:
                 // dinyatakan terus terang, tombol nonaktif.
@@ -983,8 +1043,16 @@ class MainActivity : ComponentActivity() {
             )
             BagianBantuan(
                 "Perbarui PLA Store",
-                "Bila ada versi toko baru, tombol Perbarui PLA Store " +
-                    "muncul di beranda."
+                "PLA Store ada di daftar aplikasi. Bila ada versi baru, " +
+                    "ketuk Perbarui di baris PLA Store, atau tombol " +
+                    "Perbarui PLA Store di beranda. Setujui layar sistem " +
+                    "bila muncul."
+            )
+            BagianBantuan(
+                "Versi toko ini",
+                "PLA Store versi " +
+                    (KatalogLoader.versionNameTerpasang(this, packageName) ?: "-") +
+                    "."
             )
         }
     }
@@ -1029,7 +1097,7 @@ class MainActivity : ComponentActivity() {
     private fun mulaiUnduhDanPasang(
         aplikasi: Aplikasi,
         varian: Varian,
-        katalog: Katalog,
+        katalog: Katalog?,
         proses: ProsesBaris
     ) {
         if (proses.sedangProses) return
@@ -1077,7 +1145,7 @@ class MainActivity : ComponentActivity() {
         val tujuan = File(File(cacheDir, "apks"), "${aplikasi.packageName}.apk")
 
         thread {
-            val hasil = pengunduh.unduh(varian.url, tujuan) { terunduh, total, detik, kecepatan ->
+            val hasil = pengunduh.unduh(varian.url, tujuan, varian.ukuranByte) { terunduh, total, detik, kecepatan ->
                 runOnUiThread {
                     val persen = StoreLogic.persenKemajuan(terunduh, total)
                     proses.persen = persen
@@ -1118,7 +1186,7 @@ class MainActivity : ComponentActivity() {
     private fun periksaDanPasang(
         aplikasi: Aplikasi,
         varian: Varian,
-        katalog: Katalog,
+        katalog: Katalog?,
         proses: ProsesBaris,
         berkasApk: File
     ) {
@@ -1167,11 +1235,16 @@ class MainActivity : ComponentActivity() {
                             KatalogLoader.versionCodeTerpasang(
                                 this, aplikasi.packageName
                             ) != null
-                        val senyap = StoreLogic.instalSenyapBoleh(
-                            Build.VERSION.SDK_INT,
-                            sudahTerpasang,
-                            Installer.tokoPemasangTercatat(this, aplikasi.packageName)
-                        )
+                        // Memperbarui diri sendiri selalu lewat
+                        // persetujuan sistem, tidak pernah senyap:
+                        // jalur senyap untuk paket sendiri tidak
+                        // diandalkan Android dan bisa gagal diam-diam.
+                        val senyap = aplikasi.packageName != packageName &&
+                            StoreLogic.instalSenyapBoleh(
+                                Build.VERSION.SDK_INT,
+                                sudahTerpasang,
+                                Installer.tokoPemasangTercatat(this, aplikasi.packageName)
+                            )
                         proses.status = if (senyap) {
                             "Memasang otomatis…"
                         } else {

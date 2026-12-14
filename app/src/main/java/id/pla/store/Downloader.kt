@@ -41,6 +41,7 @@ class Downloader {
     fun unduh(
         url: String,
         tujuan: File,
+        ukuranDiharapkan: Long = 0L,
         onKemajuan: (terunduh: Long, total: Long, detikBerjalan: Long, bytePerDetik: Long) -> Unit
     ): Hasil {
         dibatalkan = false
@@ -69,7 +70,15 @@ class Downloader {
                 koneksi = conn
                 kode = conn.responseCode
                 if (kode in 300..399) {
-                    val tujuanPengalihan = conn.getHeaderField("Location")
+                    val lokasi = conn.getHeaderField("Location")
+                    // Location boleh relatif; selesaikan terhadap alamat kini.
+                    val tujuanPengalihan = lokasi?.let {
+                        try {
+                            URL(URL(alamat), it).toString()
+                        } catch (_: Exception) {
+                            it
+                        }
+                    }
                     conn.disconnect()
                     pengalihan++
                     if (tujuanPengalihan.isNullOrBlank() || pengalihan > 5 ||
@@ -89,7 +98,10 @@ class Downloader {
             }
             val koneksiAktif = conn
                 ?: return Hasil.Gagal("Koneksi unduhan tidak tersedia.")
-            val total = koneksiAktif.contentLengthLong
+            // Total untuk kemajuan: dari server, atau ukuran katalog
+            // bila server tidak menyebutkannya.
+            val totalServer = koneksiAktif.contentLengthLong
+            val total = if (totalServer > 0) totalServer else ukuranDiharapkan
             val mulai = System.currentTimeMillis()
             var terunduh = 0L
             var laporanTerakhir = 0L
@@ -121,10 +133,19 @@ class Downloader {
                 berkasSebagian.delete()
                 return Hasil.Dibatalkan
             }
-            if (total > 0 && terunduh != total) {
+            if (totalServer > 0 && terunduh != totalServer) {
                 berkasSebagian.delete()
                 return Hasil.Gagal(
-                    "Unduhan tidak lengkap: ${StoreLogic.formatMB(terunduh)} dari ${StoreLogic.formatMB(total)}."
+                    "Unduhan tidak lengkap: ${StoreLogic.formatMB(terunduh)} dari ${StoreLogic.formatMB(totalServer)}."
+                )
+            }
+            // Ukuran harus persis seperti katalog/rilis: berkas yang
+            // ukurannya beda bukan berkas yang dijanjikan.
+            if (ukuranDiharapkan > 0 && terunduh != ukuranDiharapkan) {
+                berkasSebagian.delete()
+                return Hasil.Gagal(
+                    "Ukuran unduhan tidak cocok: ${StoreLogic.formatMB(terunduh)} " +
+                        "dari ${StoreLogic.formatMB(ukuranDiharapkan)}. Coba lagi."
                 )
             }
             if (tujuan.exists()) tujuan.delete()

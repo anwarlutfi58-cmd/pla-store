@@ -120,10 +120,20 @@ object StoreLogic {
      * supaya keadaannya ketahuan beda; bila ada versi baru,
      * "Perbarui aplikasi" tampil menonjol di atas pasangan itu.
      */
-    fun tombolDetail(keadaan: Keadaan): List<String> = when (keadaan) {
+    fun tombolDetail(keadaan: Keadaan): List<String> =
+        tombolDetail(keadaan, paketSendiri = false)
+
+    /**
+     * Halaman detail PLA Store sendiri tidak menawarkan Uninstall:
+     * toko tidak menghapus dirinya sendiri dari dalam toko.
+     */
+    fun tombolDetail(keadaan: Keadaan, paketSendiri: Boolean): List<String> = when (keadaan) {
         Keadaan.BELUM_TERPASANG -> listOf("Instal aplikasi")
-        Keadaan.ADA_PEMBARUAN -> listOf("Perbarui aplikasi", "Uninstall", "Buka")
-        Keadaan.SUDAH_TERBARU -> listOf("Uninstall", "Buka")
+        Keadaan.ADA_PEMBARUAN ->
+            if (paketSendiri) listOf("Perbarui aplikasi", "Buka")
+            else listOf("Perbarui aplikasi", "Uninstall", "Buka")
+        Keadaan.SUDAH_TERBARU ->
+            if (paketSendiri) listOf("Buka") else listOf("Uninstall", "Buka")
         Keadaan.BELUM_TERBIT -> listOf("Belum diterbitkan")
         Keadaan.TIDAK_TERSEDIA_UNTUK_HP_INI -> listOf("Belum tersedia untuk HP ini")
     }
@@ -204,6 +214,34 @@ object StoreLogic {
             rilisTerbaru.versionCode > versionCodeTokoTerpasang
 
     /**
+     * Rilis toko dari entri PLA Store di katalog sendiri. Jalur ini
+     * tidak bergantung pada GitHub API tanpa token yang gampang kena
+     * batas laju di IP bersama (CGNAT): katalog dibaca dari
+     * raw.githubusercontent dan entri toko diperbarui otomatis oleh
+     * workflow setiap rilis terbit, ukuran dan URL-nya persis.
+     */
+    fun rilisTokoDariKatalog(katalog: Katalog): RilisToko? {
+        val aplikasi = katalog.aplikasi.firstOrNull { it.packageName == "id.pla.store" }
+            ?: return null
+        val varian = aplikasi.varian.firstOrNull { it.sudahTerbit } ?: return null
+        if (!urlUnduhanResmi(varian.url)) return null
+        return RilisToko(
+            versionName = varian.versionName,
+            versionCode = varian.versionCode,
+            ukuranByte = varian.ukuranByte,
+            url = varian.url
+        )
+    }
+
+    /** Rilis toko paling baru dari dua sumber: API GitHub dan katalog. */
+    fun rilisTokoPalingBaru(a: RilisToko?, b: RilisToko?): RilisToko? = when {
+        a == null -> b
+        b == null -> a
+        b.versionCode > a.versionCode -> b
+        else -> a
+    }
+
+    /**
      * Tombol "Perbarui PLA Store" di sebelah Segarkan hanya tampil bila
      * memang ada versi toko lebih baru; bila sudah terbaru beranda
      * tetap bersih ala Google Play Store.
@@ -268,7 +306,7 @@ object StoreLogic {
         val bersih = url.trim()
         if (urlUnduhanResmi(bersih)) return true
         val pola = Regex(
-            """https://[A-Za-z0-9-]+\.githubusercontent\.com/.+"""
+            """https://[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.githubusercontent\.com/.+"""
         )
         return pola.matches(bersih)
     }

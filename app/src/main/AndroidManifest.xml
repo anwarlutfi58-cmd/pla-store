@@ -28,6 +28,7 @@
          lengkap (CI gagal bila ada paket katalog yang belum tercakup),
          sebagai lapis kedua di samping QUERY_ALL_PACKAGES. -->
     <queries>
+        <package android:name="id.pla.store" />
         <package android:name="com.pla.manajer" />
         <package android:name="com.pla.game" />
         <package android:name="com.pla.player" />
