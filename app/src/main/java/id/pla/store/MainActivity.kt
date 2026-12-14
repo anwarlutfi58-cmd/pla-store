@@ -132,6 +132,7 @@ class MainActivity : ComponentActivity() {
     private var gagalMuat by mutableStateOf(false)
     private var detailPaket by mutableStateOf<String?>(null)
     private var bantuanTerbuka by mutableStateOf(false)
+    private var panduanTerbuka by mutableStateOf(false)
     private var penandaSegar by mutableStateOf(0)
     private var tampilPerbaruiToko by mutableStateOf(false)
     private var labelPerbaruiToko by mutableStateOf("Perbarui PLA Store")
@@ -427,11 +428,24 @@ class MainActivity : ComponentActivity() {
         val aplikasiDetail = detailPaket?.let { paket ->
             katalogSaatIni?.aplikasi?.firstOrNull { it.packageName == paket }
         }
-        BackHandler(enabled = bantuanTerbuka || aplikasiDetail != null) {
-            if (bantuanTerbuka) bantuanTerbuka = false else detailPaket = null
+        BackHandler(
+            enabled = bantuanTerbuka || panduanTerbuka || aplikasiDetail != null
+        ) {
+            when {
+                panduanTerbuka -> panduanTerbuka = false
+                bantuanTerbuka -> bantuanTerbuka = false
+                else -> detailPaket = null
+            }
         }
         Column(modifier = Modifier.fillMaxSize()) {
             when {
+                panduanTerbuka -> {
+                    PlaTopBar(
+                        title = PanduanPemasangan.JUDUL_LAYAR,
+                        onBack = { panduanTerbuka = false }
+                    )
+                    LayarPanduan()
+                }
                 bantuanTerbuka -> {
                     PlaTopBar(title = "Bantuan", onBack = { bantuanTerbuka = false })
                     LayarBantuan()
@@ -477,6 +491,14 @@ class MainActivity : ComponentActivity() {
             if (tampilPerbaruiToko) {
                 KartuPerbaruiToko()
             }
+            PlaSecondaryButton(
+                text = PanduanPemasangan.JUDUL_LAYAR,
+                onClick = { panduanTerbuka = true },
+                modifier = Modifier.padding(
+                    horizontal = PlaSpacing.screenMargin,
+                    vertical = PlaSpacing.s
+                )
+            )
             when {
                 katalogSaatIni == null && gagalMuat -> {
                     Box(
@@ -1049,6 +1071,12 @@ class MainActivity : ComponentActivity() {
                     "bila muncul."
             )
             BagianBantuan(
+                "Panduan pemasangan",
+                "Bila Google memblokir pemasangan aplikasi PLA, buka " +
+                    "tombol Panduan pemasangan di beranda. Isinya langkah " +
+                    "alur lanjutan sekali per HP, bahasa sederhana."
+            )
+            BagianBantuan(
                 "Versi toko ini",
                 "PLA Store versi " +
                     (KatalogLoader.versionNameTerpasang(this@MainActivity, packageName) ?: "-") +
@@ -1061,6 +1089,77 @@ class MainActivity : ComponentActivity() {
     private fun BagianBantuan(judul: String, isi: String) {
         PlaSectionTitle(judul)
         Text(isi, style = MaterialTheme.typography.bodyMedium)
+    }
+
+    /**
+     * Panduan alur lanjutan: daftar vertikal, satu langkah satu
+     * perhentian pembaca layar, tanpa teks menumpuk. Isi dari
+     * PanduanPemasangan (data murni, diuji unit).
+     */
+    @Composable
+    private fun LayarPanduan() {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                horizontal = PlaSpacing.screenMargin,
+                vertical = PlaSpacing.s
+            )
+        ) {
+            item {
+                Text(
+                    PanduanPemasangan.JUDUL_PANDUAN,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .padding(vertical = PlaSpacing.s)
+                        .semantics { heading() }
+                )
+            }
+            item {
+                PlaSecondaryButton(
+                    text = "Buka Pengaturan HP",
+                    onClick = { bukaPengaturan(Settings.ACTION_SETTINGS) },
+                    modifier = Modifier.padding(vertical = PlaSpacing.s)
+                )
+            }
+            item {
+                PlaSecondaryButton(
+                    text = "Buka Opsi pengembang",
+                    onClick = {
+                        bukaPengaturan(
+                            Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS
+                        )
+                    },
+                    modifier = Modifier.padding(vertical = PlaSpacing.s)
+                )
+            }
+            for (bagian in PanduanPemasangan.bagian) {
+                item {
+                    PlaSectionTitle(bagian.judul)
+                }
+                items(bagian.langkah.withIndex().toList()) { (nomor, langkah) ->
+                    Text(
+                        if (bagian.bernomor) "Langkah ${nomor + 1}. $langkah"
+                        else langkah,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(vertical = PlaSpacing.s)
+                    )
+                }
+            }
+        }
+    }
+
+    /** Pintas resmi ke Pengaturan; bila layarnya tidak ada, ke Pengaturan utama. */
+    private fun bukaPengaturan(aksi: String) {
+        try {
+            startActivity(Intent(aksi))
+        } catch (e: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_SETTINGS))
+            } catch (e2: Exception) {
+                umumkan("Pengaturan tidak bisa dibuka dari sini. Buka Pengaturan HP secara manual.")
+            }
+        }
     }
 
     // -----------------------------------------------------------------
