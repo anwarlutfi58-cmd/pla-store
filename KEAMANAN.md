@@ -49,3 +49,16 @@ GAGAL bila ada yang dilanggar.
   bisa menyembunyikan pembaruan atau menunjuk versi lama resmi.
 - Kunci tanda tangan PLA adalah identitas semua aplikasi: hanya di
   Actions Secrets dan cadangan Lutfi, tidak pernah di repo/APK.
+10. **Workflow build dikeraskan** (15 Des 2026, panduan resmi GitHub
+    secure-use). Semua action dipin ke SHA commit penuh 40 karakter
+    dengan komentar versi (tag bisa dipindah penyerang ke kode jahat
+    yang lalu mengakses rahasia repo, termasuk kunci tanda tangan).
+    `permissions` tingkat workflow dan job build hanya `contents:
+    read`; izin `contents: write` hanya pada job rilis terpisah yang
+    menerbitkan Release dan katalog dari artefak, tanpa rahasia kunci
+    tanda tangan. Pemicu hanya push main dan workflow_dispatch —
+    `pull_request_target`/`workflow_run` dilarang. Konteks workflow
+    dilewatkan lewat `env`, bukan disuntikkan ke `run:`. Rahasia hanya
+    lewat Secrets. Pemeriksa CI "Periksa pengerasan workflow"
+    menggagalkan build bila ada action tanpa pin SHA penuh,
+    permissions workflow write, atau pemicu berbahaya.
