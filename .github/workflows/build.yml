@@ -60,6 +60,7 @@ jobs:
           izin_disetujui = {
               'android.permission.INTERNET',
               'android.permission.REQUEST_INSTALL_PACKAGES',
+              'android.permission.REQUEST_DELETE_PACKAGES',
               'android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION',
               'android.permission.POST_NOTIFICATIONS',
               'android.permission.QUERY_ALL_PACKAGES',

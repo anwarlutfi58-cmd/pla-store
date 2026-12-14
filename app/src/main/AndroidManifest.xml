@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- INTERNET: membaca katalog dan mengunduh APK dari GitHub Releases
          resmi, tanpa token. -->
@@ -7,6 +8,10 @@
     <!-- REQUEST_INSTALL_PACKAGES: toko memasang aplikasi katalog dan
          memperbarui dirinya sendiri lewat PackageInstaller. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- REQUEST_DELETE_PACKAGES: tombol Uninstall di halaman detail
+         menghapus aplikasi lewat PackageInstaller dengan konfirmasi
+         sistem. Tanpa izin ini Android menolak permintaan hapus. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Update senyap tanpa ketukan kedua untuk aplikasi yang dipasang
          dari toko ini (Android 12+, syarat installer-of-record). -->
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
@@ -21,7 +26,8 @@
          terdaftar di sana akan dikira belum terpasang dan tombolnya
          tetap "Instal aplikasi" walau sudah diperbarui (cacat Nusantara
          AI, 12 Des 2026). -->
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
 
     <!-- Paket aplikasi katalog yang perlu dilihat toko untuk memeriksa
          versi terpasang dan membuka aplikasi. Daftar ini tetap dijaga
