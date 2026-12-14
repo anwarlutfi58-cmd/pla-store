@@ -139,7 +139,10 @@ object Installer {
                     PackageInstaller.SessionParams.USER_ACTION_REQUIRED
                 }
             )
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // Jujur: PLA Store memang bertindak sebagai toko.
+            // setPackageSource baru ada di API 33.
             params.setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE)
         }
         params.setAppPackageName(namaPaket)

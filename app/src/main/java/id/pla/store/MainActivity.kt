@@ -36,15 +36,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,14 +51,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -68,7 +70,11 @@ import androidx.core.view.WindowCompat
 import id.pla.design.PlaEmptyState
 import id.pla.design.PlaIcons
 import id.pla.design.PlaInfoRow
+import id.pla.design.PlaLiveStatus
+import id.pla.design.PlaLoading
+import id.pla.design.PlaProgress
 import id.pla.design.PlaPrimaryButton
+import id.pla.design.PlaScreen
 import id.pla.design.PlaSecondaryButton
 import id.pla.design.PlaSectionTitle
 import id.pla.design.PlaSpacing
@@ -104,6 +110,8 @@ class MainActivity : ComponentActivity() {
     /** Keadaan proses per paket, dibaca langsung oleh layar Compose. */
     private class ProsesBaris {
         var status by mutableStateOf<String?>(null)
+        /** Hasil akhir penting: diumumkan sopan lewat live region. */
+        var hasil by mutableStateOf<String?>(null)
         var persen by mutableStateOf(0)
         var tampilKemajuan by mutableStateOf(false)
         var tampilBatal by mutableStateOf(false)
@@ -139,6 +147,8 @@ class MainActivity : ComponentActivity() {
     private var keteranganPerbaruiToko by mutableStateOf("")
     private var rilisTokoTerbaru: RilisToko? = null
     private var versiTokoTerakhirDiumumkan: Long = 0L
+    /** Pengumuman umum terakhir, tinggal di layar sebagai live region. */
+    private var statusUmum by mutableStateOf<String?>(null)
 
     private fun prosesUntuk(namaPaket: String): ProsesBaris =
         prosesPerPaket.getOrPut(namaPaket) { ProsesBaris() }
@@ -155,6 +165,11 @@ class MainActivity : ComponentActivity() {
             when (status) {
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                     proses.status = "Menunggu persetujuan di layar sistem"
+                    proses.hasil = if (aksi == Installer.AKSI_UNINSTALL) {
+                        "Menghapus $namaAplikasi: menunggu persetujuan di layar sistem"
+                    } else {
+                        "Memasang $namaAplikasi: menunggu persetujuan di layar sistem"
+                    }
                     umumkan(
                         if (aksi == Installer.AKSI_UNINSTALL) {
                             "Menghapus $namaAplikasi: menunggu persetujuan Anda di layar sistem."
@@ -173,8 +188,10 @@ class MainActivity : ComponentActivity() {
                     proses.selesai()
                     proses.status = null
                     if (aksi == Installer.AKSI_UNINSTALL) {
+                        proses.hasil = "$namaAplikasi selesai dihapus"
                         umumkan("$namaAplikasi selesai dihapus.")
                     } else {
+                        proses.hasil = "$namaAplikasi berhasil terpasang"
                         // Memori cerdas: ingat varian yang berhasil terpasang.
                         if (!labelVarian.isNullOrBlank()) {
                             getSharedPreferences(PREFS, MODE_PRIVATE).edit()
@@ -193,6 +210,11 @@ class MainActivity : ComponentActivity() {
                         intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                     )
                     proses.status = "Gagal: $sebab"
+                    proses.hasil = if (aksi == Installer.AKSI_UNINSTALL) {
+                        "$namaAplikasi gagal dihapus. $sebab"
+                    } else {
+                        "$namaAplikasi gagal dipasang. $sebab"
+                    }
                     umumkan(
                         if (aksi == Installer.AKSI_UNINSTALL) {
                             "$namaAplikasi gagal dihapus. $sebab"
@@ -280,8 +302,13 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    /**
+     * Pengumuman penting lewat live region sopan (Standar Akses
+     * PLA): status tinggal di layar dan bisa difokus ulang,
+     * menggantikan announceForAccessibility sekali jalan.
+     */
     private fun umumkan(teks: String) {
-        window.decorView.announceForAccessibility(teks)
+        statusUmum = teks
     }
 
     /** Sesudah pasang/uninstall selesai, gambar ulang tampilan saat ini. */
@@ -437,37 +464,54 @@ class MainActivity : ComponentActivity() {
                 else -> detailPaket = null
             }
         }
+        // Nama panel unik per layar (Standar Akses PLA): pindah
+        // layar terdengar di pembaca layar mana pun.
+        val paneTitle = when {
+            panduanTerbuka -> PanduanPemasangan.JUDUL_LAYAR
+            bantuanTerbuka -> "Bantuan PLA Store"
+            aplikasiDetail != null -> "Detail ${aplikasiDetail.nama}"
+            else -> "Beranda PLA Store"
+        }
         Column(modifier = Modifier.fillMaxSize()) {
             when {
-                panduanTerbuka -> {
-                    PlaTopBar(
-                        title = PanduanPemasangan.JUDUL_LAYAR,
-                        onBack = { panduanTerbuka = false }
-                    )
-                    LayarPanduan()
-                }
-                bantuanTerbuka -> {
-                    PlaTopBar(title = "Bantuan", onBack = { bantuanTerbuka = false })
-                    LayarBantuan()
-                }
-                aplikasiDetail != null && katalogSaatIni != null -> {
-                    PlaTopBar(
-                        title = aplikasiDetail.nama,
-                        onBack = { detailPaket = null }
-                    )
-                    LayarDetail(aplikasiDetail, katalogSaatIni)
-                }
-                else -> {
-                    PlaTopBar(
-                        title = "PLA Store",
-                        actionIcon = PlaIcons.Refresh,
-                        actionLabel = "Segarkan daftar aplikasi",
-                        onAction = { muatDanTampilkan() },
-                        secondActionIcon = PlaIcons.Help,
-                        secondActionLabel = "Bantuan",
-                        onSecondAction = { bantuanTerbuka = true }
-                    )
-                    LayarBeranda(katalogSaatIni)
+                panduanTerbuka -> PlaTopBar(
+                    title = PanduanPemasangan.JUDUL_LAYAR,
+                    onBack = { panduanTerbuka = false }
+                )
+                bantuanTerbuka -> PlaTopBar(
+                    title = "Bantuan",
+                    onBack = { bantuanTerbuka = false }
+                )
+                aplikasiDetail != null && katalogSaatIni != null -> PlaTopBar(
+                    title = aplikasiDetail.nama,
+                    onBack = { detailPaket = null }
+                )
+                else -> PlaTopBar(
+                    title = "PLA Store",
+                    actionIcon = PlaIcons.Refresh,
+                    actionLabel = "Segarkan daftar aplikasi",
+                    onAction = { muatDanTampilkan() },
+                    secondActionIcon = PlaIcons.Help,
+                    secondActionLabel = "Bantuan",
+                    onSecondAction = { bantuanTerbuka = true }
+                )
+            }
+            // Status umum tinggal di luar panel layar supaya node
+            // live region-nya tetap sama saat pindah layar dan
+            // pengumuman lama tidak terulang.
+            PlaLiveStatus(
+                statusUmum,
+                modifier = Modifier.padding(horizontal = PlaSpacing.screenMargin)
+            )
+            key(paneTitle) {
+                PlaScreen(title = paneTitle) {
+                    when {
+                        panduanTerbuka -> LayarPanduan()
+                        bantuanTerbuka -> LayarBantuan()
+                        aplikasiDetail != null && katalogSaatIni != null ->
+                            LayarDetail(aplikasiDetail, katalogSaatIni)
+                        else -> LayarBeranda(katalogSaatIni)
+                    }
                 }
             }
         }
@@ -517,14 +561,12 @@ class MainActivity : ComponentActivity() {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = PlaSpacing.xl),
-                        contentAlignment = Alignment.Center
+                            .padding(
+                                horizontal = PlaSpacing.screenMargin,
+                                vertical = PlaSpacing.xl
+                            )
                     ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.semantics {
-                                contentDescription = "Memuat daftar aplikasi"
-                            }
-                        )
+                        PlaLoading("Memuat daftar aplikasi")
                     }
                 }
                 katalogSaatIni.aplikasi.isEmpty() -> {
@@ -612,7 +654,9 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = labelPerbaruiToko
                         role = Role.Button
-                        onClick { mulaiUpdateToko(); true }
+                        onClick(label = labelPerbaruiToko) {
+                            mulaiUpdateToko(); true
+                        }
                     }
                 )
                 BlokProses(prosesToko, "PLA Store")
@@ -672,12 +716,67 @@ class MainActivity : ComponentActivity() {
                         .weight(1f)
                         .heightIn(min = PlaSpacing.menuRow)
                         .semantics(mergeDescendants = true) {
-                            contentDescription =
-                                "${aplikasi.nama}, oleh M Lutfi Anwar. $keteranganVersi " +
-                                    "Ketuk untuk detail dan catatan pembaruan."
+                            contentDescription = aplikasi.nama
+                            stateDescription =
+                                "oleh M Lutfi Anwar. $keteranganVersi"
                             role = Role.Button
+                            // Tindakan kedua yang nyata (sama dengan
+                            // halaman detail) di menu aksi pembaca
+                            // layar, baris tetap satu perhentian.
+                            val aksiKhusus = mutableListOf<CustomAccessibilityAction>()
+                            when (keadaan) {
+                                Keadaan.BELUM_TERPASANG,
+                                Keadaan.ADA_PEMBARUAN -> {
+                                    if (varian != null) {
+                                        aksiKhusus += CustomAccessibilityAction(
+                                            "$teksTombol ${aplikasi.nama}"
+                                        ) {
+                                            if (!proses.tombolAktif) {
+                                                false
+                                            } else {
+                                                mulaiUnduhDanPasang(
+                                                    aplikasi, varian, katalog, proses
+                                                )
+                                                true
+                                            }
+                                        }
+                                    }
+                                }
+                                else -> { }
+                            }
+                            if (keadaan == Keadaan.ADA_PEMBARUAN ||
+                                keadaan == Keadaan.SUDAH_TERBARU
+                            ) {
+                                aksiKhusus += CustomAccessibilityAction(
+                                    "Buka ${aplikasi.nama}"
+                                ) {
+                                    if (!proses.tombolAktif) {
+                                        false
+                                    } else {
+                                        bukaAplikasi(aplikasi, proses)
+                                        true
+                                    }
+                                }
+                                if (aplikasi.packageName != packageName) {
+                                    aksiKhusus += CustomAccessibilityAction(
+                                        "Uninstall ${aplikasi.nama}"
+                                    ) {
+                                        if (!proses.tombolAktif) {
+                                            false
+                                        } else {
+                                            mulaiUninstall(aplikasi, proses)
+                                            true
+                                        }
+                                    }
+                                }
+                            }
+                            if (aksiKhusus.isNotEmpty()) {
+                                customActions = aksiKhusus
+                            }
                         }
-                        .clickable { detailPaket = aplikasi.packageName },
+                        .clickable(
+                            onClickLabel = "Lihat detail ${aplikasi.nama}"
+                        ) { detailPaket = aplikasi.packageName },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IkonHuruf(aplikasi.nama, 48)
@@ -757,7 +856,7 @@ class MainActivity : ComponentActivity() {
                 contentDescription = labelSuara
                 role = Role.Button
                 if (!aktif) disabled()
-                onClick { onClick(); true }
+                onClick(label = labelSuara) { onClick(); true }
             }
         if (utama) {
             Button(
@@ -807,7 +906,9 @@ class MainActivity : ComponentActivity() {
     /** Kemajuan, status pendek, dan Batal; hanya tampil saat ada proses. */
     @Composable
     private fun BlokProses(proses: ProsesBaris, namaAplikasi: String) {
-        if (!proses.tampilKemajuan && proses.status == null && !proses.tampilBatal) return
+        if (!proses.tampilKemajuan && proses.status == null &&
+            proses.hasil == null && !proses.tampilBatal
+        ) return
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -815,13 +916,11 @@ class MainActivity : ComponentActivity() {
             verticalArrangement = Arrangement.spacedBy(PlaSpacing.s)
         ) {
             if (proses.tampilKemajuan) {
-                LinearProgressIndicator(
-                    progress = { proses.persen / 100f },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .semantics {
-                            contentDescription = "Kemajuan unduhan $namaAplikasi"
-                        }
+                // Persen bisa ditanya dengan memfokus kemajuan ini;
+                // tidak diumumkan tiap persen berubah.
+                PlaProgress(
+                    label = "Kemajuan unduhan $namaAplikasi",
+                    percent = proses.persen
                 )
             }
             proses.status?.let { status ->
@@ -831,6 +930,10 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+            // Hasil akhir diumumkan sopan sekali dan tinggal di
+            // layar; status berjalan di atas tidak live supaya
+            // persen unduhan tidak mengoceh.
+            PlaLiveStatus(proses.hasil)
             if (proses.tampilBatal) {
                 PlaSecondaryButton(
                     text = "Batal",
@@ -838,7 +941,9 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = "Batal mengunduh $namaAplikasi"
                         role = Role.Button
-                        onClick { proses.pengunduh?.batalkan(); true }
+                        onClick(label = "Batal mengunduh $namaAplikasi") {
+                            proses.pengunduh?.batalkan(); true
+                        }
                     }
                 )
             }
@@ -893,8 +998,9 @@ class MainActivity : ComponentActivity() {
                     .fillMaxWidth()
                     .padding(vertical = PlaSpacing.m)
                     .semantics(mergeDescendants = true) {
-                        contentDescription =
-                            "${aplikasi.nama}, oleh M Lutfi Anwar. " +
+                        contentDescription = aplikasi.nama
+                        stateDescription =
+                            "oleh M Lutfi Anwar. " +
                                 "${keteranganSingkat(keadaan, varian)}."
                         heading()
                     },
@@ -942,7 +1048,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = "$teksUtama ${aplikasi.nama}"
                         role = Role.Button
-                        onClick {
+                        onClick(label = "$teksUtama ${aplikasi.nama}") {
                             if (varian != null) {
                                 mulaiUnduhDanPasang(aplikasi, varian, katalog, proses)
                             }
@@ -965,7 +1071,9 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.clearAndSetSemantics {
                                 contentDescription = "Uninstall ${aplikasi.nama}"
                                 role = Role.Button
-                                onClick { mulaiUninstall(aplikasi, proses); true }
+                                onClick(label = "Uninstall ${aplikasi.nama}") {
+                                    mulaiUninstall(aplikasi, proses); true
+                                }
                             }
                         )
                     }
@@ -977,7 +1085,9 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.clearAndSetSemantics {
                                 contentDescription = "Buka ${aplikasi.nama}"
                                 role = Role.Button
-                                onClick { bukaAplikasi(aplikasi, proses); true }
+                                onClick(label = "Buka ${aplikasi.nama}") {
+                                    bukaAplikasi(aplikasi, proses); true
+                                }
                             }
                         )
                     }
@@ -991,7 +1101,9 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = "Buka ${aplikasi.nama}"
                         role = Role.Button
-                        onClick { bukaAplikasi(aplikasi, proses); true }
+                        onClick(label = "Buka ${aplikasi.nama}") {
+                            bukaAplikasi(aplikasi, proses); true
+                        }
                     }
                 )
             } else if (teksUtama == null) {
@@ -1172,12 +1284,14 @@ class MainActivity : ComponentActivity() {
             startActivity(intent)
         } else {
             proses.status = "Tidak bisa dibuka dari toko"
+            proses.hasil = "${aplikasi.nama} tidak bisa dibuka dari toko"
             umumkan("${aplikasi.nama} tidak bisa dibuka dari toko.")
         }
     }
 
     private fun mulaiUninstall(aplikasi: Aplikasi, proses: ProsesBaris) {
         if (proses.sedangProses) return
+        proses.hasil = null
         proses.sedangProses = true
         proses.aturTombolAktif(false)
         proses.status = "Menunggu persetujuan di layar sistem"
@@ -1187,6 +1301,7 @@ class MainActivity : ComponentActivity() {
         } catch (e: Exception) {
             proses.selesai()
             proses.status = "Gagal: penghapusan tidak bisa dimulai"
+            proses.hasil = "Gagal menghapus ${aplikasi.nama}" 
             umumkan(
                 "Gagal menghapus ${aplikasi.nama}. ${e.message ?: ""}".trim()
             )
@@ -1201,8 +1316,10 @@ class MainActivity : ComponentActivity() {
     ) {
         if (proses.sedangProses) return
 
+        proses.hasil = null
         if (!StoreLogic.urlUnduhanResmi(varian.url)) {
             proses.status = "Gagal: alamat unduhan tidak resmi"
+            proses.hasil = "${aplikasi.nama} gagal dipasang. Alamat unduhan tidak resmi"
             umumkan(
                 "${aplikasi.nama} gagal dipasang. " +
                     "Alamat unduhan tidak resmi, unduhan ditolak demi keamanan."
@@ -1214,6 +1331,7 @@ class MainActivity : ComponentActivity() {
             !packageManager.canRequestPackageInstalls()
         ) {
             proses.status = "Gagal: izin memasang belum diberikan"
+            proses.hasil = "PLA Store belum diizinkan memasang aplikasi"
             umumkan(
                 "PLA Store belum diizinkan memasang aplikasi. " +
                     "Izinkan dulu di layar pengaturan yang terbuka, lalu coba lagi."
@@ -1266,11 +1384,13 @@ class MainActivity : ComponentActivity() {
                     is Downloader.Hasil.Dibatalkan -> {
                         proses.selesai()
                         proses.status = "Unduhan dibatalkan"
+                        proses.hasil = "Unduhan ${aplikasi.nama} dibatalkan"
                         umumkan("Unduhan ${aplikasi.nama} dibatalkan.")
                     }
                     is Downloader.Hasil.Gagal -> {
                         proses.selesai()
                         proses.status = "Gagal: ${hasil.sebab}"
+                        proses.hasil = "${aplikasi.nama} gagal diunduh. ${hasil.sebab}"
                         umumkan("${aplikasi.nama} gagal diunduh. ${hasil.sebab}")
                     }
                     is Downloader.Hasil.Selesai -> {
@@ -1310,6 +1430,7 @@ class MainActivity : ComponentActivity() {
                     paketApk != aplikasi.packageName -> {
                         proses.selesai()
                         proses.status = "Gagal: berkas bukan ${aplikasi.nama}"
+                        proses.hasil = "Berkas yang terunduh bukan ${aplikasi.nama}, pemasangan ditolak"
                         umumkan(
                             "Berkas yang terunduh bukan ${aplikasi.nama}, " +
                                 "pemasangan ditolak."
@@ -1321,6 +1442,7 @@ class MainActivity : ComponentActivity() {
                     ) -> {
                         proses.selesai()
                         proses.status = "Gagal: tanda tangan tidak cocok"
+                        proses.hasil = "Tanda tangan ${aplikasi.nama} tidak cocok, pemasangan ditolak"
                         umumkan(
                             "Tanda tangan atau versi ${aplikasi.nama} tidak cocok " +
                                 "dengan kunci PLA resmi dan katalog, " +
@@ -1358,6 +1480,7 @@ class MainActivity : ComponentActivity() {
                         } catch (e: Exception) {
                             proses.selesai()
                             proses.status = "Gagal: pemasangan tidak bisa dimulai"
+                            proses.hasil = "Pemasangan ${aplikasi.nama} tidak bisa dimulai"
                             umumkan(
                                 "Pemasangan ${aplikasi.nama} tidak bisa dimulai. " +
                                     (e.message ?: "")
