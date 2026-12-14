@@ -192,7 +192,7 @@
       ]
     },
     {
-      "catatan": "PLA Mata Netra update kali ini: asisten visual untuk tunanetra dengan cek uang profesional yang mengenali uang dari gambar yang tercetak di uangnya lalu membacakan nominalnya, cek warna yang jelas dengan nama warna dan tingkat terangnya, deteksi wajah yang diucapkan, dan foto wajah otomatis yang tersimpan di folder Pictures/PLA Mata Netra dan sudah diedit otomatis oleh aplikasi sehingga rapi dan siap langsung dibagikan. Nama aplikasi kini PLA Mata Netra dan pembaruan bisa langsung ditimpa tanpa lepas-pasang.",
+      "catatan": "PLA Mata Netra update kali ini: cek uang profesional kini lebih akurat — gambar uang diluruskan mengikuti rasio uangnya sebelum dikenali, keyakinan dikalibrasi, dan nominal hanya diucapkan bila benar-benar yakin (lebih ketat untuk Rp50.000/Rp2.000), jadi lebih baik belum terbaca daripada salah nominal. Cek warna yang jelas, deteksi wajah yang diucapkan, dan foto wajah otomatis yang tersimpan di folder Pictures/PLA Mata Netra dan sudah diedit otomatis oleh aplikasi sehingga rapi dan siap langsung dibagikan. Pembaruan bisa langsung ditimpa tanpa lepas-pasang.",
       "ikon": "",
       "nama": "PLA Mata Netra",
       "package": "com.pla.smartvision",
@@ -203,15 +203,15 @@
           "label": "Universal",
           "repo": "Smart-Vision",
           "status": "terbit",
-          "ukuranByte": 106843783,
-          "url": "https://github.com/anwarlutfi58-cmd/Smart-Vision/releases/download/mata-netra-v1.2.12/PLA-Mata-Netra-v1.2.12.apk",
-          "versionCode": 10012,
-          "versionName": "1.2.12"
+          "ukuranByte": 106843575,
+          "url": "https://github.com/anwarlutfi58-cmd/Smart-Vision/releases/download/mata-netra-v1.2.13/PLA-Mata-Netra-v1.2.13.apk",
+          "versionCode": 10013,
+          "versionName": "1.2.13"
         }
       ]
     }
   ],
   "diperbarui": "2026-12-14",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
-  "versiKatalog": 21
+  "versiKatalog": 22
 }
