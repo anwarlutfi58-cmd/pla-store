@@ -112,7 +112,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
-          gradle-version: 8.5
+          gradle-version: 8.7  # AGP 8.5.2 (sama dengan PLA Installer) butuh Gradle 8.7+
 
       - name: Decode release keystore
         env:

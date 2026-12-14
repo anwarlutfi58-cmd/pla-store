@@ -1,35 +1,98 @@
 package id.pla.store
 
 import android.Manifest
-import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import androidx.core.content.ContextCompat
 import android.content.pm.PackageInstaller
-import android.graphics.Typeface
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Gravity
-import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.ScrollView
-import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import id.pla.design.PlaEmptyState
+import id.pla.design.PlaIcons
+import id.pla.design.PlaInfoRow
+import id.pla.design.PlaPrimaryButton
+import id.pla.design.PlaSecondaryButton
+import id.pla.design.PlaSectionTitle
+import id.pla.design.PlaSpacing
+import id.pla.design.PlaTheme
+import id.pla.design.PlaTopBar
 import java.io.File
 import kotlin.concurrent.thread
 
 /**
  * PLA Store: toko aplikasi Lutfi Anwar.
- * Daftar vertikal rapi, satu aplikasi satu baris utuh, Bahasa Indonesia,
- * ramah TalkBack/CSR: satu baris satu pengumuman utuh.
+ *
+ * Layar memakai sistem desain PLA bersama (id.pla.design.PlaDesign,
+ * sama persis dengan PLA Installer): Compose Material 3, token warna
+ * terang/gelap mengikuti sistem, baris daftar seragam, tombol pil,
+ * teks pendek. Beranda langsung daftar aplikasi; catatan pembaruan
+ * di halaman detail; penjelasan panjang di Bantuan.
+ *
+ * Logika tidak berubah: katalog dari raw.githubusercontent dengan
+ * cadangan salinan lalu assets, varian dipilih otomatis, unduh dan
+ * pasang dari URL rilis langsung, sidik jari wajib diperiksa sebelum
+ * memasang. Ramah tunanetra: satu baris satu perhentian pembaca
+ * layar dengan pengumuman utuh pendek, tombol menyebut tindakan.
  */
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
 
     companion object {
         const val PREFS = "pla_store"
@@ -37,41 +100,46 @@ class MainActivity : Activity() {
         fun kunciVarianTerakhir(namaPaket: String) = "varian_terakhir_$namaPaket"
     }
 
-    private lateinit var akarToko: LinearLayout
-    private lateinit var judulToko: TextView
-    private lateinit var wadahTombolAtas: LinearLayout
-    private lateinit var tombolSegarkanToko: Button
-    private lateinit var tombolPerbaruiToko: Button
-    private lateinit var prosesToko: ProsesBaris
-    private var rilisTokoTerbaru: RilisToko? = null
-    private var versiTokoTerakhirDiumumkan: Long = 0L
-    private lateinit var wadahDaftar: LinearLayout
-    private lateinit var gulirDaftar: ScrollView
-    private lateinit var wadahDetail: LinearLayout
-    private lateinit var teksStatusAtas: TextView
-    private var katalog: Katalog? = null
+    /** Keadaan proses per paket, dibaca langsung oleh layar Compose. */
+    private class ProsesBaris {
+        var status by mutableStateOf<String?>(null)
+        var persen by mutableStateOf(0)
+        var tampilKemajuan by mutableStateOf(false)
+        var tampilBatal by mutableStateOf(false)
+        var tombolAktif by mutableStateOf(true)
+        var sedangProses by mutableStateOf(false)
+        var pengunduh: Downloader? = null
 
-    /** Paket yang halaman detailnya sedang terbuka, null bila di beranda. */
-    private var detailTerbukaPaket: String? = null
-
-    /** Keadaan proses per paket: status teks + pengunduh aktif. */
-    private class ProsesBaris(
-        val teksStatus: TextView,
-        val bilahKemajuan: ProgressBar,
-        val tombolUtama: Button,
-        val tombolBatal: Button,
-        val tombolLain: List<Button> = emptyList(),
-        var pengunduh: Downloader? = null,
-        var sedangProses: Boolean = false
-    ) {
         fun aturTombolAktif(aktif: Boolean) {
-            tombolUtama.isEnabled = aktif
-            tombolLain.forEach { it.isEnabled = aktif }
+            tombolAktif = aktif
+        }
+
+        fun selesai() {
+            sedangProses = false
+            tampilKemajuan = false
+            tampilBatal = false
+            tombolAktif = true
         }
     }
 
-    private val prosesPerPaket = mutableMapOf<String, ProsesBaris>()
+    private val prosesPerPaket = mutableStateMapOf<String, ProsesBaris>()
     private val aplikasiPerPaket = mutableMapOf<String, Aplikasi>()
+    private val prosesToko = ProsesBaris()
+
+    private var katalog by mutableStateOf<Katalog?>(null)
+    private var memuat by mutableStateOf(true)
+    private var gagalMuat by mutableStateOf(false)
+    private var detailPaket by mutableStateOf<String?>(null)
+    private var bantuanTerbuka by mutableStateOf(false)
+    private var penandaSegar by mutableStateOf(0)
+    private var tampilPerbaruiToko by mutableStateOf(false)
+    private var labelPerbaruiToko by mutableStateOf("Perbarui PLA Store")
+    private var keteranganPerbaruiToko by mutableStateOf("")
+    private var rilisTokoTerbaru: RilisToko? = null
+    private var versiTokoTerakhirDiumumkan: Long = 0L
+
+    private fun prosesUntuk(namaPaket: String): ProsesBaris =
+        prosesPerPaket.getOrPut(namaPaket) { ProsesBaris() }
 
     private val penerimaStatusPasang = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -84,12 +152,14 @@ class MainActivity : Activity() {
             val namaAplikasi = aplikasiPerPaket[namaPaket]?.nama ?: namaPaket
             when (status) {
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                    proses.teksStatus.visibility = View.VISIBLE
-                    proses.teksStatus.text = if (aksi == Installer.AKSI_UNINSTALL) {
-                        "Menghapus: menunggu persetujuan Anda di layar sistem."
-                    } else {
-                        "Memasang: menunggu persetujuan Anda di layar sistem."
-                    }
+                    proses.status = "Menunggu persetujuan di layar sistem"
+                    umumkan(
+                        if (aksi == Installer.AKSI_UNINSTALL) {
+                            "Menghapus $namaAplikasi: menunggu persetujuan Anda di layar sistem."
+                        } else {
+                            "Memasang $namaAplikasi: menunggu persetujuan Anda di layar sistem."
+                        }
+                    )
                     @Suppress("DEPRECATION")
                     val intentKonfirmasi = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
                     if (intentKonfirmasi != null) {
@@ -98,7 +168,8 @@ class MainActivity : Activity() {
                     }
                 }
                 PackageInstaller.STATUS_SUCCESS -> {
-                    proses.sedangProses = false
+                    proses.selesai()
+                    proses.status = null
                     if (aksi == Installer.AKSI_UNINSTALL) {
                         umumkan("$namaAplikasi selesai dihapus.")
                     } else {
@@ -110,21 +181,16 @@ class MainActivity : Activity() {
                         }
                         umumkan("$namaAplikasi selesai, berhasil terpasang.")
                     }
-                    // Keadaan tombol langsung berubah tanpa segarkan manual:
-                    // detail yang terbuka digambar ulang, beranda dimuat ulang.
+                    // Keadaan tombol langsung berubah tanpa segarkan manual.
                     segarkanTampilanSesudahProses(namaPaket)
                 }
                 else -> {
-                    proses.sedangProses = false
+                    proses.selesai()
                     val sebab = Installer.pesanStatus(
                         status,
                         intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                     )
-                    proses.teksStatus.visibility = View.VISIBLE
-                    proses.teksStatus.text = "Gagal: $sebab"
-                    proses.bilahKemajuan.visibility = View.GONE
-                    proses.tombolBatal.visibility = View.GONE
-                    proses.aturTombolAktif(true)
+                    proses.status = "Gagal: $sebab"
                     umumkan(
                         if (aksi == Installer.AKSI_UNINSTALL) {
                             "$namaAplikasi gagal dihapus. $sebab"
@@ -140,19 +206,13 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val akar = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(16))
-        }
-        akarToko = akar
-        val judul = TextView(this).apply {
-            text = "PLA Store"
-            textSize = 26f
-            setTypeface(typeface, Typeface.BOLD)
-            contentDescription = "PLA Store, toko aplikasi Lutfi Anwar"
-        }
-        judulToko = judul
-        akar.addView(judul)
+        // Bilah status mengikuti token latar PLA terang/gelap.
+        val night = resources.configuration.uiMode and
+            Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        @Suppress("DEPRECATION")
+        window.statusBarColor = if (night) 0xFF101410.toInt() else 0xFFF7FAF5.toInt()
+        WindowCompat.getInsetsController(window, window.decorView)
+            .isAppearanceLightStatusBars = !night
 
         val perangkat64 = KatalogLoader.perangkat64Bit()
         // Memori cerdas: ingat jenis HP pengguna.
@@ -160,101 +220,11 @@ class MainActivity : Activity() {
             .putString(KUNCI_JENIS_HP, if (perangkat64) "64-bit" else "32-bit")
             .apply()
 
-        teksStatusAtas = TextView(this).apply {
-            text = "HP ${if (perangkat64) "64-bit" else "32-bit"} • berkas dipilih otomatis"
-            textSize = 14f
-            setPadding(0, dp(4), 0, dp(4))
-        }
-        akar.addView(teksStatusAtas)
-
-        val tombolSegarkan = Button(this).apply {
-            text = "Segarkan"
-            contentDescription = "Segarkan daftar aplikasi"
-            setOnClickListener { muatDanTampilkan() }
-        }
-        tombolSegarkanToko = tombolSegarkan
-        // Update diri (perintah Lutfi 12 Des 2026): tombol
-        // "Perbarui PLA Store" di sebelah Segarkan, hanya tampil bila
-        // ada versi toko lebih baru. Bila sudah terbaru, disembunyikan
-        // supaya beranda tetap bersih.
-        val tombolPerbarui = Button(this).apply {
-            text = "Perbarui PLA Store"
-            contentDescription = "Perbarui PLA Store"
-            visibility = View.GONE
-            setOnClickListener { mulaiUpdateToko() }
-        }
-        tombolPerbaruiToko = tombolPerbarui
-        wadahTombolAtas = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            addView(
-                tombolSegarkan,
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            )
-            addView(
-                tombolPerbarui,
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            )
-        }
-        akar.addView(
-            wadahTombolAtas,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
+        prosesPerPaket[packageName] = prosesToko
+        aplikasiPerPaket[packageName] = Aplikasi(
+            nama = "PLA Store", packageName = packageName, repo = "pla-store",
+            catatan = "", ikonUrl = "", varian = emptyList()
         )
-        // Kemajuan update diri toko: bilah, status, dan Batal.
-        val bilahToko = ProgressBar(
-            this, null, android.R.attr.progressBarStyleHorizontal
-        ).apply {
-            max = 100
-            progress = 0
-            visibility = View.GONE
-            contentDescription = "Kemajuan unduhan PLA Store"
-        }
-        akar.addView(bilahToko)
-        val statusToko = TextView(this).apply {
-            textSize = 15f
-            visibility = View.GONE
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        }
-        akar.addView(statusToko)
-        val batalToko = Button(this).apply {
-            text = "Batal"
-            contentDescription = "Batal mengunduh PLA Store"
-            visibility = View.GONE
-        }
-        akar.addView(
-            batalToko,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        )
-        prosesToko = ProsesBaris(statusToko, bilahToko, tombolPerbarui, batalToko)
-        batalToko.setOnClickListener { prosesToko.pengunduh?.batalkan() }
-
-        wadahDaftar = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        gulirDaftar = ScrollView(this).apply { addView(wadahDaftar) }
-        wadahDetail = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
-        }
-        val gulirDetail = ScrollView(this).apply { addView(wadahDetail); visibility = View.GONE }
-        akar.addView(
-            gulirDetail,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
-            )
-        )
-        akar.addView(
-            gulirDaftar,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
-            )
-        )
-        setContentView(akar)
 
         val filter = IntentFilter(Installer.ACTION_STATUS)
         // Penerima status pemasangan hanya untuk aplikasi sendiri di
@@ -267,6 +237,17 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
         UpdateCheckWorker.jadwalkan(this)
+
+        setContent {
+            PlaTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    LayarToko()
+                }
+            }
+        }
         muatDanTampilkan()
     }
 
@@ -278,30 +259,14 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun dp(nilai: Int): Int = (nilai * resources.displayMetrics.density).toInt()
-
     private fun umumkan(teks: String) {
-        akarToko.announceForAccessibility(teks)
-    }
-
-    /**
-     * Kepala beranda (judul toko, tulisan jenis HP, tombol Segarkan)
-     * hanya tampil di beranda. Di halaman detail kepala itu disembunyikan
-     * supaya bersih ala Google Play Store.
-     */
-    private fun aturKepalaBeranda(tampil: Boolean) {
-        val visibilitas = if (tampil) View.VISIBLE else View.GONE
-        judulToko.visibility = visibilitas
-        teksStatusAtas.visibility = visibilitas
-        wadahTombolAtas.visibility = visibilitas
+        window.decorView.announceForAccessibility(teks)
     }
 
     /** Sesudah pasang/uninstall selesai, gambar ulang tampilan saat ini. */
     private fun segarkanTampilanSesudahProses(namaPaket: String) {
-        val katalogSaatIni = katalog
-        val aplikasi = aplikasiPerPaket[namaPaket]
-        if (detailTerbukaPaket == namaPaket && katalogSaatIni != null && aplikasi != null) {
-            bukaDetail(aplikasi, katalogSaatIni, KatalogLoader.perangkat64Bit())
+        if (detailPaket == namaPaket) {
+            penandaSegar++
         } else {
             muatDanTampilkan()
         }
@@ -310,8 +275,8 @@ class MainActivity : Activity() {
     /**
      * Memeriksa versi PLA Store terbaru (setiap toko dibuka dan setiap
      * Segarkan ditekan). Bila ada yang lebih baru, tombol
-     * "Perbarui PLA Store" tampil di sebelah Segarkan dan diumumkan
-     * sekali per versi; bila sudah terbaru tombol disembunyikan.
+     * "Perbarui PLA Store" tampil di beranda dan diumumkan sekali per
+     * versi; bila sudah terbaru tombol disembunyikan.
      */
     private fun periksaUpdateToko() {
         if (prosesToko.sedangProses) return
@@ -324,16 +289,21 @@ class MainActivity : Activity() {
                 val tampil = StoreLogic.tombolPerbaruiTokoTampil(
                     kodeTerpasang, rilisTokoTerbaru
                 )
-                tombolPerbaruiToko.visibility = if (tampil) View.VISIBLE else View.GONE
+                tampilPerbaruiToko = tampil
                 val rilisSaatIni = rilisTokoTerbaru
                 if (tampil && rilisSaatIni != null) {
-                    tombolPerbaruiToko.contentDescription =
-                        StoreLogic.labelTombolPerbaruiToko(rilisSaatIni)
+                    labelPerbaruiToko = StoreLogic.labelTombolPerbaruiToko(rilisSaatIni)
+                    keteranganPerbaruiToko = buildList {
+                        add("Versi ${rilisSaatIni.versionName}")
+                        if (rilisSaatIni.ukuranByte > 0) {
+                            add(StoreLogic.formatMB(rilisSaatIni.ukuranByte))
+                        }
+                    }.joinToString(" • ")
                     if (rilisSaatIni.versionCode != versiTokoTerakhirDiumumkan) {
                         versiTokoTerakhirDiumumkan = rilisSaatIni.versionCode
                         umumkan(
                             "Ada pembaruan PLA Store versi ${rilisSaatIni.versionName}. " +
-                                "Tombol Perbarui PLA Store ada di sebelah tombol Segarkan."
+                                "Tombol Perbarui PLA Store ada di beranda."
                         )
                     }
                 }
@@ -373,7 +343,7 @@ class MainActivity : Activity() {
 
     private fun muatDanTampilkan() {
         periksaUpdateToko()
-        teksStatusAtas.text = "Memuat…"
+        memuat = true
         thread {
             val hasil = try {
                 KatalogLoader.muat(this)
@@ -381,44 +351,215 @@ class MainActivity : Activity() {
                 null
             }
             runOnUiThread {
+                memuat = false
                 if (hasil == null) {
-                    teksStatusAtas.text = "Gagal memuat. Periksa internet, lalu tekan Segarkan."
-                    umumkan(teksStatusAtas.text.toString())
+                    gagalMuat = katalog == null
+                    umumkan("Gagal memuat. Periksa internet, lalu tekan Segarkan.")
                 } else {
+                    gagalMuat = false
                     katalog = hasil
-                    tampilkanKatalog(hasil)
+                    for (aplikasi in hasil.aplikasi) {
+                        aplikasiPerPaket[aplikasi.packageName] = aplikasi
+                        prosesUntuk(aplikasi.packageName)
+                    }
+                    penandaSegar++
                 }
             }
         }
     }
 
-    private fun tampilkanKatalog(katalog: Katalog) {
-        wadahDaftar.removeAllViews()
-        prosesPerPaket.clear()
-        aplikasiPerPaket.clear()
-        // Proses update diri toko jangan ikut terhapus gambar ulang katalog.
-        prosesPerPaket[packageName] = prosesToko
-        aplikasiPerPaket[packageName] = Aplikasi(
-            nama = "PLA Store", packageName = packageName, repo = "pla-store",
-            catatan = "", ikonUrl = "", varian = emptyList()
-        )
-        val perangkat64 = KatalogLoader.perangkat64Bit()
-        val labelBitHp = if (perangkat64) "64-bit" else "32-bit"
-        teksStatusAtas.text = "HP $labelBitHp • berkas dipilih otomatis"
+    // -----------------------------------------------------------------
+    // Layar
+    // -----------------------------------------------------------------
 
-        for (aplikasi in katalog.aplikasi) {
-            aplikasiPerPaket[aplikasi.packageName] = aplikasi
-            wadahDaftar.addView(buatBaris(aplikasi, katalog, perangkat64))
+    @Composable
+    private fun LayarToko() {
+        // Dibaca supaya daftar/detail digambar ulang sesudah proses selesai.
+        val penanda = penandaSegar
+        if (penanda < 0) return
+        val katalogSaatIni = katalog
+        val aplikasiDetail = detailPaket?.let { paket ->
+            katalogSaatIni?.aplikasi?.firstOrNull { it.packageName == paket }
         }
-        if (katalog.aplikasi.isEmpty()) {
-            wadahDaftar.addView(TextView(this).apply {
-                text = "Belum ada aplikasi di katalog."
-                textSize = 16f
-            })
+        BackHandler(enabled = bantuanTerbuka || aplikasiDetail != null) {
+            if (bantuanTerbuka) bantuanTerbuka = false else detailPaket = null
+        }
+        Column(modifier = Modifier.fillMaxSize()) {
+            when {
+                bantuanTerbuka -> {
+                    PlaTopBar(title = "Bantuan", onBack = { bantuanTerbuka = false })
+                    LayarBantuan()
+                }
+                aplikasiDetail != null && katalogSaatIni != null -> {
+                    PlaTopBar(
+                        title = aplikasiDetail.nama,
+                        onBack = { detailPaket = null }
+                    )
+                    LayarDetail(aplikasiDetail, katalogSaatIni)
+                }
+                else -> {
+                    PlaTopBar(
+                        title = "PLA Store",
+                        actionIcon = PlaIcons.Refresh,
+                        actionLabel = "Segarkan daftar aplikasi",
+                        onAction = { muatDanTampilkan() },
+                        secondActionIcon = PlaIcons.Help,
+                        secondActionLabel = "Bantuan",
+                        onSecondAction = { bantuanTerbuka = true }
+                    )
+                    LayarBeranda(katalogSaatIni)
+                }
+            }
         }
     }
 
-    private fun buatBaris(aplikasi: Aplikasi, katalog: Katalog, perangkat64: Boolean): View {
+    @Composable
+    private fun LayarBeranda(katalogSaatIni: Katalog?) {
+        val perangkat64 = KatalogLoader.perangkat64Bit()
+        Column(modifier = Modifier.fillMaxSize()) {
+            Text(
+                if (memuat) "Memuat…" else
+                    "HP ${if (perangkat64) "64-bit" else "32-bit"} • berkas otomatis",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                modifier = Modifier.padding(
+                    horizontal = PlaSpacing.screenMargin,
+                    vertical = PlaSpacing.s
+                )
+            )
+            if (tampilPerbaruiToko) {
+                KartuPerbaruiToko()
+            }
+            when {
+                katalogSaatIni == null && gagalMuat -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = PlaSpacing.screenMargin)
+                    ) {
+                        PlaEmptyState(
+                            text = "Gagal memuat. Periksa internet.",
+                            buttonText = "Coba lagi",
+                            onButton = { muatDanTampilkan() }
+                        )
+                    }
+                }
+                katalogSaatIni == null -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = PlaSpacing.xl),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.semantics {
+                                contentDescription = "Memuat daftar aplikasi"
+                            }
+                        )
+                    }
+                }
+                katalogSaatIni.aplikasi.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = PlaSpacing.screenMargin)
+                    ) {
+                        PlaEmptyState(
+                            text = "Belum ada aplikasi",
+                            buttonText = "Segarkan",
+                            onButton = { muatDanTampilkan() }
+                        )
+                    }
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            horizontal = PlaSpacing.screenMargin,
+                            vertical = PlaSpacing.s
+                        )
+                    ) {
+                        items(katalogSaatIni.aplikasi, key = { it.packageName }) { aplikasi ->
+                            BarisAplikasi(aplikasi, katalogSaatIni, perangkat64)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Pembaruan PLA Store sendiri: satu kartu tenang di atas daftar. */
+    @Composable
+    private fun KartuPerbaruiToko() {
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = PlaSpacing.screenMargin, vertical = PlaSpacing.s)
+        ) {
+            Column(modifier = Modifier.padding(PlaSpacing.m)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                                    .copy(alpha = 0.14f)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            PlaIcons.Store,
+                            contentDescription = null,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(PlaSpacing.m))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "Pembaruan PLA Store",
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (keteranganPerbaruiToko.isNotBlank()) {
+                            Text(
+                                keteranganPerbaruiToko,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(PlaSpacing.m))
+                PlaPrimaryButton(
+                    text = "Perbarui PLA Store",
+                    onClick = { mulaiUpdateToko() },
+                    enabled = prosesToko.tombolAktif,
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = labelPerbaruiToko
+                        role = Role.Button
+                        onClick { mulaiUpdateToko(); true }
+                    }
+                )
+                BlokProses(prosesToko, "PLA Store")
+            }
+        }
+    }
+
+    /**
+     * Baris toko seragam: ikon huruf kiri, nama satu baris, keterangan
+     * satu baris pudar, tombol pil kecil di kanan. Bagian nama satu
+     * perhentian pembaca layar (ketuk membuka detail), tombol satu
+     * perhentian sendiri yang menyebut tindakan dan nama aplikasi.
+     */
+    @Composable
+    private fun BarisAplikasi(aplikasi: Aplikasi, katalog: Katalog, perangkat64: Boolean) {
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
         val varian = StoreLogic.pilihVarian(
             aplikasi,
@@ -426,59 +567,13 @@ class MainActivity : Activity() {
             prefs.getString(kunciVarianTerakhir(aplikasi.packageName), null)
         )
         val kodeTerpasang = KatalogLoader.versionCodeTerpasang(this, aplikasi.packageName)
-        val namaVersiTerpasang = KatalogLoader.versionNameTerpasang(this, aplikasi.packageName)
+        val namaVersiTerpasang =
+            KatalogLoader.versionNameTerpasang(this, aplikasi.packageName)
         val keadaan = StoreLogic.keadaan(kodeTerpasang, varian)
         val teksTombol = StoreLogic.teksTombol(keadaan)
+        val proses = prosesUntuk(aplikasi.packageName)
 
-        val baris = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), dp(14), dp(12), dp(14))
-            isFocusable = true
-        }
-
-        // Kepala baris ala Play Store: ikon + nama, tanpa teks berlebih.
-        val kepala = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val ikon = TextView(this).apply {
-            text = aplikasi.nama.take(1).uppercase()
-            textSize = 20f
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(0xFFFFFFFF.toInt())
-            gravity = Gravity.CENTER
-            setBackgroundColor(0xFF1565C0.toInt())
-            layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }
-        kepala.addView(ikon)
-        val namaDanPengembang = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(12), 0, 0, 0)
-        }
-        namaDanPengembang.addView(TextView(this).apply {
-            text = aplikasi.nama
-            textSize = 18f
-            setTypeface(typeface, Typeface.BOLD)
-        })
-        namaDanPengembang.addView(TextView(this).apply {
-            text = "M Lutfi Anwar"
-            textSize = 13f
-        })
-        kepala.addView(namaDanPengembang)
-        baris.addView(kepala)
-
-        // Keterangan singkat satu baris: status • versi • ukuran • label bit.
-        val keteranganSingkat = buildList {
-            add(StoreLogic.keteranganKeadaan(keadaan))
-            if (varian != null && varian.versionName.isNotBlank()) {
-                add("versi ${varian.versionName}")
-            }
-            if (varian != null && varian.ukuranByte > 0) {
-                add(StoreLogic.formatMB(varian.ukuranByte))
-            }
-            if (varian != null) add(varian.label)
-        }.joinToString(" • ")
+        val keteranganSingkat = keteranganSingkat(keadaan, varian)
         val keteranganVersi = buildString {
             append(StoreLogic.keteranganKeadaan(keadaan))
             if (varian != null) {
@@ -495,144 +590,195 @@ class MainActivity : Activity() {
             }
             append(".")
         }
-        baris.addView(TextView(this).apply {
-            text = keteranganSingkat
-            textSize = 14f
-            setPadding(0, dp(6), 0, 0)
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
-        })
 
-        val bilahKemajuan = ProgressBar(
-            this, null, android.R.attr.progressBarStyleHorizontal
-        ).apply {
-            max = 100
-            progress = 0
-            visibility = View.GONE
-            contentDescription = "Kemajuan unduhan ${aplikasi.nama}"
-        }
-        baris.addView(bilahKemajuan)
-
-        val teksStatus = TextView(this).apply {
-            textSize = 15f
-            visibility = View.GONE
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        }
-        baris.addView(teksStatus)
-
-        val tombolUtama = Button(this).apply {
-            text = teksTombol
-            contentDescription = "$teksTombol ${aplikasi.nama}"
-            isEnabled = keadaan == Keadaan.BELUM_TERPASANG ||
-                keadaan == Keadaan.ADA_PEMBARUAN ||
-                keadaan == Keadaan.SUDAH_TERBARU
-        }
-        baris.addView(
-            tombolUtama,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        )
-
-        val tombolBatal = Button(this).apply {
-            text = "Batal"
-            contentDescription = "Batal mengunduh ${aplikasi.nama}"
-            visibility = View.GONE
-        }
-        baris.addView(
-            tombolBatal,
-            LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        )
-
-        val proses = ProsesBaris(teksStatus, bilahKemajuan, tombolUtama, tombolBatal)
-        prosesPerPaket[aplikasi.packageName] = proses
-
-        tombolBatal.setOnClickListener {
-            proses.pengunduh?.batalkan()
-        }
-        tombolUtama.setOnClickListener {
-            when (keadaan) {
-                Keadaan.SUDAH_TERBARU -> bukaAplikasi(aplikasi)
-                Keadaan.BELUM_TERPASANG, Keadaan.ADA_PEMBARUAN -> {
-                    if (varian != null) mulaiUnduhDanPasang(aplikasi, varian, katalog, proses)
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 72.dp)
+                    .padding(vertical = PlaSpacing.s),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = PlaSpacing.menuRow)
+                        .semantics(mergeDescendants = true) {
+                            contentDescription =
+                                "${aplikasi.nama}, oleh M Lutfi Anwar. $keteranganVersi " +
+                                    "Ketuk untuk detail dan catatan pembaruan."
+                            role = Role.Button
+                        }
+                        .clickable { detailPaket = aplikasi.packageName },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IkonHuruf(aplikasi.nama, 48)
+                    Spacer(Modifier.width(PlaSpacing.m))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            aplikasi.nama,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            keteranganSingkat,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
-                else -> { /* tombol nonaktif untuk keadaan lain */ }
+                Spacer(Modifier.width(PlaSpacing.s))
+                when (keadaan) {
+                    Keadaan.BELUM_TERPASANG, Keadaan.ADA_PEMBARUAN -> {
+                        TombolPil(
+                            teksTampil = if (keadaan == Keadaan.BELUM_TERPASANG) {
+                                "Instal"
+                            } else {
+                                "Perbarui"
+                            },
+                            labelSuara = "$teksTombol ${aplikasi.nama}",
+                            utama = true,
+                            aktif = proses.tombolAktif
+                        ) {
+                            if (varian != null) {
+                                mulaiUnduhDanPasang(aplikasi, varian, katalog, proses)
+                            }
+                        }
+                    }
+                    Keadaan.SUDAH_TERBARU -> {
+                        TombolPil(
+                            teksTampil = "Buka",
+                            labelSuara = "Buka ${aplikasi.nama}",
+                            utama = false,
+                            aktif = proses.tombolAktif
+                        ) { bukaAplikasi(aplikasi, proses) }
+                    }
+                    else -> {
+                        Icon(
+                            PlaIcons.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
             }
-        }
-
-        // Satu baris satu pengumuman utuh untuk pembaca layar.
-        baris.contentDescription =
-            "${aplikasi.nama}, oleh M Lutfi Anwar. $keteranganVersi Tombol: $teksTombol. " +
-                "Ketuk untuk membuka detail dan catatan pembaruan."
-        baris.setOnClickListener { bukaDetail(aplikasi, katalog, perangkat64) }
-
-        // Garis pemisah antarbaris.
-        val pemisah = View(this).apply {
-            setBackgroundColor(0xFFCCCCCC.toInt())
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(1)
+            BlokProses(proses, aplikasi.nama)
+            HorizontalDivider(
+                modifier = Modifier.padding(start = 64.dp),
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant
             )
         }
-        val pembungkus = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.START
-            addView(baris)
-            addView(pemisah)
-        }
-        return pembungkus
     }
 
-
-    /**
-     * Halaman detail aplikasi ala Google Play Store: catatan pembaruan
-     * ("Yang baru") hanya tampil di sini, tidak memenuhi daftar utama
-     * maupun layar unduhan.
-     */
-    private fun bukaDetail(aplikasi: Aplikasi, katalog: Katalog, perangkat64: Boolean) {
-        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
-        val varian = StoreLogic.pilihVarian(
-            aplikasi,
-            perangkat64,
-            prefs.getString(kunciVarianTerakhir(aplikasi.packageName), null)
-        )
-        val kodeTerpasang = KatalogLoader.versionCodeTerpasang(this, aplikasi.packageName)
-        val keadaan = StoreLogic.keadaan(kodeTerpasang, varian)
-        detailTerbukaPaket = aplikasi.packageName
-        // Kepala beranda disembunyikan: detail bersih ala Play Store.
-        aturKepalaBeranda(false)
-
-        // Kepala detail: hanya Kembali, nama aplikasi, M Lutfi Anwar.
-        val kepala = StoreLogic.elemenKepalaDetail(aplikasi.nama)
-        wadahDetail.removeAllViews()
-        wadahDetail.addView(Button(this).apply {
-            text = kepala[0]
-            contentDescription = "Kembali ke daftar aplikasi"
-            setOnClickListener {
-                detailTerbukaPaket = null
-                wadahDetail.visibility = View.GONE
-                (wadahDetail.parent as View).visibility = View.GONE
-                gulirDaftar.visibility = View.VISIBLE
-                aturKepalaBeranda(true)
-                katalog.let { tampilkanKatalog(it) }
+    @Composable
+    private fun TombolPil(
+        teksTampil: String,
+        labelSuara: String,
+        utama: Boolean,
+        aktif: Boolean,
+        onClick: () -> Unit
+    ) {
+        val modifier = Modifier
+            .heightIn(min = PlaSpacing.touchMin)
+            .clearAndSetSemantics {
+                contentDescription = labelSuara
+                role = Role.Button
+                if (!aktif) disabled()
+                onClick { onClick(); true }
             }
-        })
-        wadahDetail.addView(TextView(this).apply {
-            text = kepala[1]
-            textSize = 24f
-            setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, dp(12), 0, dp(2))
-        })
-        wadahDetail.addView(TextView(this).apply {
-            text = kepala[2]
-            textSize = 14f
-            contentDescription = "Pengembang: M Lutfi Anwar"
-            setPadding(0, 0, 0, dp(4))
-        })
-        val keteranganSingkat = buildList {
+        if (utama) {
+            Button(
+                onClick = onClick,
+                enabled = aktif,
+                shape = RoundedCornerShape(percent = 50),
+                contentPadding = PaddingValues(horizontal = PlaSpacing.m),
+                modifier = modifier
+            ) {
+                Text(teksTampil, style = MaterialTheme.typography.labelLarge)
+            }
+        } else {
+            OutlinedButton(
+                onClick = onClick,
+                enabled = aktif,
+                shape = RoundedCornerShape(percent = 50),
+                contentPadding = PaddingValues(horizontal = PlaSpacing.m),
+                modifier = modifier
+            ) {
+                Text(teksTampil, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+
+    @Composable
+    private fun IkonHuruf(nama: String, ukuranDp: Int) {
+        Box(
+            modifier = Modifier
+                .size(ukuranDp.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                nama.take(1).uppercase(),
+                style = if (ukuranDp >= 64) {
+                    MaterialTheme.typography.titleLarge
+                } else {
+                    MaterialTheme.typography.titleMedium
+                },
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        }
+    }
+
+    /** Kemajuan, status pendek, dan Batal; hanya tampil saat ada proses. */
+    @Composable
+    private fun BlokProses(proses: ProsesBaris, namaAplikasi: String) {
+        if (!proses.tampilKemajuan && proses.status == null && !proses.tampilBatal) return
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = PlaSpacing.s),
+            verticalArrangement = Arrangement.spacedBy(PlaSpacing.s)
+        ) {
+            if (proses.tampilKemajuan) {
+                LinearProgressIndicator(
+                    progress = { proses.persen / 100f },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics {
+                            contentDescription = "Kemajuan unduhan $namaAplikasi"
+                        }
+                )
+            }
+            proses.status?.let { status ->
+                Text(
+                    status,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            if (proses.tampilBatal) {
+                PlaSecondaryButton(
+                    text = "Batal",
+                    onClick = { proses.pengunduh?.batalkan() },
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = "Batal mengunduh $namaAplikasi"
+                        role = Role.Button
+                        onClick { proses.pengunduh?.batalkan(); true }
+                    }
+                )
+            }
+        }
+    }
+
+    private fun keteranganSingkat(keadaan: Keadaan, varian: Varian?): String =
+        buildList {
             add(StoreLogic.keteranganKeadaan(keadaan))
             if (varian != null && varian.versionName.isNotBlank()) {
                 add("versi ${varian.versionName}")
@@ -642,143 +788,241 @@ class MainActivity : Activity() {
             }
             if (varian != null) add(varian.label)
         }.joinToString(" • ")
-        wadahDetail.addView(TextView(this).apply {
-            text = keteranganSingkat
-            textSize = 15f
-        })
 
-        val bilahKemajuan = ProgressBar(
-            this, null, android.R.attr.progressBarStyleHorizontal
-        ).apply {
-            max = 100
-            progress = 0
-            visibility = View.GONE
-            contentDescription = "Kemajuan unduhan ${aplikasi.nama}"
-        }
-        wadahDetail.addView(bilahKemajuan)
-        val teksStatus = TextView(this).apply {
-            textSize = 15f
-            visibility = View.GONE
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        }
-        wadahDetail.addView(teksStatus)
-
-        // Tombol detail ala Play Store: sesudah terpasang ada Uninstall
-        // dan Buka; Perbarui aplikasi tampil menonjol bila ada versi baru.
+    /**
+     * Halaman detail ala toko aplikasi besar: kepala ringkas, tombol
+     * utama pil 56dp, pasangan Uninstall dan Buka sesudah terpasang,
+     * rincian pendek, lalu "Yang baru" — catatan pembaruan hanya di
+     * sini, tidak memenuhi daftar utama.
+     */
+    @Composable
+    private fun LayarDetail(aplikasi: Aplikasi, katalog: Katalog) {
+        val perangkat64 = KatalogLoader.perangkat64Bit()
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+        val varian = StoreLogic.pilihVarian(
+            aplikasi,
+            perangkat64,
+            prefs.getString(kunciVarianTerakhir(aplikasi.packageName), null)
+        )
+        val kodeTerpasang = KatalogLoader.versionCodeTerpasang(this, aplikasi.packageName)
+        val namaVersiTerpasang =
+            KatalogLoader.versionNameTerpasang(this, aplikasi.packageName)
+        val keadaan = StoreLogic.keadaan(kodeTerpasang, varian)
+        val proses = prosesUntuk(aplikasi.packageName)
         val daftarTombol = StoreLogic.tombolDetail(keadaan)
-        val tombolPerTeks = mutableMapOf<String, Button>()
-        for (teks in daftarTombol) {
-            tombolPerTeks[teks] = Button(this).apply {
-                text = teks
-                contentDescription = "$teks ${aplikasi.nama}"
-                isEnabled = keadaan == Keadaan.BELUM_TERPASANG ||
-                    keadaan == Keadaan.ADA_PEMBARUAN ||
-                    keadaan == Keadaan.SUDAH_TERBARU
-            }
-        }
-        // Tombol utama (Instal/Perbarui, atau Buka bila hanya itu) selebar layar.
-        val teksUtama = daftarTombol.firstOrNull {
-            it == "Instal aplikasi" || it == "Perbarui aplikasi"
-        } ?: daftarTombol.first()
-        val tombolUtama = tombolPerTeks.getValue(teksUtama)
-        if (teksUtama == "Instal aplikasi" || teksUtama == "Perbarui aplikasi" ||
-            !tombolPerTeks.containsKey("Uninstall")
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = PlaSpacing.screenMargin)
+                .padding(bottom = PlaSpacing.l)
         ) {
-            wadahDetail.addView(
-                tombolUtama,
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = PlaSpacing.m)
+                    .semantics(mergeDescendants = true) {
+                        contentDescription =
+                            "${aplikasi.nama}, oleh M Lutfi Anwar. " +
+                                "${keteranganSingkat(keadaan, varian)}."
+                        heading()
+                    },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IkonHuruf(aplikasi.nama, 64)
+                Spacer(Modifier.width(PlaSpacing.m))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        aplikasi.nama,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        "M Lutfi Anwar",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                    Text(
+                        keteranganSingkat(keadaan, varian),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            // Tombol utama selebar layar; pasangan Uninstall + Buka
+            // berdampingan seperti toko aplikasi besar.
+            val teksUtama = daftarTombol.firstOrNull {
+                it == "Instal aplikasi" || it == "Perbarui aplikasi"
+            }
+            if (teksUtama != null) {
+                PlaPrimaryButton(
+                    text = teksUtama,
+                    onClick = {
+                        if (varian != null) {
+                            mulaiUnduhDanPasang(aplikasi, varian, katalog, proses)
+                        }
+                    },
+                    enabled = proses.tombolAktif,
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = "$teksUtama ${aplikasi.nama}"
+                        role = Role.Button
+                        onClick {
+                            if (varian != null) {
+                                mulaiUnduhDanPasang(aplikasi, varian, katalog, proses)
+                            }
+                            true
+                        }
+                    }
                 )
-            )
-        }
-        // Pasangan Uninstall dan Buka berdampingan seperti Play Store.
-        val tombolUninstall = tombolPerTeks["Uninstall"]
-        val tombolBuka = tombolPerTeks["Buka"]
-        if (tombolUninstall != null && tombolBuka != null) {
-            val barisTombol = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
+                Spacer(Modifier.height(PlaSpacing.s))
             }
-            barisTombol.addView(
-                tombolUninstall,
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            )
-            barisTombol.addView(
-                tombolBuka,
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            )
-            wadahDetail.addView(barisTombol)
-        }
-        val tombolBatal = Button(this).apply {
-            text = "Batal"
-            contentDescription = "Batal mengunduh ${aplikasi.nama}"
-            visibility = View.GONE
-        }
-        wadahDetail.addView(tombolBatal)
-        val proses = ProsesBaris(
-            teksStatus, bilahKemajuan, tombolUtama, tombolBatal,
-            tombolPerTeks.values.filter { it !== tombolUtama }
-        )
-        prosesPerPaket[aplikasi.packageName] = proses
-        tombolBatal.setOnClickListener { proses.pengunduh?.batalkan() }
-        tombolUtama.setOnClickListener {
-            when (teksUtama) {
-                "Buka" -> bukaAplikasi(aplikasi)
-                "Instal aplikasi", "Perbarui aplikasi" -> {
-                    if (varian != null) mulaiUnduhDanPasang(aplikasi, varian, katalog, proses)
+            if ("Uninstall" in daftarTombol && "Buka" in daftarTombol) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(PlaSpacing.s)
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        PlaSecondaryButton(
+                            text = "Uninstall",
+                            onClick = { mulaiUninstall(aplikasi, proses) },
+                            enabled = proses.tombolAktif,
+                            modifier = Modifier.clearAndSetSemantics {
+                                contentDescription = "Uninstall ${aplikasi.nama}"
+                                role = Role.Button
+                                onClick { mulaiUninstall(aplikasi, proses); true }
+                            }
+                        )
+                    }
+                    Box(modifier = Modifier.weight(1f)) {
+                        PlaPrimaryButton(
+                            text = "Buka",
+                            onClick = { bukaAplikasi(aplikasi, proses) },
+                            enabled = proses.tombolAktif,
+                            modifier = Modifier.clearAndSetSemantics {
+                                contentDescription = "Buka ${aplikasi.nama}"
+                                role = Role.Button
+                                onClick { bukaAplikasi(aplikasi, proses); true }
+                            }
+                        )
+                    }
                 }
-                else -> { }
+            } else if (teksUtama == null) {
+                // Belum diterbitkan / belum tersedia untuk HP ini:
+                // dinyatakan terus terang, tombol nonaktif.
+                PlaPrimaryButton(
+                    text = daftarTombol.first(),
+                    onClick = {},
+                    enabled = false
+                )
             }
-        }
-        tombolBuka?.setOnClickListener { bukaAplikasi(aplikasi) }
-        tombolUninstall?.setOnClickListener {
-            if (!proses.sedangProses) {
-                proses.sedangProses = true
-                proses.aturTombolAktif(false)
-                teksStatus.visibility = View.VISIBLE
-                teksStatus.text =
-                    "Menghapus ${aplikasi.nama}: menunggu persetujuan Anda di layar sistem."
-                umumkan("Menghapus ${aplikasi.nama}.")
-                try {
-                    Installer.uninstall(this, aplikasi.packageName)
-                } catch (e: Exception) {
-                    proses.sedangProses = false
-                    proses.aturTombolAktif(true)
-                    teksStatus.text =
-                        "Gagal: penghapusan tidak bisa dimulai. ${e.message ?: ""}".trim()
-                    umumkan(teksStatus.text.toString())
+
+            BlokProses(proses, aplikasi.nama)
+
+            if (varian != null) {
+                PlaSectionTitle("Rincian")
+                if (varian.versionName.isNotBlank()) {
+                    PlaInfoRow("Versi terbaru", varian.versionName)
+                }
+                if (varian.ukuranByte > 0) {
+                    PlaInfoRow("Ukuran", StoreLogic.formatMB(varian.ukuranByte))
+                }
+                PlaInfoRow("Berkas", varian.label)
+                if (kodeTerpasang != null && !namaVersiTerpasang.isNullOrBlank()) {
+                    PlaInfoRow("Terpasang", "versi $namaVersiTerpasang")
                 }
             }
+
+            PlaSectionTitle("Yang baru")
+            Text(
+                aplikasi.catatan.ifBlank {
+                    "Belum ada catatan pembaruan."
+                },
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
-
-        wadahDetail.addView(TextView(this).apply {
-            text = "Yang baru"
-            textSize = 18f
-            setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, dp(16), 0, dp(6))
-        })
-        wadahDetail.addView(TextView(this).apply {
-            text = aplikasi.catatan.ifBlank {
-                "${aplikasi.nama} update kali ini: belum ada catatan pembaruan."
-            }
-            textSize = 15f
-        })
-
-        gulirDaftar.visibility = View.GONE
-        (wadahDetail.parent as View).visibility = View.VISIBLE
-        wadahDetail.visibility = View.VISIBLE
-        umumkan(
-            "Detail ${aplikasi.nama}, oleh M Lutfi Anwar. $keteranganSingkat. " +
-                "Tombol: ${daftarTombol.joinToString(", ")}."
-        )
     }
 
-    private fun bukaAplikasi(aplikasi: Aplikasi) {
+    /** Penjelasan panjang tinggal di Bantuan, bukan di layar kerja. */
+    @Composable
+    private fun LayarBantuan() {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = PlaSpacing.screenMargin)
+                .padding(bottom = PlaSpacing.l)
+        ) {
+            BagianBantuan(
+                "Memasang aplikasi",
+                "Ketuk Instal. Unduhan dan pemasangan berjalan sendiri. " +
+                    "Setujui layar sistem bila muncul."
+            )
+            BagianBantuan(
+                "Memperbarui",
+                "Ada pembaruan berarti versi baru tersedia. Ketuk Perbarui."
+            )
+            BagianBantuan(
+                "Catatan pembaruan",
+                "Ketuk nama aplikasi untuk melihat Yang baru."
+            )
+            BagianBantuan(
+                "Berkas untuk HP ini",
+                "PLA Store memilih berkas 64-bit atau 32-bit otomatis " +
+                    "sesuai HP, dan mengingat berkas terakhir yang berhasil."
+            )
+            BagianBantuan(
+                "Keamanan",
+                "Hanya aplikasi bertanda tangan kunci PLA resmi yang " +
+                    "dipasang. Berkas lain ditolak sebelum dipasang."
+            )
+            BagianBantuan(
+                "Perbarui PLA Store",
+                "Bila ada versi toko baru, tombol Perbarui PLA Store " +
+                    "muncul di beranda."
+            )
+        }
+    }
+
+    @Composable
+    private fun BagianBantuan(judul: String, isi: String) {
+        PlaSectionTitle(judul)
+        Text(isi, style = MaterialTheme.typography.bodyMedium)
+    }
+
+    // -----------------------------------------------------------------
+    // Tindakan: buka, uninstall, unduh dan pasang (logika tidak berubah)
+    // -----------------------------------------------------------------
+
+    private fun bukaAplikasi(aplikasi: Aplikasi, proses: ProsesBaris) {
         val intent = packageManager.getLaunchIntentForPackage(aplikasi.packageName)
         if (intent != null) {
             startActivity(intent)
         } else {
+            proses.status = "Tidak bisa dibuka dari toko"
             umumkan("${aplikasi.nama} tidak bisa dibuka dari toko.")
+        }
+    }
+
+    private fun mulaiUninstall(aplikasi: Aplikasi, proses: ProsesBaris) {
+        if (proses.sedangProses) return
+        proses.sedangProses = true
+        proses.aturTombolAktif(false)
+        proses.status = "Menunggu persetujuan di layar sistem"
+        umumkan("Menghapus ${aplikasi.nama}.")
+        try {
+            Installer.uninstall(this, aplikasi.packageName)
+        } catch (e: Exception) {
+            proses.selesai()
+            proses.status = "Gagal: penghapusan tidak bisa dimulai"
+            umumkan(
+                "Gagal menghapus ${aplikasi.nama}. ${e.message ?: ""}".trim()
+            )
         }
     }
 
@@ -791,22 +1035,22 @@ class MainActivity : Activity() {
         if (proses.sedangProses) return
 
         if (!StoreLogic.urlUnduhanResmi(varian.url)) {
-            proses.teksStatus.visibility = View.VISIBLE
-            proses.teksStatus.text =
-                "Gagal: alamat unduhan ${aplikasi.nama} tidak resmi, " +
-                    "unduhan ditolak demi keamanan."
-            umumkan(proses.teksStatus.text.toString())
+            proses.status = "Gagal: alamat unduhan tidak resmi"
+            umumkan(
+                "${aplikasi.nama} gagal dipasang. " +
+                    "Alamat unduhan tidak resmi, unduhan ditolak demi keamanan."
+            )
             return
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             !packageManager.canRequestPackageInstalls()
         ) {
-            proses.teksStatus.visibility = View.VISIBLE
-            proses.teksStatus.text =
-                "Gagal: PLA Store belum diizinkan memasang aplikasi. " +
+            proses.status = "Gagal: izin memasang belum diberikan"
+            umumkan(
+                "PLA Store belum diizinkan memasang aplikasi. " +
                     "Izinkan dulu di layar pengaturan yang terbuka, lalu coba lagi."
-            umumkan(proses.teksStatus.text.toString())
+            )
             try {
                 startActivity(
                     Intent(
@@ -821,11 +1065,10 @@ class MainActivity : Activity() {
 
         proses.sedangProses = true
         proses.aturTombolAktif(false)
-        proses.tombolBatal.visibility = View.VISIBLE
-        proses.bilahKemajuan.visibility = View.VISIBLE
-        proses.bilahKemajuan.progress = 0
-        proses.teksStatus.visibility = View.VISIBLE
-        proses.teksStatus.text = "Menunggu: menyiapkan unduhan ${aplikasi.nama} ${varian.label}…"
+        proses.tampilBatal = true
+        proses.tampilKemajuan = true
+        proses.persen = 0
+        proses.status = "Menyiapkan unduhan…"
         umumkan("Mengunduh ${aplikasi.nama}, berkas ${varian.label}.")
 
         val pengunduh = Downloader()
@@ -837,38 +1080,34 @@ class MainActivity : Activity() {
             val hasil = pengunduh.unduh(varian.url, tujuan) { terunduh, total, detik, kecepatan ->
                 runOnUiThread {
                     val persen = StoreLogic.persenKemajuan(terunduh, total)
-                    proses.bilahKemajuan.progress = persen
-                    proses.teksStatus.text = StoreLogic.teksKemajuan(
+                    proses.persen = persen
+                    proses.status = StoreLogic.teksKemajuan(
                         terunduh, total, detik, kecepatan
                     )
                     penanda.tonggakBaru(persen)?.let { tonggak ->
                         umumkan(
                             "${aplikasi.nama} terunduh $tonggak persen, " +
-                                "${StoreLogic.formatMB(terunduh)} dari ${StoreLogic.formatMB(total)}."
+                                "${StoreLogic.formatMB(terunduh)} dari " +
+                                "${StoreLogic.formatMB(total)}."
                         )
                     }
                 }
             }
             runOnUiThread {
-                proses.tombolBatal.visibility = View.GONE
+                proses.tampilBatal = false
                 when (hasil) {
                     is Downloader.Hasil.Dibatalkan -> {
-                        proses.sedangProses = false
-                        proses.bilahKemajuan.visibility = View.GONE
-                        proses.teksStatus.text = "Gagal: unduhan ${aplikasi.nama} dibatalkan."
-                        proses.aturTombolAktif(true)
-                        umumkan(proses.teksStatus.text.toString())
+                        proses.selesai()
+                        proses.status = "Unduhan dibatalkan"
+                        umumkan("Unduhan ${aplikasi.nama} dibatalkan.")
                     }
                     is Downloader.Hasil.Gagal -> {
-                        proses.sedangProses = false
-                        proses.bilahKemajuan.visibility = View.GONE
-                        proses.teksStatus.text = "Gagal: ${hasil.sebab}"
-                        proses.aturTombolAktif(true)
-                        umumkan(proses.teksStatus.text.toString())
+                        proses.selesai()
+                        proses.status = "Gagal: ${hasil.sebab}"
+                        umumkan("${aplikasi.nama} gagal diunduh. ${hasil.sebab}")
                     }
                     is Downloader.Hasil.Selesai -> {
-                        proses.teksStatus.text =
-                            "Memasang: memeriksa tanda tangan ${aplikasi.nama}…"
+                        proses.status = "Memeriksa tanda tangan…"
                         periksaDanPasang(aplikasi, varian, katalog, proses, hasil.berkas)
                     }
                 }
@@ -902,54 +1141,55 @@ class MainActivity : Activity() {
             runOnUiThread {
                 when {
                     paketApk != aplikasi.packageName -> {
-                        proses.sedangProses = false
-                        proses.bilahKemajuan.visibility = View.GONE
-                        proses.teksStatus.text =
-                            "Gagal: berkas yang terunduh bukan ${aplikasi.nama}, pemasangan ditolak."
-                        proses.aturTombolAktif(true)
-                        umumkan(proses.teksStatus.text.toString())
+                        proses.selesai()
+                        proses.status = "Gagal: berkas bukan ${aplikasi.nama}"
+                        umumkan(
+                            "Berkas yang terunduh bukan ${aplikasi.nama}, " +
+                                "pemasangan ditolak."
+                        )
                     }
                     !StoreLogic.apkLayakPasang(
                         paketApk, aplikasi.packageName,
                         kodeApk, varian.versionCode, daftarSidik
                     ) -> {
-                        proses.sedangProses = false
-                        proses.bilahKemajuan.visibility = View.GONE
-                        proses.teksStatus.text =
-                            "Gagal: tanda tangan atau versi ${aplikasi.nama} tidak cocok " +
+                        proses.selesai()
+                        proses.status = "Gagal: tanda tangan tidak cocok"
+                        umumkan(
+                            "Tanda tangan atau versi ${aplikasi.nama} tidak cocok " +
                                 "dengan kunci PLA resmi dan katalog, " +
                                 "pemasangan ditolak demi keamanan."
-                        proses.aturTombolAktif(true)
-                        umumkan(proses.teksStatus.text.toString())
+                        )
                     }
                     else -> {
                         // Sekali ketuk langsung sampai terpasang: senyap bila
                         // Android mengizinkan, konfirmasi sistem bila wajib.
                         val sudahTerpasang =
-                            KatalogLoader.versionCodeTerpasang(this, aplikasi.packageName) != null
+                            KatalogLoader.versionCodeTerpasang(
+                                this, aplikasi.packageName
+                            ) != null
                         val senyap = StoreLogic.instalSenyapBoleh(
                             Build.VERSION.SDK_INT,
                             sudahTerpasang,
                             Installer.tokoPemasangTercatat(this, aplikasi.packageName)
                         )
-                        proses.teksStatus.text = if (senyap) {
-                            "Memasang ${aplikasi.nama} otomatis…"
+                        proses.status = if (senyap) {
+                            "Memasang otomatis…"
                         } else {
-                            "Memasang ${aplikasi.nama}… bila layar konfirmasi " +
-                                "sistem muncul, setujui di sana."
+                            "Memasang… setujui layar sistem bila muncul"
                         }
                         umumkan("Memasang ${aplikasi.nama}.")
                         try {
                             Installer.pasang(
-                                this, berkasApk, aplikasi.packageName, varian.label, senyap
+                                this, berkasApk, aplikasi.packageName,
+                                varian.label, senyap
                             )
                         } catch (e: Exception) {
-                            proses.sedangProses = false
-                            proses.bilahKemajuan.visibility = View.GONE
-                            proses.teksStatus.text =
-                                "Gagal: pemasangan tidak bisa dimulai. ${e.message ?: ""}".trim()
-                            proses.aturTombolAktif(true)
-                            umumkan(proses.teksStatus.text.toString())
+                            proses.selesai()
+                            proses.status = "Gagal: pemasangan tidak bisa dimulai"
+                            umumkan(
+                                "Pemasangan ${aplikasi.nama} tidak bisa dimulai. " +
+                                    (e.message ?: "")
+                            )
                         }
                     }
                 }

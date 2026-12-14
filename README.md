@@ -20,7 +20,11 @@ tanpa dikirimi APK satu-satu lewat chat.
 - **Kata tombol persis:** belum terpasang = "Instal aplikasi",
   terpasang + ada versi baru = "Perbarui aplikasi",
   terpasang + terbaru = "Buka" dengan keterangan "Sudah terbaru".
-  Label keadaan yang sama diumumkan pembaca layar pada baris aplikasi.
+  Di baris beranda tombol pil tampil pendek ("Instal"/"Perbarui"/"Buka")
+  seperti toko aplikasi besar, tetapi label pembaca layarnya tetap
+  kata persis itu ditambah nama aplikasi; di halaman detail tombol
+  utama tampil kata persisnya. Label keadaan yang sama diumumkan
+  pembaca layar pada baris aplikasi.
 - **Kemajuan unduhan transparan:** persen, MB terunduh dari total MB,
   durasi berjalan, perkiraan sisa waktu, dan kecepatan — angka nyata.
   Pengumuman suara pada tonggak 25% dan saat selesai. Ada tombol Batal
@@ -48,10 +52,15 @@ dari Actions Secrets `PLA_KEYSTORE_BASE64`, `PLA_KEYSTORE_PASSWORD`,
 `PLA_KEY_ALIAS`, `PLA_KEY_PASSWORD`. Workflow gagal keras bila secret
 kosong dan memeriksa sidik jari APK sebelum mengunggah artefak.
 
-Tampilan bersih ala Google Play Store: teks yang tampil seminimal
-mungkin (ikon, nama, keterangan singkat satu baris, tombol). Catatan
-perubahan ("Yang baru") punya halaman detail tersendiri seperti di
-Google Play Store, dibuka dengan mengetuk baris aplikasi, supaya tidak
-memenuhi daftar utama maupun layar unduhan.
+Tampilan profesional sekelas WhatsApp/Play Store dengan sistem desain
+PLA bersama (`id.pla.design.PlaDesign`, sama persis dengan PLA
+Installer): Compose Material 3, token warna terang/gelap mengikuti
+sistem, beranda langsung daftar aplikasi, baris seragam (ikon huruf,
+nama satu baris, keterangan satu baris pudar, tombol pil kecil di
+kanan, pemisah garis rambut), teks layar kerja pendek, penjelasan
+panjang di Bantuan. Catatan perubahan ("Yang baru") punya halaman
+detail tersendiri, dibuka dengan mengetuk baris aplikasi, supaya
+tidak memenuhi daftar utama maupun layar unduhan.
 Angka kemajuan unduhan tetap lengkap dan transparan, dan label
-pembaca layar tetap lengkap walau teks tampilnya sedikit.
+pembaca layar tetap lengkap walau teks tampilnya sedikit: satu baris
+satu perhentian pembaca layar dengan pengumuman utuh pendek.
