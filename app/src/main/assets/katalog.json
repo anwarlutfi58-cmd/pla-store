@@ -135,7 +135,7 @@
       ]
     },
     {
-      "catatan": "PLA Installer kini profesional: menu rapi tanpa nomor, teks pendek, mode gelap, sistem desain PLA bersama. Semua fungsi tetap utuh.",
+      "catatan": "PLA Installer kini memakai Standar Akses PLA: pindah layar terdengar namanya di pembaca layar, hasil pemasangan diumumkan sopan di layar bukan Toast, pemutar memuat menyebut apa yang dimuat, dan baris aplikasi terpasang punya aksi Buka di menu aksi pembaca layar. Pemeriksaan APK sebelum pasang dan Sambungan ADB tetap utuh.",
       "ikon": "",
       "nama": "PLA Installer",
       "package": "id.pla.installer",
@@ -146,10 +146,10 @@
           "label": "Universal",
           "repo": "pla-installer",
           "status": "terbit",
-          "ukuranByte": 13390962,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-installer/releases/download/v1.0.16/PLA-Installer-v1.0.16.apk",
-          "versionCode": 10016,
-          "versionName": "1.0.16"
+          "ukuranByte": 13390957,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-installer/releases/download/v1.0.23/PLA-Installer-v1.0.23.apk",
+          "versionCode": 10023,
+          "versionName": "1.0.23"
         }
       ]
     },
@@ -211,7 +211,7 @@
       ]
     },
     {
-      "catatan": "PLA Mata Netra profesional dengan edit foto otomatis lebih profesional: kecerahan dari wajah tanpa memudarkan kulit, terang tidak pecah putih, melawan cahaya diangkat, potongan komposisi aman. Cek uang dari gambar pada uang, deteksi warna, dan deteksi wajah tetap utuh. Pembaruan bisa langsung ditimpa tanpa lepas-pasang.",
+      "catatan": "PLA Mata Netra kini memakai Standar Akses PLA: pindah layar dan mode kamera terdengar namanya di pembaca layar, hasil simpan foto diumumkan sopan di layar kamera, dan nilai pengaturan diterbitkan sebagai keadaan. Edit foto otomatis profesional, cek uang dari gambar pada uang, deteksi warna, dan deteksi wajah tetap utuh. Pembaruan bisa langsung ditimpa tanpa lepas-pasang.",
       "ikon": "",
       "nama": "PLA Mata Netra",
       "package": "com.pla.smartvision",
@@ -222,15 +222,15 @@
           "label": "Universal",
           "repo": "Smart-Vision",
           "status": "terbit",
-          "ukuranByte": 111669951,
-          "url": "https://github.com/anwarlutfi58-cmd/Smart-Vision/releases/download/mata-netra-v1.2.15/PLA-Mata-Netra-v1.2.15.apk",
-          "versionCode": 10015,
-          "versionName": "1.2.15"
+          "ukuranByte": 111686475,
+          "url": "https://github.com/anwarlutfi58-cmd/Smart-Vision/releases/download/mata-netra-v1.2.17/PLA-Mata-Netra-v1.2.17.apk",
+          "versionCode": 10017,
+          "versionName": "1.2.17"
         }
       ]
     }
   ],
   "diperbarui": "2026-12-15",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
-  "versiKatalog": 31
+  "versiKatalog": 32
 }
