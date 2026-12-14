@@ -1,217 +1,217 @@
 {
- "aplikasi": [
-  {
-   "catatan": "pla-Manager update kali ini: upgrade keamanan — backup aplikasi dimatikan total supaya token GitHub dan kunci pasangan ADB Pemisah Suara tidak ikut backup awan atau transfer perangkat, komponen yang terbuka untuk aplikasi lain ditinjau satu-satu, dan izin yang terbukti tidak dipakai dicabut. Fitur tidak berubah, update bisa langsung ditimpa tanpa lepas-pasang.",
-   "ikon": "",
-   "nama": "pla-Manager",
-   "package": "com.pla.manajer",
-   "repo": "pla-Manager",
-   "varian": [
+  "aplikasi": [
     {
-     "abi": "arm64-v8a",
-     "label": "64-bit",
-     "repo": "pla-Manager",
-     "status": "terbit",
-     "ukuranByte": 31170845,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.659/PLA-Manajer-64bit-v1.4.659.apk",
-     "versionCode": 1659,
-     "versionName": "1.4.659"
+      "catatan": "pla-Manager update kali ini: upgrade keamanan — backup aplikasi dimatikan total supaya token GitHub dan kunci pasangan ADB Pemisah Suara tidak ikut backup awan atau transfer perangkat, komponen yang terbuka untuk aplikasi lain ditinjau satu-satu, dan izin yang terbukti tidak dipakai dicabut. Fitur tidak berubah, update bisa langsung ditimpa tanpa lepas-pasang.",
+      "ikon": "",
+      "nama": "pla-Manager",
+      "package": "com.pla.manajer",
+      "repo": "pla-Manager",
+      "varian": [
+        {
+          "abi": "arm64-v8a",
+          "label": "64-bit",
+          "repo": "pla-Manager",
+          "status": "terbit",
+          "ukuranByte": 31170845,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.659/PLA-Manajer-64bit-v1.4.659.apk",
+          "versionCode": 1659,
+          "versionName": "1.4.659"
+        },
+        {
+          "abi": "armeabi-v7a",
+          "label": "32-bit",
+          "repo": "pla-Manager-C30",
+          "status": "terbit",
+          "ukuranByte": 41653298,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.7/PLA-Manajer-C30-32bit-v1.4.7.apk",
+          "versionCode": 1007,
+          "versionName": "1.4.7"
+        }
+      ]
     },
     {
-     "abi": "armeabi-v7a",
-     "label": "32-bit",
-     "repo": "pla-Manager-C30",
-     "status": "terbit",
-     "ukuranByte": 41653298,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.7/PLA-Manajer-C30-32bit-v1.4.7.apk",
-     "versionCode": 1007,
-     "versionName": "1.4.7"
-    }
-   ]
-  },
-  {
-   "catatan": "PLA Game update kali ini: upgrade keamanan. Cadangan awan (backup) aplikasi dimatikan supaya progres level, skor, dan data permainan tetap tinggal di HP masing-masing dan tidak ikut berpindah lewat backup, lalu lintas teks jernih dimatikan secara tegas, dan kini ada daftar periksa keamanan rilis yang wajib lulus sebelum setiap rilis diterbitkan — termasuk pemindaian rahasia, izin minimal (tetap hanya getar), komponen yang terbuka ke aplikasi lain hanya layar peluncur, dan sidik jari kunci tanda tangan yang sama seperti sebelumnya. Cara bermain 24 permainan tidak berubah, progres tersimpan tetap utuh, dan pembaruan bisa langsung ditimpa di atas versi lama tanpa lepas-pasang, termasuk lewat PLA Store.",
-   "ikon": "",
-   "nama": "PLA Game",
-   "package": "com.pla.game",
-   "repo": "pla-game",
-   "varian": [
-    {
-     "abi": "universal",
-     "label": "Universal",
-     "repo": "pla-game",
-     "status": "terbit",
-     "ukuranByte": 5685941,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-game/releases/download/v1.0.14/PLA-Game-v1.0.14.apk",
-     "versionCode": 10014,
-     "versionName": "1.0.14"
-    }
-   ]
-  },
-  {
-   "catatan": "PLA Player update kali ini: keamanan data diperkuat. Riwayat lagu yang diputar, riwayat pencarian, posisi terakhir, dan antrean terakhir sekarang disimpan terpisah dan TIDAK ikut cadangan Android maupun pindah perangkat, jadi data pribadi itu tetap hanya di HP ini. Playlist, lagu tidak disukai, daftar unduhan, dan pengaturan tetap bisa dipulihkan seperti biasa bila pindah HP. Semua sambungan aplikasi tetap wajib aman (HTTPS), dan izin aplikasi ditinjau ulang supaya seminimal mungkin — tidak ada izin penyimpanan, kontak, lokasi, atau kamera.",
-   "ikon": "",
-   "nama": "PLA Player",
-   "package": "com.pla.player",
-   "repo": "pla-player",
-   "varian": [
-    {
-     "abi": "universal",
-     "label": "Universal",
-     "repo": "pla-player",
-     "status": "terbit",
-     "ukuranByte": 9777438,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-player/releases/download/v1.1.62/PLA-Player-v1.1.62.apk",
-     "versionCode": 10062,
-     "versionName": "1.1.62"
-    }
-   ]
-  },
-  {
-   "catatan": "PLA Voice Keyboard update kali ini: upgrade keamanan. Kata yang dipelajari dari ketikan Anda dan Memori Kontak tidak lagi ikut cadangan awan, hanya tersimpan di HP Anda. Cara mengetik tidak berubah.",
-   "ikon": "",
-   "nama": "PLA Voice Keyboard",
-   "package": "com.pla.voice",
-   "repo": "pla-voice-keyboard",
-   "varian": [
-    {
-     "abi": "arm64-v8a",
-     "label": "64-bit",
-     "repo": "pla-voice-keyboard",
-     "status": "terbit",
-     "ukuranByte": 19080280,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.224/PLA-Voice-Keyboard-64bit-v1.0.224.apk",
-     "versionCode": 10224,
-     "versionName": "1.0.224"
+      "catatan": "PLA Game update kali ini: upgrade keamanan. Cadangan awan (backup) aplikasi dimatikan supaya progres level, skor, dan data permainan tetap tinggal di HP masing-masing dan tidak ikut berpindah lewat backup, lalu lintas teks jernih dimatikan secara tegas, dan kini ada daftar periksa keamanan rilis yang wajib lulus sebelum setiap rilis diterbitkan — termasuk pemindaian rahasia, izin minimal (tetap hanya getar), komponen yang terbuka ke aplikasi lain hanya layar peluncur, dan sidik jari kunci tanda tangan yang sama seperti sebelumnya. Cara bermain 24 permainan tidak berubah, progres tersimpan tetap utuh, dan pembaruan bisa langsung ditimpa di atas versi lama tanpa lepas-pasang, termasuk lewat PLA Store.",
+      "ikon": "",
+      "nama": "PLA Game",
+      "package": "com.pla.game",
+      "repo": "pla-game",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "pla-game",
+          "status": "terbit",
+          "ukuranByte": 5685941,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-game/releases/download/v1.0.14/PLA-Game-v1.0.14.apk",
+          "versionCode": 10014,
+          "versionName": "1.0.14"
+        }
+      ]
     },
     {
-     "abi": "armeabi-v7a",
-     "label": "32-bit",
-     "repo": "pla-voice-keyboard",
-     "status": "terbit",
-     "ukuranByte": 14328042,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.224/PLA-Voice-Keyboard-32bit-v1.0.224.apk",
-     "versionCode": 10224,
-     "versionName": "1.0.224"
-    }
-   ]
-  },
-  {
-   "catatan": "TTS2 update kali ini: mesin Supertonic dihapus sehingga kini hanya memakai mesin Piper, dan menu utama menjadi hub menu berkelompok bergaya WhatsApp.",
-   "ikon": "",
-   "nama": "TTS2",
-   "package": "com.pla.tts",
-   "repo": "tts2",
-   "varian": [
+      "catatan": "PLA Player update kali ini: keamanan data diperkuat. Riwayat lagu yang diputar, riwayat pencarian, posisi terakhir, dan antrean terakhir sekarang disimpan terpisah dan TIDAK ikut cadangan Android maupun pindah perangkat, jadi data pribadi itu tetap hanya di HP ini. Playlist, lagu tidak disukai, daftar unduhan, dan pengaturan tetap bisa dipulihkan seperti biasa bila pindah HP. Semua sambungan aplikasi tetap wajib aman (HTTPS), dan izin aplikasi ditinjau ulang supaya seminimal mungkin — tidak ada izin penyimpanan, kontak, lokasi, atau kamera.",
+      "ikon": "",
+      "nama": "PLA Player",
+      "package": "com.pla.player",
+      "repo": "pla-player",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "pla-player",
+          "status": "terbit",
+          "ukuranByte": 9777438,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-player/releases/download/v1.1.62/PLA-Player-v1.1.62.apk",
+          "versionCode": 10062,
+          "versionName": "1.1.62"
+        }
+      ]
+    },
     {
-     "abi": "universal",
-     "label": "Universal",
-     "repo": "tts2",
-     "status": "terbit",
-     "ukuranByte": 44087880,
-     "url": "https://github.com/anwarlutfi58-cmd/tts2/releases/download/v1.2.77/TTS2-v1.2.77.apk",
-     "versionCode": 10077,
-     "versionName": "1.2.77"
-    }
-   ]
-  },
-  {
-   "catatan": "PLA Installer update kali ini: Beranda dibersihkan, kini muncul di pilihan saat membuka file APK dari aplikasi lain dan langsung memeriksanya, ada menu Bongkar APK dan Sambungan ADB tanpa Shizuku.",
-   "ikon": "",
-   "nama": "PLA Installer",
-   "package": "id.pla.installer",
-   "repo": "pla-installer",
-   "varian": [
+      "catatan": "PLA Voice Keyboard update kali ini: upgrade keamanan. Kata yang dipelajari dari ketikan Anda dan Memori Kontak tidak lagi ikut cadangan awan, hanya tersimpan di HP Anda. Cara mengetik tidak berubah.",
+      "ikon": "",
+      "nama": "PLA Voice Keyboard",
+      "package": "com.pla.voice",
+      "repo": "pla-voice-keyboard",
+      "varian": [
+        {
+          "abi": "arm64-v8a",
+          "label": "64-bit",
+          "repo": "pla-voice-keyboard",
+          "status": "terbit",
+          "ukuranByte": 19080280,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.224/PLA-Voice-Keyboard-64bit-v1.0.224.apk",
+          "versionCode": 10224,
+          "versionName": "1.0.224"
+        },
+        {
+          "abi": "armeabi-v7a",
+          "label": "32-bit",
+          "repo": "pla-voice-keyboard",
+          "status": "terbit",
+          "ukuranByte": 14328042,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-voice-keyboard/releases/download/v1.0.224/PLA-Voice-Keyboard-32bit-v1.0.224.apk",
+          "versionCode": 10224,
+          "versionName": "1.0.224"
+        }
+      ]
+    },
     {
-     "abi": "universal",
-     "label": "Universal",
-     "repo": "pla-installer",
-     "status": "terbit",
-     "ukuranByte": 13390959,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-installer/releases/download/v1.0.14/PLA-Installer-v1.0.14.apk",
-     "versionCode": 10014,
-     "versionName": "1.0.14"
-    }
-   ]
-  },
-  {
-   "catatan": "PLA Room Player update kali ini: pemutar request lagu room musik TikTok Live kini diterbitkan lewat GitHub Release agar bisa dipasang dan diperbarui langsung dari PLA Store.",
-   "ikon": "",
-   "nama": "PLA Room Player",
-   "package": "com.pla.roomplayer",
-   "repo": "pla-room-player",
-   "varian": [
+      "catatan": "TTS2 update kali ini: mesin Supertonic dihapus sehingga kini hanya memakai mesin Piper, dan menu utama menjadi hub menu berkelompok bergaya WhatsApp.",
+      "ikon": "",
+      "nama": "TTS2",
+      "package": "com.pla.tts",
+      "repo": "tts2",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "tts2",
+          "status": "terbit",
+          "ukuranByte": 44087880,
+          "url": "https://github.com/anwarlutfi58-cmd/tts2/releases/download/v1.2.77/TTS2-v1.2.77.apk",
+          "versionCode": 10077,
+          "versionName": "1.2.77"
+        }
+      ]
+    },
     {
-     "abi": "universal",
-     "label": "Universal",
-     "repo": "pla-room-player",
-     "status": "terbit",
-     "ukuranByte": 9628540,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-room-player/releases/download/v1.0.4/PLA-Room-Player-v1.0.4.apk",
-     "versionCode": 10004,
-     "versionName": "1.0.4"
-    }
-   ]
-  },
-  {
-   "catatan": "Tap-Tap Layar update kali ini: cara menyalakan fitur tap layar kini bisa dipilih di pengaturan, penanda kecil di layar tidak lagi membekukan layar, dan ketukan berhenti sendiri saat sedang mengetik.",
-   "ikon": "",
-   "nama": "Tap-Tap Layar",
-   "package": "com.pla.humantap",
-   "repo": "tap-tap-layar",
-   "varian": [
+      "catatan": "PLA Installer update kali ini: Beranda dibersihkan, kini muncul di pilihan saat membuka file APK dari aplikasi lain dan langsung memeriksanya, ada menu Bongkar APK dan Sambungan ADB tanpa Shizuku.",
+      "ikon": "",
+      "nama": "PLA Installer",
+      "package": "id.pla.installer",
+      "repo": "pla-installer",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "pla-installer",
+          "status": "terbit",
+          "ukuranByte": 13390959,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-installer/releases/download/v1.0.14/PLA-Installer-v1.0.14.apk",
+          "versionCode": 10014,
+          "versionName": "1.0.14"
+        }
+      ]
+    },
     {
-     "abi": "universal",
-     "label": "Universal",
-     "repo": "tap-tap-layar",
-     "status": "terbit",
-     "ukuranByte": 4592291,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/tap-tap-layar-v1.0.17/Tap-Tap-Layar-v1.0.17.apk",
-     "versionCode": 10017,
-     "versionName": "1.0.17"
-    }
-   ]
-  },
-  {
-   "catatan": "Nusantara AI update kali ini: kumpulan doa disusun berkelompok seperti daftar menu dan dilengkapi doa-doa ma'tsur dari Al-Qur'an dan hadis beserta sumbernya, dan notifikasi pemutaran Al-Qur'an kini hanya berisi tombol Putar/Jeda, Berikutnya, dan Tutup.",
-   "ikon": "",
-   "nama": "Nusantara AI",
-   "package": "com.lutfi.nusantaraai",
-   "repo": "Nusantara",
-   "varian": [
+      "catatan": "PLA Room Player update kali ini: pemutar request lagu room musik TikTok Live kini diterbitkan lewat GitHub Release agar bisa dipasang dan diperbarui langsung dari PLA Store.",
+      "ikon": "",
+      "nama": "PLA Room Player",
+      "package": "com.pla.roomplayer",
+      "repo": "pla-room-player",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "pla-room-player",
+          "status": "terbit",
+          "ukuranByte": 9628540,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-room-player/releases/download/v1.0.4/PLA-Room-Player-v1.0.4.apk",
+          "versionCode": 10004,
+          "versionName": "1.0.4"
+        }
+      ]
+    },
     {
-     "abi": "universal",
-     "label": "Universal",
-     "repo": "Nusantara",
-     "status": "terbit",
-     "ukuranByte": 14427075,
-     "url": "https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/v1.0.36/Nusantara-AI-v1.0.36.apk",
-     "versionCode": 36,
-     "versionName": "1.0.36"
-    }
-   ]
-  },
-  {
-   "catatan": "PLA Mata Netra update kali ini: asisten visual untuk tunanetra dengan cek uang profesional yang mengenali uang dari gambar yang tercetak di uangnya lalu membacakan nominalnya, cek warna yang jelas dengan nama warna dan tingkat terangnya, deteksi wajah yang diucapkan, dan foto wajah otomatis yang tersimpan di folder Pictures/PLA Mata Netra dan sudah diedit otomatis oleh aplikasi sehingga rapi dan siap langsung dibagikan. Nama aplikasi kini PLA Mata Netra dan pembaruan bisa langsung ditimpa tanpa lepas-pasang.",
-   "ikon": "",
-   "nama": "PLA Mata Netra",
-   "package": "com.pla.smartvision",
-   "repo": "Smart-Vision",
-   "varian": [
+      "catatan": "Tap-Tap Layar update kali ini: cara menyalakan fitur tap layar kini bisa dipilih di pengaturan, penanda kecil di layar tidak lagi membekukan layar, dan ketukan berhenti sendiri saat sedang mengetik.",
+      "ikon": "",
+      "nama": "Tap-Tap Layar",
+      "package": "com.pla.humantap",
+      "repo": "tap-tap-layar",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "tap-tap-layar",
+          "status": "terbit",
+          "ukuranByte": 4592291,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/tap-tap-layar-v1.0.17/Tap-Tap-Layar-v1.0.17.apk",
+          "versionCode": 10017,
+          "versionName": "1.0.17"
+        }
+      ]
+    },
     {
-     "abi": "universal",
-     "label": "Universal",
-     "repo": "Smart-Vision",
-     "status": "terbit",
-     "ukuranByte": 106843783,
-     "url": "https://github.com/anwarlutfi58-cmd/Smart-Vision/releases/download/mata-netra-v1.2.12/PLA-Mata-Netra-v1.2.12.apk",
-     "versionCode": 10012,
-     "versionName": "1.2.12"
+      "catatan": "Nusantara AI update kali ini: daftar dan berkas lagu kini terenkripsi supaya tidak bisa diambil dan disalahgunakan di luar aplikasi, kumpulan doa ditambah menjadi 78 doa, dan menu Hadis diperbaiki sumber datanya.",
+      "ikon": "",
+      "nama": "Nusantara AI",
+      "package": "com.lutfi.nusantaraai",
+      "repo": "Nusantara",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "Nusantara",
+          "status": "terbit",
+          "ukuranByte": 14434951,
+          "url": "https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/v1.0.37/Nusantara-AI-v1.0.37.apk",
+          "versionCode": 37,
+          "versionName": "1.0.37"
+        }
+      ]
+    },
+    {
+      "catatan": "PLA Mata Netra update kali ini: asisten visual untuk tunanetra dengan cek uang profesional yang mengenali uang dari gambar yang tercetak di uangnya lalu membacakan nominalnya, cek warna yang jelas dengan nama warna dan tingkat terangnya, deteksi wajah yang diucapkan, dan foto wajah otomatis yang tersimpan di folder Pictures/PLA Mata Netra dan sudah diedit otomatis oleh aplikasi sehingga rapi dan siap langsung dibagikan. Nama aplikasi kini PLA Mata Netra dan pembaruan bisa langsung ditimpa tanpa lepas-pasang.",
+      "ikon": "",
+      "nama": "PLA Mata Netra",
+      "package": "com.pla.smartvision",
+      "repo": "Smart-Vision",
+      "varian": [
+        {
+          "abi": "universal",
+          "label": "Universal",
+          "repo": "Smart-Vision",
+          "status": "terbit",
+          "ukuranByte": 106843783,
+          "url": "https://github.com/anwarlutfi58-cmd/Smart-Vision/releases/download/mata-netra-v1.2.12/PLA-Mata-Netra-v1.2.12.apk",
+          "versionCode": 10012,
+          "versionName": "1.2.12"
+        }
+      ]
     }
-   ]
-  }
- ],
- "diperbarui": "2026-12-14",
- "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
- "versiKatalog": 20
+  ],
+  "diperbarui": "2026-12-14",
+  "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
+  "versiKatalog": 21
 }
