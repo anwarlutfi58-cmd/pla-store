@@ -1,7 +1,7 @@
 {
   "aplikasi": [
     {
-      "catatan": "PLA Store update kali ini: ada tombol Panduan pemasangan di beranda. Isinya langkah sederhana berbahasa Indonesia bila kelak Google memblokir pemasangan aplikasi PLA, cukup dilakukan sekali per HP, lengkap dengan peringatan penipuan dan tombol pintas ke Pengaturan.",
+      "catatan": "PLA Store kini bisa memperbarui dirinya sendiri dari daftar ini: ketuk Perbarui, unduhan dan pemasangan berjalan sendiri, setujui layar sistem bila muncul.",
       "ikon": "",
       "nama": "PLA Store",
       "package": "id.pla.store",
@@ -12,10 +12,10 @@
           "label": "Universal",
           "repo": "pla-store",
           "status": "terbit",
-          "ukuranByte": 6843476,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.44/PLA-Store-v1.0.44.apk",
-          "versionCode": 10044,
-          "versionName": "1.0.44"
+          "ukuranByte": 6843532,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.45/PLA-Store-v1.0.45.apk",
+          "versionCode": 10045,
+          "versionName": "1.0.45"
         }
       ]
     },
@@ -232,5 +232,5 @@
   ],
   "diperbarui": "2026-12-14",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
-  "versiKatalog": 28
+  "versiKatalog": 29
 }
