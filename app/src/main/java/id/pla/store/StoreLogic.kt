@@ -17,7 +17,9 @@ data class Varian(
     val versionName: String,
     val versionCode: Long,
     val ukuranByte: Long,
-    val url: String
+    val url: String,
+    /** SHA-256 berkas APK dari katalog; wajib cocok sebelum pasang. */
+    val sha256: String = ""
 ) {
     val sudahTerbit: Boolean get() = status == "terbit" && url.isNotBlank()
 }
@@ -35,7 +37,13 @@ data class Katalog(
     val versiKatalog: Int,
     val diperbarui: String,
     val sidikJariWajib: String,
-    val aplikasi: List<Aplikasi>
+    val aplikasi: List<Aplikasi>,
+    /**
+     * Tempat tanda tangan katalog (Ed25519) yang akan datang.
+     * Masih kosong: kunci katalog baru menunggu keputusan Bos,
+     * katalog saat ini BELUM bertanda tangan.
+     */
+    val tandaTangan: String = ""
 )
 
 /** Rilis PLA Store terbaru dari GitHub Releases repo pla-store. */
@@ -43,7 +51,9 @@ data class RilisToko(
     val versionName: String,
     val versionCode: Long,
     val ukuranByte: Long,
-    val url: String
+    val url: String,
+    /** SHA-256 berkas APK; dari katalog atau digest aset GitHub. */
+    val sha256: String = ""
 )
 
 enum class Keadaan {
@@ -58,6 +68,81 @@ object StoreLogic {
 
     const val SIDIK_JARI_PLA =
         "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F"
+
+    /**
+     * Kunci publik katalog bertanda tangan yang akan datang.
+     * Sengaja kosong: kunci katalog baru adalah keputusan Bos.
+     * Selama kosong, tanda tangan katalog tidak diklaim ada;
+     * pertahanan katalog adalah anti-rollback + hash berkas +
+     * sidik jari kunci aplikasi yang dipaku di atas.
+     */
+    const val KUNCI_PUBLIK_KATALOG_PLA = ""
+
+    // ---------- Anti-rollback katalog ----------
+
+    /**
+     * Katalog hanya diterima bila versinya tidak lebih rendah dari
+     * versi tertinggi yang pernah diterima HP ini. Katalog lama
+     * yang disajikan ulang (rollback) ditolak, supaya pembaruan
+     * tidak bisa disembunyikan dan aplikasi tidak diturunkan ke
+     * versi lama yang rentan.
+     */
+    fun katalogDiterima(versiKatalog: Int, versiTertinggiPernahDiterima: Int): Boolean =
+        versiKatalog > 0 && versiKatalog >= versiTertinggiPernahDiterima
+
+    // ---------- Hash berkas APK ----------
+
+    /** SHA-256 sah adalah 64 aksara heksadesimal. */
+    fun sha256Sah(sha256: String): Boolean =
+        Regex("[0-9a-fA-F]{64}").matches(sha256.trim())
+
+    /**
+     * Berkas hanya layak pasang bila hash-nya persis hash katalog.
+     * Hash katalog kosong atau tidak sah berarti tolak: tanpa
+     * hash tidak ada bukti berkas ini yang dijanjikan katalog.
+     */
+    fun sha256Cocok(sha256Katalog: String, sha256Berkas: String?): Boolean =
+        sha256Sah(sha256Katalog) && sha256Berkas != null &&
+            sha256Katalog.trim().equals(sha256Berkas.trim(), ignoreCase = true)
+
+    // ---------- Urutan daftar dan keadaan terpasang ----------
+
+    /**
+     * Urutan daftar beranda. PLA Store hanya menonjol di paling
+     * atas bila memang ada pembaruannya; sesudah diperbarui ia
+     * kembali ke tempat biasa menurut abjad seperti aplikasi
+     * lain, tidak nongkrong di atas daftar.
+     */
+    fun urutkanDaftar(
+        aplikasi: List<Aplikasi>,
+        pembaruanTokoTersedia: Boolean
+    ): List<Aplikasi> {
+        val urutAbjad = aplikasi.sortedBy { it.nama.lowercase() }
+        if (!pembaruanTokoTersedia) return urutAbjad
+        val toko = urutAbjad.firstOrNull { it.packageName == "id.pla.store" }
+            ?: return urutAbjad
+        return listOf(toko) + urutAbjad.filter { it.packageName != "id.pla.store" }
+    }
+
+    /**
+     * Keadaan versi terpasang yang tinggal di daftar/detail dan
+     * bisa didengar kapan saja, bukan pengumuman sekali lewat.
+     * [sudahDiperbaruiKeVersi] adalah penanda persisten sesudah
+     * PLA Store memperbarui dirinya ke versi yang kini terpasang.
+     */
+    fun teksKeadaanTerpasang(
+        namaVersiTerpasang: String?,
+        keadaan: Keadaan,
+        sudahDiperbaruiKeVersi: String? = null
+    ): String = when {
+        namaVersiTerpasang.isNullOrBlank() -> keteranganKeadaan(keadaan)
+        keadaan == Keadaan.SUDAH_TERBARU &&
+            sudahDiperbaruiKeVersi == namaVersiTerpasang ->
+            "Sudah diperbarui ke versi $namaVersiTerpasang"
+        keadaan == Keadaan.ADA_PEMBARUAN ->
+            "Terpasang versi $namaVersiTerpasang, ada pembaruan"
+        else -> "Terpasang versi $namaVersiTerpasang, ${keteranganKeadaan(keadaan).lowercase()}"
+    }
 
     // ---------- Pemilihan varian (memori cerdas) ----------
 
@@ -108,32 +193,31 @@ object StoreLogic {
     /** Kata tombol persis menurut aturan resmi Lutfi. */
     fun teksTombol(keadaan: Keadaan): String = when (keadaan) {
         Keadaan.BELUM_TERPASANG -> "Instal aplikasi"
-        Keadaan.ADA_PEMBARUAN -> "Perbarui aplikasi"
+        Keadaan.ADA_PEMBARUAN -> "Perbarui"
         Keadaan.SUDAH_TERBARU -> "Buka"
         Keadaan.BELUM_TERBIT -> "Belum diterbitkan"
         Keadaan.TIDAK_TERSEDIA_UNTUK_HP_INI -> "Belum tersedia untuk HP ini"
     }
 
-    /**
-     * Tombol halaman detail ala Google Play Store (perintah Lutfi
-     * 11 Des 2026): sesudah terpasang wajib ada "Uninstall" dan "Buka"
-     * supaya keadaannya ketahuan beda; bila ada versi baru,
-     * "Perbarui aplikasi" tampil menonjol di atas pasangan itu.
-     */
+    /** Tombol halaman detail; daftar aplikasi tanpa tombol. */
     fun tombolDetail(keadaan: Keadaan): List<String> =
         tombolDetail(keadaan, paketSendiri = false)
 
     /**
-     * Halaman detail PLA Store sendiri tidak menawarkan Uninstall:
-     * toko tidak menghapus dirinya sendiri dari dalam toko.
+     * Urutan tombol detail persis pola Google Play Store atas
+     * permintaan Bos: "Lepas aplikasi" di kiri, tombol utama di
+     * kanan. Bila ada pembaruan, tombol kanan adalah "Perbarui"
+     * menggantikan "Buka"; bila sudah terbaru tombol kanan "Buka".
+     * PLA Store sendiri tidak menawarkan Lepas aplikasi: toko
+     * tidak menghapus dirinya sendiri dari dalam toko.
      */
     fun tombolDetail(keadaan: Keadaan, paketSendiri: Boolean): List<String> = when (keadaan) {
         Keadaan.BELUM_TERPASANG -> listOf("Instal aplikasi")
         Keadaan.ADA_PEMBARUAN ->
-            if (paketSendiri) listOf("Perbarui aplikasi", "Buka")
-            else listOf("Perbarui aplikasi", "Uninstall", "Buka")
+            if (paketSendiri) listOf("Perbarui")
+            else listOf("Lepas aplikasi", "Perbarui")
         Keadaan.SUDAH_TERBARU ->
-            if (paketSendiri) listOf("Buka") else listOf("Uninstall", "Buka")
+            if (paketSendiri) listOf("Buka") else listOf("Lepas aplikasi", "Buka")
         Keadaan.BELUM_TERBIT -> listOf("Belum diterbitkan")
         Keadaan.TIDAK_TERSEDIA_UNTUK_HP_INI -> listOf("Belum tersedia untuk HP ini")
     }
@@ -199,11 +283,19 @@ object StoreLogic {
         val url = aset.teks("browser_download_url")
         // Update diri hanya dari Release resmi repo pla-store sendiri.
         if (!urlUnduhanResmi(url)) return null
+        // Digest aset GitHub berbentuk "sha256:<hash>".
+        val digest = aset.teks("digest").trim()
+        val sha256 = if (digest.startsWith("sha256:", ignoreCase = true)) {
+            digest.substringAfter(':').trim().lowercase()
+        } else {
+            ""
+        }
         return RilisToko(
             versionName = versionName,
             versionCode = versionCode,
             ukuranByte = aset.angka("size"),
-            url = url
+            url = url,
+            sha256 = if (sha256Sah(sha256)) sha256 else ""
         )
     }
 
@@ -229,7 +321,8 @@ object StoreLogic {
             versionName = varian.versionName,
             versionCode = varian.versionCode,
             ukuranByte = varian.ukuranByte,
-            url = varian.url
+            url = varian.url,
+            sha256 = varian.sha256
         )
     }
 
@@ -238,6 +331,9 @@ object StoreLogic {
         a == null -> b
         b == null -> a
         b.versionCode > a.versionCode -> b
+        // Versi sama: sumber yang membawa hash berkas menang,
+        // supaya pemeriksaan hash sebelum pasang bisa berjalan.
+        b.versionCode == a.versionCode && !sha256Sah(a.sha256) && sha256Sah(b.sha256) -> b
         else -> a
     }
 
@@ -322,11 +418,14 @@ object StoreLogic {
         paketKatalog: String,
         versionCodeApk: Long?,
         versionCodeKatalog: Long,
-        daftarSidikApk: List<String>
+        daftarSidikApk: List<String>,
+        sha256Katalog: String = "",
+        sha256Berkas: String? = null
     ): Boolean =
         paketApk != null && paketApk == paketKatalog &&
             versionCodeApk != null && versionCodeApk >= versionCodeKatalog &&
-            sidikCocok(daftarSidikApk)
+            sidikCocok(daftarSidikApk) &&
+            sha256Cocok(sha256Katalog, sha256Berkas)
 
     // ---------- Teks kemajuan unduhan (angka nyata) ----------
 
@@ -422,7 +521,8 @@ object StoreLogic {
                         versionName = v.teks("versionName"),
                         versionCode = v.angka("versionCode"),
                         ukuranByte = v.angka("ukuranByte"),
-                        url = v.teks("url")
+                        url = v.teks("url"),
+                        sha256 = v.teks("sha256").trim().lowercase()
                     )
                 }
             )
@@ -434,7 +534,8 @@ object StoreLogic {
             // pernah diambil dari katalog jarak jauh: katalog yang
             // diubah penyerang tidak boleh bisa mengganti kunci resmi.
             sidikJariWajib = SIDIK_JARI_PLA,
-            aplikasi = aplikasi
+            aplikasi = aplikasi,
+            tandaTangan = root.teks("tandaTangan")
         )
     }
 

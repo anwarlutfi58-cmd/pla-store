@@ -62,3 +62,30 @@ GAGAL bila ada yang dilanggar.
     lewat Secrets. Pemeriksa CI "Periksa pengerasan workflow"
     menggagalkan build bila ada action tanpa pin SHA penuh,
     permissions workflow write, atau pemicu berbahaya.
+11. **Anti-rollback katalog** (15 Des 2026). Toko mengingat
+    `versiKatalog` tertinggi yang pernah diterima di HP itu
+    (lantai awalnya katalog bawaan aplikasi) dan menolak katalog
+    bernomor lebih rendah tanpa menimpa salinan terakhir yang
+    diterima. Penolakan diumumkan berbahasa Indonesia. Jalan
+    pemulihan hanya lewat tombol Bantuan "Atur ulang pengaman
+    katalog" dengan konfirmasi.
+12. **Hash berkas di katalog.** Tiap varian terbit memuat `sha256`
+    APK-nya; toko menghitung SHA-256 unduhan dan menolak pasang
+    bila tidak persis, di samping sidik jari kunci resmi. CI gagal
+    bila ada varian terbit tanpa hash sah, katalog akar/assets
+    tidak identik, atau PLA Pembaca Layar masuk katalog. Workflow
+    rilis menghitung hash dari APK yang diterbitkan dan
+    menerbitkan berkas `.sha256` di samping APK.
+13. **Katalog bertanda tangan belum ada.** Tempatnya disiapkan
+    (`tandaTangan` di katalog, `KUNCI_PUBLIK_KATALOG_PLA` kosong di
+    kode) menunggu keputusan Bos soal kunci katalog baru. Selama
+    kunci itu kosong, katalog tidak diklaim bertanda tangan;
+    pertahanannya anti-rollback + hash berkas + sidik jari kunci
+    aplikasi yang dipaku.
+14. **Pembaruan diri kelihatan.** PLA Store hanya menonjol di atas
+    daftar bila ada pembaruan; sesudah diperbarui ia kembali ke
+    tempat biasa menurut abjad. Tahap mengunduh (persen), memeriksa
+    sidik berkas dan tanda tangan, memasang lewat persetujuan
+    sistem, dan selesai diumumkan; keadaan "Sudah diperbarui ke
+    versi ..." menetap di baris dan detail. Tidak ada pembaruan
+    senyap untuk toko sendiri.

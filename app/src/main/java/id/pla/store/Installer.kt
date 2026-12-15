@@ -51,6 +51,22 @@ object Installer {
         }
     }
 
+    /** SHA-256 isi berkas APK, huruf kecil, untuk dicocokkan katalog. */
+    fun sha256Berkas(berkasApk: File): String? = try {
+        val digest = MessageDigest.getInstance("SHA-256")
+        FileInputStream(berkasApk).use { input ->
+            val penyangga = ByteArray(64 * 1024)
+            while (true) {
+                val dibaca = input.read(penyangga)
+                if (dibaca < 0) break
+                digest.update(penyangga, 0, dibaca)
+            }
+        }
+        digest.digest().joinToString("") { "%02x".format(it) }
+    } catch (_: Exception) {
+        null
+    }
+
     fun namaPaketApk(context: Context, berkasApk: File): String? {
         @Suppress("DEPRECATION")
         val info = context.packageManager.getPackageArchiveInfo(berkasApk.absolutePath, 0)

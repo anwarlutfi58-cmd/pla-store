@@ -24,6 +24,7 @@ class StoreLogicTest {
                 {"label": "64-bit", "abi": "arm64-v8a", "repo": "pla-Manager",
                  "status": "terbit", "versionName": "1.4.0", "versionCode": 10020,
                  "ukuranByte": 70540026,
+                 "sha256": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
                  "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.0/pla-manager-64bit.apk"},
                 {"label": "32-bit", "abi": "armeabi-v7a", "repo": "pla-Manager-C30",
                  "status": "terbit", "versionName": "1.4.0", "versionCode": 10020,
@@ -59,6 +60,7 @@ class StoreLogicTest {
         assertEquals("64-bit", manajer.varian[0].label)
         assertEquals(10020L, manajer.varian[0].versionCode)
         assertTrue(manajer.varian[0].sudahTerbit)
+        assertEquals("a".repeat(64), manajer.varian[0].sha256)
         assertFalse(katalog.aplikasi[1].varian[0].sudahTerbit)
         assertEquals(StoreLogic.SIDIK_JARI_PLA, katalog.sidikJariWajib)
     }
@@ -132,7 +134,7 @@ class StoreLogicTest {
         // Kasus nyata 12 Des 2026: Nusantara AI v1.0.31 (versionCode 31)
         // sudah terpasang dan sama dengan katalog. Begitu paketnya
         // terdeteksi (QUERY_ALL_PACKAGES + <queries>), keadaannya
-        // SUDAH_TERBARU: tombol daftar "Buka", detail Uninstall + Buka,
+        // SUDAH_TERBARU: tanpa tombol di daftar, detail Lepas aplikasi + Buka,
         // bukan "Instal aplikasi".
         val varian = Varian(
             "Universal", "universal", "Nusantara", "terbit", "1.0.31", 31, 1000,
@@ -141,13 +143,13 @@ class StoreLogicTest {
         val keadaan = StoreLogic.keadaan(31, varian)
         assertEquals(Keadaan.SUDAH_TERBARU, keadaan)
         assertEquals("Buka", StoreLogic.teksTombol(keadaan))
-        assertEquals(listOf("Uninstall", "Buka"), StoreLogic.tombolDetail(keadaan))
+        assertEquals(listOf("Lepas aplikasi", "Buka"), StoreLogic.tombolDetail(keadaan))
     }
 
     @Test
     fun kataTombolPersisPerKeadaan() {
         assertEquals("Instal aplikasi", StoreLogic.teksTombol(Keadaan.BELUM_TERPASANG))
-        assertEquals("Perbarui aplikasi", StoreLogic.teksTombol(Keadaan.ADA_PEMBARUAN))
+        assertEquals("Perbarui", StoreLogic.teksTombol(Keadaan.ADA_PEMBARUAN))
         assertEquals("Buka", StoreLogic.teksTombol(Keadaan.SUDAH_TERBARU))
         assertEquals("Sudah terbaru", StoreLogic.keteranganKeadaan(Keadaan.SUDAH_TERBARU))
     }
@@ -159,14 +161,15 @@ class StoreLogicTest {
             listOf("Instal aplikasi"),
             StoreLogic.tombolDetail(Keadaan.BELUM_TERPASANG)
         )
-        // Terpasang + ada versi baru: Perbarui menonjol, plus Uninstall dan Buka.
+        // Terpasang + ada versi baru, pola Play Store: Lepas
+        // aplikasi di kiri, Perbarui di kanan menggantikan Buka.
         assertEquals(
-            listOf("Perbarui aplikasi", "Uninstall", "Buka"),
+            listOf("Lepas aplikasi", "Perbarui"),
             StoreLogic.tombolDetail(Keadaan.ADA_PEMBARUAN)
         )
-        // Terpasang + sudah terbaru (termasuk sesudah update): Uninstall dan Buka.
+        // Terpasang + sudah terbaru: Lepas aplikasi di kiri, Buka di kanan.
         assertEquals(
-            listOf("Uninstall", "Buka"),
+            listOf("Lepas aplikasi", "Buka"),
             StoreLogic.tombolDetail(Keadaan.SUDAH_TERBARU)
         )
     }
@@ -198,6 +201,7 @@ class StoreLogicTest {
           "name": "PLA Store v1.0.21",
           "assets": [
             {"name": "PLA-Store-v1.0.21.apk", "size": 1885000,
+             "digest": "sha256:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
              "browser_download_url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.21/PLA-Store-v1.0.21.apk"}
           ]
         }
@@ -211,6 +215,7 @@ class StoreLogicTest {
         assertEquals(10021L, rilis?.versionCode)
         assertEquals(1885000L, rilis?.ukuranByte)
         assertTrue(rilis!!.url.endsWith("PLA-Store-v1.0.21.apk"))
+        assertEquals("b".repeat(64), rilis.sha256)
     }
 
     @Test
@@ -368,27 +373,29 @@ class StoreLogicTest {
     @Test
     fun apkLayakPasangMemeriksaPaketVersiDanSidik() {
         val sidik = listOf(StoreLogic.SIDIK_JARI_PLA)
+        val hash = "c".repeat(64)
         assertTrue(
-            StoreLogic.apkLayakPasang("com.lutfi.nusantaraai", "com.lutfi.nusantaraai", 34, 34, sidik)
+            StoreLogic.apkLayakPasang("com.lutfi.nusantaraai", "com.lutfi.nusantaraai", 34, 34, sidik, hash, hash)
         )
         // Paket berbeda ditolak.
         assertFalse(
-            StoreLogic.apkLayakPasang("com.palsu.app", "com.lutfi.nusantaraai", 34, 34, sidik)
+            StoreLogic.apkLayakPasang("com.palsu.app", "com.lutfi.nusantaraai", 34, 34, sidik, hash, hash)
         )
         // Penurunan versi ditolak.
         assertFalse(
-            StoreLogic.apkLayakPasang("com.lutfi.nusantaraai", "com.lutfi.nusantaraai", 33, 34, sidik)
+            StoreLogic.apkLayakPasang("com.lutfi.nusantaraai", "com.lutfi.nusantaraai", 33, 34, sidik, hash, hash)
         )
         // Sidik asing ditolak.
         assertFalse(
             StoreLogic.apkLayakPasang(
                 "com.lutfi.nusantaraai", "com.lutfi.nusantaraai", 34, 34,
                 listOf("AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:" +
-                    "AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99")
+                    "AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99"),
+                hash, hash
             )
         )
         assertFalse(
-            StoreLogic.apkLayakPasang(null, "com.lutfi.nusantaraai", 34, 34, sidik)
+            StoreLogic.apkLayakPasang(null, "com.lutfi.nusantaraai", 34, 34, sidik, hash, hash)
         )
     }
 
@@ -422,6 +429,7 @@ class StoreLogicTest {
                  "repo": "pla-store", "status": "terbit",
                  "versionName": "1.0.39", "versionCode": 10039,
                  "ukuranByte": 6843480,
+                 "sha256": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
                  "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.39/PLA-Store-v1.0.39.apk"}]}
             ]}
             """.trimIndent()
@@ -430,6 +438,7 @@ class StoreLogicTest {
         assertEquals("1.0.39", rilis?.versionName)
         assertEquals(10039L, rilis?.versionCode)
         assertEquals(6843480L, rilis?.ukuranByte)
+        assertEquals("d".repeat(64), rilis?.sha256)
         // Katalog tanpa entri toko: tidak ada rilis dari katalog.
         val kosong = StoreLogic.parseKatalog(
             """{"versiKatalog": 1, "diperbarui": "", "aplikasi": []}"""
@@ -443,9 +452,9 @@ class StoreLogicTest {
     }
 
     @Test
-    fun detailTokoSendiriTanpaUninstall() {
+    fun detailTokoSendiriTanpaLepasAplikasi() {
         assertEquals(
-            listOf("Perbarui aplikasi", "Buka"),
+            listOf("Perbarui"),
             StoreLogic.tombolDetail(Keadaan.ADA_PEMBARUAN, paketSendiri = true)
         )
         assertEquals(
@@ -453,8 +462,72 @@ class StoreLogicTest {
             StoreLogic.tombolDetail(Keadaan.SUDAH_TERBARU, paketSendiri = true)
         )
         assertEquals(
-            listOf("Perbarui aplikasi", "Uninstall", "Buka"),
+            listOf("Lepas aplikasi", "Perbarui"),
             StoreLogic.tombolDetail(Keadaan.ADA_PEMBARUAN, paketSendiri = false)
+        )
+    }
+
+    @Test
+    fun katalogLamaDitolakAntiRollback() {
+        assertTrue(StoreLogic.katalogDiterima(34, 33))
+        assertTrue(StoreLogic.katalogDiterima(33, 33))
+        assertFalse(StoreLogic.katalogDiterima(32, 33))
+        assertFalse(StoreLogic.katalogDiterima(0, 0))
+    }
+
+    @Test
+    fun hashBerkasWajibPersisKatalog() {
+        val hash = "e".repeat(64)
+        assertTrue(StoreLogic.sha256Sah(hash))
+        assertTrue(StoreLogic.sha256Cocok(hash, hash.uppercase()))
+        assertFalse(StoreLogic.sha256Cocok(hash, "f".repeat(64)))
+        assertFalse(StoreLogic.sha256Cocok("", hash))
+        assertFalse(StoreLogic.sha256Cocok(hash, null))
+        assertFalse(StoreLogic.sha256Sah("abc"))
+    }
+
+    @Test
+    fun plaStoreHanyaDiAtasBilaAdaPembaruan() {
+        fun app(nama: String, paket: String) =
+            Aplikasi(nama, paket, "r", "", "", emptyList())
+        val daftar = listOf(
+            app("PLA Store", "id.pla.store"),
+            app("PLA Game", "com.pla.game"),
+            app("Nusantara AI", "com.lutfi.nusantaraai")
+        )
+        // Sudah diperbarui: kembali ke tempat biasa menurut abjad.
+        assertEquals(
+            listOf("Nusantara AI", "PLA Game", "PLA Store"),
+            StoreLogic.urutkanDaftar(daftar, pembaruanTokoTersedia = false)
+                .map { it.nama }
+        )
+        // Ada pembaruan: menonjol di paling atas.
+        assertEquals(
+            listOf("PLA Store", "Nusantara AI", "PLA Game"),
+            StoreLogic.urutkanDaftar(daftar, pembaruanTokoTersedia = true)
+                .map { it.nama }
+        )
+    }
+
+    @Test
+    fun keadaanSudahDiperbaruiTinggalDiDaftarDetail() {
+        assertEquals(
+            "Sudah diperbarui ke versi 1.0.49",
+            StoreLogic.teksKeadaanTerpasang(
+                "1.0.49", Keadaan.SUDAH_TERBARU, "1.0.49"
+            )
+        )
+        assertEquals(
+            "Terpasang versi 1.0.48, ada pembaruan",
+            StoreLogic.teksKeadaanTerpasang(
+                "1.0.48", Keadaan.ADA_PEMBARUAN, "1.0.48"
+            )
+        )
+        assertEquals(
+            "Terpasang versi 1.0.49, sudah terbaru",
+            StoreLogic.teksKeadaanTerpasang(
+                "1.0.49", Keadaan.SUDAH_TERBARU, null
+            )
         )
     }
 }

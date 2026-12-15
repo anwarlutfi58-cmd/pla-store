@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -44,6 +44,8 @@ jobs:
               kepala = isi.split('\njobs:')[0]
               if re.search(r'^permissions:', kepala, re.M) and 'write' in kepala.split('permissions:')[1]:
                   masalah.append(f'{jalur}: permissions tingkat workflow tidak boleh write')
+              if re.search(r'runs-on:\s*ubuntu-latest', isi):
+                  masalah.append(f'{jalur}: runner ubuntu-latest bergerak, pakai versi tetap')
               for pemicu in ('pull_request_target', 'workflow_run'):
                   if re.search(rf'^\s*{pemicu}:', isi, re.M):
                       masalah.append(f'{jalur}: pemicu berbahaya {pemicu} dilarang')
@@ -52,7 +54,16 @@ jobs:
               for m in masalah:
                   print(' -', m)
               sys.exit(1)
-          print('OK: semua action dipin SHA penuh, permissions workflow read-only, tanpa pemicu berbahaya.')
+          for jalur in glob.glob('**/*.gradle.kts', recursive=True):
+              isi = open(jalur, encoding='utf-8').read()
+              if re.search(r':[0-9][^"\']*\+["\']|version\s+"[^"]*\+"|latest\.', isi):
+                  masalah.append(f'{jalur}: versi dependensi/plugin dinamis dilarang')
+          if masalah:
+              print('PEMERIKSAAN PENGERASAN WORKFLOW GAGAL:')
+              for m in masalah:
+                  print(' -', m)
+              sys.exit(1)
+          print('OK: action dipin SHA penuh, runner tetap, permissions read-only, versi persis.')
           PY
 
       # Anti-kambuh cacat 12 Des 2026: Nusantara AI sudah terpasang dan
@@ -115,11 +126,19 @@ jobs:
               masalah.append(f'komponen exported hanya boleh .MainActivity, ditemukan: {sorted(set(diekspor))}')
           katalog = json.load(open('katalog.json', encoding='utf-8'))
           pola_url = re.compile(r'https://github\.com/anwarlutfi58-cmd/[A-Za-z0-9._-]+/releases/download/.+')
+          salinan = open('app/src/main/assets/katalog.json', encoding='utf-8').read()
+          if salinan != open('katalog.json', encoding='utf-8').read():
+              masalah.append('katalog.json akar dan assets tidak identik')
+          if 'Pembaca Layar' in open('katalog.json', encoding='utf-8').read():
+              masalah.append('PLA Pembaca Layar tidak boleh masuk katalog sebelum Bos menguji')
           for aplikasi in katalog['aplikasi']:
               for varian in aplikasi['varian']:
                   url = varian.get('url', '')
                   if url and not pola_url.fullmatch(url):
                       masalah.append(f"URL katalog di luar host resmi: {aplikasi['nama']} -> {url}")
+                  if varian.get('status') == 'terbit' and url:
+                      if not re.fullmatch(r'[0-9a-f]{64}', varian.get('sha256', '')):
+                          masalah.append(f"hash SHA-256 katalog tidak sah: {aplikasi['nama']} {varian.get('versionName')}")
           pola_rahasia = [
               (r'ghp_[A-Za-z0-9]{20,}', 'token GitHub klasik'),
               (r'github_pat_[A-Za-z0-9_]{20,}', 'token GitHub fine-grained'),
@@ -250,7 +269,7 @@ jobs:
   rilis:
     needs: build
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -292,10 +311,11 @@ jobs:
         run: |
           TAG="v1.0.$NOMOR_RUN"
           cp unduhan/app-release.apk "PLA-Store-$TAG.apk"
+          sha256sum "PLA-Store-$TAG.apk" > "PLA-Store-$TAG.apk.sha256"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "PLA-Store-$TAG.apk" --clobber
+            gh release upload "$TAG" "PLA-Store-$TAG.apk" "PLA-Store-$TAG.apk.sha256" --clobber
           else
-            gh release create "$TAG" "PLA-Store-$TAG.apk" \
+            gh release create "$TAG" "PLA-Store-$TAG.apk" "PLA-Store-$TAG.apk.sha256" \
               --title "PLA Store $TAG" \
               --notes-file CATATAN-RILIS.md
           fi
@@ -315,13 +335,20 @@ jobs:
           NOMOR_RUN: ${{ github.run_number }}
           TZ: Asia/Jakarta
         run: |
-          python3 - <<'PY'
-          import json, os
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Bila main bergerak selama build, ambil main terbaru lalu
+          # terapkan lagi pembaruan katalog di atasnya (maks 3 kali).
+          # Hash SHA-256 berkas dihitung dari APK rilis ini sendiri.
+          for percobaan in 1 2 3; do
+            python3 - <<'PY'
+          import hashlib, json, os
           from datetime import date
           nomor = os.environ["GITHUB_RUN_NUMBER"]
           versi = f"1.0.{nomor}"
           berkas = f"PLA-Store-v{versi}.apk"
           ukuran = os.path.getsize(berkas)
+          sha256 = hashlib.sha256(open(berkas, "rb").read()).hexdigest()
           url = (f"https://github.com/anwarlutfi58-cmd/pla-store"
                  f"/releases/download/v{versi}/{berkas}")
           katalog = json.load(open("katalog.json", encoding="utf-8"))
@@ -335,6 +362,7 @@ jobs:
                   "abi": "universal",
                   "label": "Universal",
                   "repo": "pla-store",
+                  "sha256": sha256,
                   "status": "terbit",
                   "ukuranByte": ukuran,
                   "url": url,
@@ -351,14 +379,9 @@ jobs:
           isi = json.dumps(katalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
           open("katalog.json", "w", encoding="utf-8").write(isi)
           open("app/src/main/assets/katalog.json", "w", encoding="utf-8").write(isi)
-          print(f"Entri PLA Store v{versi}, {ukuran} byte, "
+          print(f"Entri PLA Store v{versi}, {ukuran} byte, sha256 {sha256}, "
                 f"versiKatalog {katalog['versiKatalog']}, entri lama {len(lama)}")
           PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Bila main bergerak selama build, ambil main terbaru lalu
-          # terapkan lagi pembaruan katalog di atasnya (maks 3 kali).
-          for percobaan in 1 2 3; do
             python3 /tmp/perbarui_katalog_toko.py
             git add katalog.json app/src/main/assets/katalog.json
             if git diff --cached --quiet; then
