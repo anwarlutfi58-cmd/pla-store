@@ -21,7 +21,7 @@
       ]
     },
     {
-      "catatan": "PLA Manager update kali ini: upgrade keamanan — backup aplikasi dimatikan total supaya token GitHub dan kunci pasangan ADB Pemisah Suara tidak ikut backup awan atau transfer perangkat, komponen yang terbuka untuk aplikasi lain ditinjau satu-satu, dan izin yang terbukti tidak dipakai dicabut. Fitur tidak berubah, update bisa langsung ditimpa tanpa lepas-pasang.",
+      "catatan": "PLA Manager update kali ini: upgrade keamanan — backup dimatikan total supaya token GitHub dan kunci pasangan ADB tidak ikut backup awan, komponen terbuka ditinjau, dan izin tak terpakai dicabut. Fitur tidak berubah.",
       "ikon": "",
       "nama": "PLA Manager",
       "package": "com.pla.manajer",
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "catatan": "PLA Game update kali ini: upgrade keamanan. Cadangan awan (backup) aplikasi dimatikan supaya progres level, skor, dan data permainan tetap tinggal di HP masing-masing dan tidak ikut berpindah lewat backup, lalu lintas teks jernih dimatikan secara tegas, dan kini ada daftar periksa keamanan rilis yang wajib lulus sebelum setiap rilis diterbitkan — termasuk pemindaian rahasia, izin minimal (tetap hanya getar), komponen yang terbuka ke aplikasi lain hanya layar peluncur, dan sidik jari kunci tanda tangan yang sama seperti sebelumnya. Cara bermain 24 permainan tidak berubah, progres tersimpan tetap utuh, dan pembaruan bisa langsung ditimpa di atas versi lama tanpa lepas-pasang, termasuk lewat PLA Store.",
+      "catatan": "PLA Game update kali ini: upgrade keamanan. Backup awan dimatikan supaya progres dan skor tetap di HP, lalu lintas teks jernih dimatikan, dan ada daftar periksa keamanan wajib sebelum rilis. Cara bermain 24 permainan tidak berubah.",
       "ikon": "",
       "nama": "PLA Game",
       "package": "com.pla.game",
@@ -72,7 +72,7 @@
       ]
     },
     {
-      "catatan": "PLA Player update kali ini: keamanan data diperkuat. Riwayat lagu yang diputar, riwayat pencarian, posisi terakhir, dan antrean terakhir sekarang disimpan terpisah dan TIDAK ikut cadangan Android maupun pindah perangkat, jadi data pribadi itu tetap hanya di HP ini. Playlist, lagu tidak disukai, daftar unduhan, dan pengaturan tetap bisa dipulihkan seperti biasa bila pindah HP. Semua sambungan aplikasi tetap wajib aman (HTTPS), dan izin aplikasi ditinjau ulang supaya seminimal mungkin — tidak ada izin penyimpanan, kontak, lokasi, atau kamera.",
+      "catatan": "PLA Player update kali ini: keamanan data diperkuat. Riwayat putar, pencarian, posisi, dan antrean tidak ikut cadangan Android; playlist dan pengaturan tetap bisa dipulihkan. Semua sambungan wajib HTTPS dan izin seminimal mungkin.",
       "ikon": "",
       "nama": "PLA Player",
       "package": "com.pla.player",
@@ -143,7 +143,7 @@
       ]
     },
     {
-      "catatan": "PLA Installer kini memakai Standar Akses PLA: pindah layar terdengar namanya di pembaca layar, hasil pemasangan diumumkan sopan di layar bukan Toast, pemutar memuat menyebut apa yang dimuat, dan baris aplikasi terpasang punya aksi Buka di menu aksi pembaca layar. Pemeriksaan APK sebelum pasang dan Sambungan ADB tetap utuh.",
+      "catatan": "PLA Installer update kali ini: kini memakai Standar Akses PLA — pindah layar terdengar namanya, hasil pemasangan diumumkan di layar, dan baris aplikasi terpasang punya aksi Buka. Pemeriksaan APK dan Sambungan ADB tetap utuh.",
       "ikon": "",
       "nama": "PLA Installer",
       "package": "id.pla.installer",
@@ -223,7 +223,7 @@
       ]
     },
     {
-      "catatan": "PLA Mata Netra kini memakai Standar Akses PLA: pindah layar dan mode kamera terdengar namanya di pembaca layar, hasil simpan foto diumumkan sopan di layar kamera, dan nilai pengaturan diterbitkan sebagai keadaan. Edit foto otomatis profesional, cek uang dari gambar pada uang, deteksi warna, dan deteksi wajah tetap utuh. Pembaruan bisa langsung ditimpa tanpa lepas-pasang.",
+      "catatan": "PLA Mata Netra update kali ini: kini memakai Standar Akses PLA — pindah layar dan mode kamera terdengar namanya, hasil simpan foto diumumkan di layar kamera. Edit foto, cek uang, deteksi warna dan wajah tetap utuh.",
       "ikon": "",
       "nama": "PLA Mata Netra",
       "package": "com.pla.smartvision",
@@ -246,5 +246,5 @@
   "diperbarui": "2026-12-15",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
   "tandaTangan": "",
-  "versiKatalog": 38
+  "versiKatalog": 39
 }

@@ -131,6 +131,26 @@ jobs:
               masalah.append('katalog.json akar dan assets tidak identik')
           if 'Pembaca Layar' in open('katalog.json', encoding='utf-8').read():
               masalah.append('PLA Pembaca Layar tidak boleh masuk katalog sebelum Bos menguji')
+          nama_terlihat = set()
+          paket_terlihat = set()
+          for aplikasi in katalog['aplikasi']:
+              if aplikasi['nama'] in nama_terlihat:
+                  masalah.append(f"entri katalog dobel (nama sama): {aplikasi['nama']}")
+              nama_terlihat.add(aplikasi['nama'])
+              if aplikasi['package'] in paket_terlihat:
+                  masalah.append(f"entri katalog dobel (paket sama): {aplikasi['package']}")
+              paket_terlihat.add(aplikasi['package'])
+              varian_terlihat = set()
+              for varian in aplikasi['varian']:
+                  kunci_varian = (varian.get('abi'), varian.get('label'))
+                  if kunci_varian in varian_terlihat:
+                      masalah.append(f"varian dobel di {aplikasi['nama']}: {kunci_varian}")
+                  varian_terlihat.add(kunci_varian)
+              catatan = aplikasi.get('catatan', '')
+              if catatan.lower().count('update kali ini') != 1:
+                  masalah.append(f"catatan {aplikasi['nama']} harus pola 'X update kali ini:' tepat satu kali")
+              if len(catatan) > 400:
+                  masalah.append(f"catatan {aplikasi['nama']} kepanjangan ({len(catatan)} karakter, maks 400): hanya versi ini, singkat")
           for aplikasi in katalog['aplikasi']:
               for varian in aplikasi['varian']:
                   url = varian.get('url', '')

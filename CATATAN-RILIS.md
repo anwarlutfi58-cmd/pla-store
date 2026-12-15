@@ -1,1 +1,1 @@
-PLA Store update kali ini: halaman detail lebih ringkas dan rapi. Kepala detail hanya nama aplikasi dan satu keterangan keadaan pendek, tanpa baris pembuat dan tanpa pengulangan. Versi dan ukuran tampil satu kali di Rincian.
+PLA Store update kali ini: katalog dirapikan — tidak ada entri dobel, catatan tiap aplikasi singkat hanya versi ini, dan pemeriksa otomatis menjaga katalog tetap rapi.
