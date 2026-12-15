@@ -212,7 +212,7 @@
    ]
   },
   {
-   "catatan": "Nusantara AI update kali ini: daftar dan berkas lagu kini terenkripsi supaya tidak bisa diambil dan disalahgunakan di luar aplikasi, kumpulan doa ditambah menjadi 78 doa, dan menu Hadis diperbaiki sumber datanya.",
+   "catatan": "Nusantara AI update kali ini: menu ulangi di pemutar Al-Qur'an dan Audio Al-Qur'an (ulangi ayat, surat, juz, dan putar semua berputar terus), dan kumpulan doa ditambah menjadi 103 doa.",
    "ikon": "",
    "kategori": "Islami",
    "nama": "Nusantara AI",
@@ -223,12 +223,12 @@
      "abi": "universal",
      "label": "Universal",
      "repo": "Nusantara",
-     "sha256": "8f9332e849357970e1d094cc13b069afb256a5e959919f1ce2d30b43a177a7c7",
+     "sha256": "7aedb44e4d2be7cbeb41e45dc48222ffd2126930088ecb903fa44eccb61c5044",
      "status": "terbit",
-     "ukuranByte": 14434951,
-     "url": "https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/v1.0.37/Nusantara-AI-v1.0.37.apk",
-     "versionCode": 37,
-     "versionName": "1.0.37"
+     "ukuranByte": 14439823,
+     "url": "https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/v1.0.38/Nusantara-AI-v1.0.38.apk",
+     "versionCode": 38,
+     "versionName": "1.0.38"
     }
    ]
   },
@@ -257,5 +257,5 @@
  "diperbarui": "2026-12-16",
  "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
  "tandaTangan": "",
- "versiKatalog": 47
+ "versiKatalog": 48
 }
