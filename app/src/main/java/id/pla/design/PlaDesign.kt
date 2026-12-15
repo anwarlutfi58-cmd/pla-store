@@ -571,15 +571,21 @@ fun PlaTopBar(
         } else {
             Spacer(Modifier.width(PlaSpacing.s))
         }
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .weight(1f)
-                .semantics { heading() }
-        )
+        if (title.isBlank()) {
+            // Judul kosong: tidak ada teks dan tidak ada heading
+            // kosong untuk pembaca layar, cukup ruang fleksibel.
+            Spacer(Modifier.weight(1f))
+        } else {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { heading() }
+            )
+        }
         if (actionIcon != null && onAction != null) {
             IconButton(onClick = onAction, modifier = Modifier.size(PlaSpacing.touchMin)) {
                 Icon(actionIcon, contentDescription = actionLabel)

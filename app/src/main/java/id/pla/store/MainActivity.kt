@@ -458,8 +458,11 @@ class MainActivity : ComponentActivity() {
                     title = "Bantuan",
                     onBack = { bantuanTerbuka = false }
                 )
+                // Detail: bilah atas hanya tombol Kembali. Nama
+                // aplikasi tampil satu kali di kepala detail,
+                // tidak diulang di judul atas.
                 aplikasiDetail != null && katalogSaatIni != null -> PlaTopBar(
-                    title = aplikasiDetail.nama,
+                    title = "",
                     onBack = { detailPaket = null }
                 )
                 else -> PlaTopBar(
@@ -630,8 +633,7 @@ class MainActivity : ComponentActivity() {
                         .heightIn(min = PlaSpacing.menuRow)
                         .semantics(mergeDescendants = true) {
                             contentDescription = aplikasi.nama
-                            stateDescription =
-                                "oleh M Lutfi Anwar. $keteranganVersi"
+                            stateDescription = keteranganVersi
                             role = Role.Button
                         }
                         .clickable(
@@ -794,6 +796,18 @@ class MainActivity : ComponentActivity() {
         val daftarTombol = StoreLogic.tombolDetail(
             keadaan, paketSendiri = aplikasi.packageName == packageName
         )
+        // Kepala detail sungguh minimal: nama aplikasi dan satu
+        // baris keadaan sangat pendek. Tanpa baris pembuat, tanpa
+        // versi, tanpa ukuran — versi dan ukuran tampil satu
+        // kali saja di Rincian.
+        val keadaanSingkat = StoreLogic.teksKeadaanTerpasang(
+            namaVersiTerpasang, keadaan,
+            if (aplikasi.packageName == packageName) {
+                sudahDiperbaruiKeVersi
+            } else {
+                null
+            }
+        )
 
         Column(
             modifier = Modifier
@@ -808,18 +822,7 @@ class MainActivity : ComponentActivity() {
                     .padding(vertical = PlaSpacing.m)
                     .semantics(mergeDescendants = true) {
                         contentDescription = aplikasi.nama
-                        stateDescription =
-                            "oleh M Lutfi Anwar. " +
-                                "${
-                                    keteranganSingkat(
-                                        keadaan, varian, namaVersiTerpasang,
-                                        if (aplikasi.packageName == packageName) {
-                                            sudahDiperbaruiKeVersi
-                                        } else {
-                                            null
-                                        }
-                                    )
-                                }."
+                        stateDescription = "$keadaanSingkat."
                         heading()
                     },
                 verticalAlignment = Alignment.CenterVertically
@@ -834,20 +837,7 @@ class MainActivity : ComponentActivity() {
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        "M Lutfi Anwar",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                    Text(
-                        keteranganSingkat(
-                            keadaan, varian, namaVersiTerpasang,
-                            if (aplikasi.packageName == packageName) {
-                                sudahDiperbaruiKeVersi
-                            } else {
-                                null
-                            }
-                        ),
+                        keadaanSingkat,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -931,14 +921,26 @@ class MainActivity : ComponentActivity() {
             BlokProses(proses, aplikasi.nama)
 
             if (varian != null) {
+                // Rincian ringkas: versi satu kali, ukuran satu
+                // kali, tidak mengulang kepala. Dua versi hanya
+                // tampil bila memang berbeda, yaitu ada pembaruan.
                 PlaSectionTitle("Rincian")
-                if (varian.versionName.isNotBlank()) {
-                    PlaInfoRow("Versi terbaru", varian.versionName)
-                }
-                if (keadaan == Keadaan.ADA_PEMBARUAN &&
-                    !namaVersiTerpasang.isNullOrBlank()
-                ) {
-                    PlaInfoRow("Terpasang", "versi $namaVersiTerpasang")
+                when {
+                    keadaan == Keadaan.ADA_PEMBARUAN -> {
+                        if (varian.versionName.isNotBlank()) {
+                            PlaInfoRow("Versi terbaru", varian.versionName)
+                        }
+                        if (!namaVersiTerpasang.isNullOrBlank()) {
+                            PlaInfoRow(
+                                "Terpasang", "versi $namaVersiTerpasang"
+                            )
+                        }
+                    }
+                    keadaan == Keadaan.SUDAH_TERBARU &&
+                        !namaVersiTerpasang.isNullOrBlank() ->
+                        PlaInfoRow("Versi", namaVersiTerpasang)
+                    varian.versionName.isNotBlank() ->
+                        PlaInfoRow("Versi", varian.versionName)
                 }
                 if (varian.ukuranByte > 0) {
                     PlaInfoRow("Ukuran", StoreLogic.formatMB(varian.ukuranByte))

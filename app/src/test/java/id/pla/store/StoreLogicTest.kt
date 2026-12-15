@@ -190,9 +190,11 @@ class StoreLogicTest {
     @Test
     fun kepalaDetailBersihTanpaPernakPernikBeranda() {
         val kepala = StoreLogic.elemenKepalaDetail("pla-Manager")
-        assertEquals(listOf("Kembali", "pla-Manager", "M Lutfi Anwar"), kepala)
+        assertEquals(listOf("Kembali", "pla-Manager"), kepala)
         assertFalse(kepala.any { it.contains("64-bit") || it.contains("32-bit") })
         assertFalse(kepala.any { it.contains("Segarkan") || it.contains("PLA Store") })
+        // Tanpa baris pembuat di kepala detail.
+        assertFalse(kepala.any { it.contains("Lutfi") })
     }
 
     private val rilisTokoContoh = """

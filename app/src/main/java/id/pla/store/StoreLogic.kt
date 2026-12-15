@@ -157,12 +157,12 @@ object StoreLogic {
      */
     fun catatanPendek(catatan: String): String {
         val bersih = catatan.trim()
-        if (bersih.length <= 160) return bersih
+        if (bersih.length <= 120) return bersih
         val akhirKalimat = bersih.indexOf(". ")
-        return if (akhirKalimat in 40..160) {
+        return if (akhirKalimat in 40..120) {
             bersih.substring(0, akhirKalimat + 1)
         } else {
-            bersih.take(157).trimEnd() + "…"
+            bersih.take(117).trimEnd() + "…"
         }
     }
 
@@ -259,12 +259,12 @@ object StoreLogic {
 
     /**
      * Kepala halaman detail bersih ala Google Play Store: hanya tombol
-     * Kembali, nama aplikasi, dan nama pengembang. Tulisan jenis HP
-     * (64-bit/32-bit), tombol Segarkan, dan pernak-pernik beranda lain
-     * tidak ikut ke halaman detail.
+     * Kembali dan nama aplikasi, lalu satu baris keadaan pendek.
+     * Tanpa baris pembuat. Tulisan jenis HP (64-bit/32-bit), tombol
+     * Segarkan, dan pernak-pernik beranda lain tidak ikut ke detail.
      */
     fun elemenKepalaDetail(namaAplikasi: String): List<String> =
-        listOf("Kembali", namaAplikasi, "M Lutfi Anwar")
+        listOf("Kembali", namaAplikasi)
 
     // ---------- Update diri PLA Store (perintah Lutfi 12 Des 2026) ----------
 
