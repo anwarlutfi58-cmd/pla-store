@@ -443,9 +443,9 @@ class MainActivity : ComponentActivity() {
         // Nama panel unik per layar (Standar Akses PLA): pindah
         // layar terdengar di pembaca layar mana pun.
         val paneTitle = when {
-            panduanTerbuka -> PanduanPemasangan.JUDUL_LAYAR
+            panduanTerbuka -> "Panduan PLA Store"
             bantuanTerbuka -> "Bantuan PLA Store"
-            aplikasiDetail != null -> "Detail ${aplikasiDetail.nama}"
+            aplikasiDetail != null -> "Detail aplikasi"
             else -> "Beranda PLA Store"
         }
         Column(modifier = Modifier.fillMaxSize()) {
@@ -637,7 +637,7 @@ class MainActivity : ComponentActivity() {
                             role = Role.Button
                         }
                         .clickable(
-                            onClickLabel = "Lihat detail ${aplikasi.nama}"
+                            onClickLabel = "Lihat detail"
                         ) { detailPaket = aplikasi.packageName },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -648,14 +648,16 @@ class MainActivity : ComponentActivity() {
                             aplikasi.nama,
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.clearAndSetSemantics { }
                         )
                         Text(
                             keteranganSingkat,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.clearAndSetSemantics { }
                         )
                     }
                 }
@@ -680,6 +682,7 @@ class MainActivity : ComponentActivity() {
     private fun IkonHuruf(nama: String, ukuranDp: Int) {
         Box(
             modifier = Modifier
+                .clearAndSetSemantics { }
                 .size(ukuranDp.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primaryContainer),
@@ -736,7 +739,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = "Batal mengunduh $namaAplikasi"
                         role = Role.Button
-                        onClick(label = "Batal mengunduh $namaAplikasi") {
+                        onClick {
                             proses.pengunduh?.batalkan(); true
                         }
                     }
@@ -796,10 +799,10 @@ class MainActivity : ComponentActivity() {
         val daftarTombol = StoreLogic.tombolDetail(
             keadaan, paketSendiri = aplikasi.packageName == packageName
         )
-        // Kepala detail sungguh minimal: nama aplikasi dan satu
-        // baris keadaan sangat pendek. Tanpa baris pembuat, tanpa
-        // versi, tanpa ukuran — versi dan ukuran tampil satu
-        // kali saja di Rincian.
+        // Kepala detail rapi: nama aplikasi SEKALI, pembuatnya,
+        // satu baris keadaan pendek. Tanpa judul atas pengulang
+        // nama, tanpa versi/ukuran — itu tampil satu kali saja
+        // di Rincian.
         val keadaanSingkat = StoreLogic.teksKeadaanTerpasang(
             namaVersiTerpasang, keadaan,
             if (aplikasi.packageName == packageName) {
@@ -821,7 +824,9 @@ class MainActivity : ComponentActivity() {
                     .fillMaxWidth()
                     .padding(vertical = PlaSpacing.m)
                     .semantics(mergeDescendants = true) {
-                        contentDescription = aplikasi.nama
+                        contentDescription = StoreLogic.labelSekali(
+                            aplikasi.nama, "M Lutfi Anwar"
+                        )
                         stateDescription = "$keadaanSingkat."
                         heading()
                     },
@@ -834,14 +839,24 @@ class MainActivity : ComponentActivity() {
                         aplikasi.nama,
                         style = MaterialTheme.typography.titleLarge,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.clearAndSetSemantics { }
+                    )
+                    Text(
+                        "M Lutfi Anwar",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.clearAndSetSemantics { }
                     )
                     Text(
                         keadaanSingkat,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.clearAndSetSemantics { }
                     )
                 }
             }
@@ -878,7 +893,7 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.clearAndSetSemantics {
                                 contentDescription = labelSuaraTombol(daftarTombol[0])
                                 role = Role.Button
-                                onClick(label = labelSuaraTombol(daftarTombol[0])) {
+                                onClick {
                                     aksiTombol(daftarTombol[0]); true
                                 }
                             }
@@ -892,7 +907,7 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.clearAndSetSemantics {
                                 contentDescription = labelSuaraTombol(daftarTombol[1])
                                 role = Role.Button
-                                onClick(label = labelSuaraTombol(daftarTombol[1])) {
+                                onClick {
                                     aksiTombol(daftarTombol[1]); true
                                 }
                             }
@@ -910,7 +925,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.clearAndSetSemantics {
                         contentDescription = labelSuaraTombol(teks)
                         role = Role.Button
-                        onClick(label = labelSuaraTombol(teks)) {
+                        onClick {
                             if (!nonaktif) aksiTombol(teks)
                             true
                         }
@@ -948,15 +963,12 @@ class MainActivity : ComponentActivity() {
             }
 
             PlaSectionTitle("Yang baru")
-            val catatan = aplikasi.catatan.ifBlank {
-                "Belum ada catatan pembaruan."
-            }
+            // Catatan tampil utuh dan terbaca satu kali: tidak
+            // dipotong di tengah kalimat, tidak ada
+            // contentDescription yang mengulang teks tampil.
             Text(
-                StoreLogic.catatanPendek(catatan),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.semantics {
-                    contentDescription = catatan
-                }
+                StoreLogic.catatanYangBaru(aplikasi.catatan),
+                style = MaterialTheme.typography.bodyMedium
             )
         }
     }

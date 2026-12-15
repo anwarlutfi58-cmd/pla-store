@@ -190,11 +190,45 @@ class StoreLogicTest {
     @Test
     fun kepalaDetailBersihTanpaPernakPernikBeranda() {
         val kepala = StoreLogic.elemenKepalaDetail("pla-Manager")
-        assertEquals(listOf("Kembali", "pla-Manager"), kepala)
+        // Kembali + nama SEKALI + pembuat; tanpa judul pengulang,
+        // tanpa versi/ukuran, tanpa pernak-pernik beranda.
+        assertEquals(
+            listOf("Kembali", "pla-Manager", "M Lutfi Anwar"), kepala
+        )
+        assertEquals(1, kepala.count { it == "pla-Manager" })
         assertFalse(kepala.any { it.contains("64-bit") || it.contains("32-bit") })
         assertFalse(kepala.any { it.contains("Segarkan") || it.contains("PLA Store") })
-        // Tanpa baris pembuat di kepala detail.
-        assertFalse(kepala.any { it.contains("Lutfi") })
+    }
+
+    @Test
+    fun catatanYangBaruTidakTerpotongTengahKalimat() {
+        val panjang = "Nusantara AI update kali ini: kumpulan doa " +
+            "ditambah menjadi lima puluh lima doa dalam delapan " +
+            "kelompok, lengkap dengan Arab, latin, arti, dan " +
+            "sumbernya, supaya mudah dijelajahi pembaca layar."
+        assertTrue(panjang.length > 120)
+        assertEquals(panjang, StoreLogic.catatanYangBaru(panjang))
+        assertFalse(StoreLogic.catatanYangBaru(panjang).endsWith("…"))
+        assertEquals(
+            "Belum ada catatan pembaruan.",
+            StoreLogic.catatanYangBaru("  ")
+        )
+    }
+
+    @Test
+    fun labelTerbacaSekaliTidakDobel() {
+        assertEquals(
+            "Nusantara AI, M Lutfi Anwar",
+            StoreLogic.labelSekali("Nusantara AI", "M Lutfi Anwar")
+        )
+        assertEquals(
+            "Emoji",
+            StoreLogic.labelSekali("Emoji", "emoji")
+        )
+        assertEquals(
+            "Buka, Nusantara AI",
+            StoreLogic.labelSekali("Buka", "", "Nusantara AI.")
+        )
     }
 
     private val rilisTokoContoh = """

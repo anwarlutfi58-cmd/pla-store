@@ -12,6 +12,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -83,8 +84,10 @@ class PlaAksesTest {
             .assertHasClickAction()
         val config = baris.fetchSemanticsNode().config
         assertEquals(Role.Button, config[SemanticsProperties.Role])
+        // Label klik tidak mengulang judul baris: cukup "Buka",
+        // judulnya sudah disebut label baris itu sendiri.
         assertEquals(
-            "Buka Bantuan",
+            "Buka",
             config[SemanticsActions.OnClick].label
         )
         assertEquals(
@@ -97,7 +100,7 @@ class PlaAksesTest {
     fun statusPentingDiumumkanSopan() {
         tampilkanLayarUji()
         val status = composeRule
-            .onNode(hasContentDescription("Terpasang"))
+            .onNode(hasText("Terpasang"))
             .assertIsDisplayed()
         assertEquals(
             LiveRegionMode.Polite,
@@ -141,8 +144,39 @@ class PlaAksesTest {
         )
         composeRule.onNode(hasContentDescription("Saya paham")).assertIsOn()
         composeRule
-            .onNode(hasContentDescription("Memuat daftar aplikasi"))
+            .onNode(hasText("Memuat daftar aplikasi"))
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun tidakAdaLabelTerbacaDobel() {
+        tampilkanLayarUji()
+        // Aturan Lutfi: tulisan jangan dobel, cukup satu. Simpul
+        // gabungan berlabel tidak boleh sekaligus membawa teks
+        // anak yang sama, dan label klik tidak mengulang labelnya.
+        val semua = composeRule.onRoot().fetchSemanticsNode()
+        fun periksa(simpul: androidx.compose.ui.semantics.SemanticsNode) {
+            val label = simpul.config.getOrElse(
+                SemanticsProperties.ContentDescription
+            ) { emptyList() }
+            val teks = simpul.config.getOrElse(
+                SemanticsProperties.Text
+            ) { emptyList() }.map { it.text }
+            for (l in label) {
+                assertFalse(
+                    "label dobel dengan teks anak: $l / $teks",
+                    teks.any { it.equals(l, ignoreCase = true) }
+                )
+                val kata = l.lowercase().split(Regex("[^a-z0-9]+"))
+                    .filter { it.isNotBlank() }
+                assertFalse(
+                    "kata berurutan dobel dalam label: $l",
+                    kata.zipWithNext().any { (a, b) -> a == b }
+                )
+            }
+            simpul.children.forEach(::periksa)
+        }
+        periksa(semua)
     }
 
     @Test

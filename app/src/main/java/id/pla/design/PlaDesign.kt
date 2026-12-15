@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -460,7 +461,6 @@ fun PlaLiveStatus(
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {
                 liveRegion = LiveRegionMode.Polite
-                contentDescription = text
             }
             .padding(vertical = PlaSpacing.s)
     )
@@ -478,7 +478,6 @@ fun PlaLoading(label: String, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .heightIn(min = PlaSpacing.touchMin)
             .semantics(mergeDescendants = true) {
-                contentDescription = label
                 stateDescription = "sedang berjalan"
             }
             .padding(vertical = PlaSpacing.s),
@@ -537,7 +536,8 @@ fun PlaProgress(
             Text(
                 "$persen%",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.clearAndSetSemantics { }
             )
         } else {
             LinearProgressIndicator(modifier = Modifier.weight(1f))
@@ -657,7 +657,7 @@ fun PlaMenuRow(
                 }
             }
             .clickable(
-                onClickLabel = onClickLabel ?: "Buka $title",
+                onClickLabel = onClickLabel ?: "Buka",
                 onClick = onClick
             )
             .padding(horizontal = PlaSpacing.xs, vertical = PlaSpacing.s),
@@ -683,7 +683,8 @@ fun PlaMenuRow(
                 title,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.clearAndSetSemantics { }
             )
             if (!subtitle.isNullOrBlank()) {
                 Text(
@@ -691,7 +692,8 @@ fun PlaMenuRow(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clearAndSetSemantics { }
                 )
             }
         }
@@ -723,9 +725,14 @@ fun PlaInfoRow(label: String, value: String) {
         Text(
             label,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.clearAndSetSemantics { }
         )
-        Text(value, style = MaterialTheme.typography.bodyLarge)
+        Text(
+            value,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.clearAndSetSemantics { }
+        )
     }
 }
 
@@ -752,11 +759,16 @@ fun PlaStateRow(label: String, ok: Boolean, okText: String, notOkText: String) {
             modifier = Modifier.size(22.dp)
         )
         Spacer(Modifier.width(PlaSpacing.m))
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f).clearAndSetSemantics { }
+        )
         Text(
             value,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.clearAndSetSemantics { }
         )
     }
 }
@@ -830,9 +842,14 @@ fun PlaStatusBanner(
                 Text(
                     "$word — $title",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clearAndSetSemantics { }
                 )
-                Text(message, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.clearAndSetSemantics { }
+                )
             }
         }
     }
@@ -937,6 +954,10 @@ fun PlaCheckRow(text: String, checked: Boolean, onCheckedChange: (Boolean) -> Un
     ) {
         Checkbox(checked = checked, onCheckedChange = null)
         Spacer(Modifier.width(PlaSpacing.s))
-        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f).clearAndSetSemantics { }
+        )
     }
 }

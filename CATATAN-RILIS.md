@@ -1,1 +1,1 @@
-PLA Store update kali ini: katalog dirapikan — tidak ada entri dobel, catatan tiap aplikasi singkat hanya versi ini, dan pemeriksa otomatis menjaga katalog tetap rapi.
+PLA Store update kali ini: halaman rincian aplikasi dirapikan — nama aplikasi dan versi tampil satu kali saja, catatan Yang baru tampil utuh tidak terpotong, dan label tombol serta menu terbaca pembaca layar satu kali, tidak dobel.

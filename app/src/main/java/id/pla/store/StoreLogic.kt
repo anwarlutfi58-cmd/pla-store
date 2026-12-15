@@ -151,20 +151,29 @@ object StoreLogic {
     }
 
     /**
-     * Catatan "Yang baru" yang tampil: kalimat pertama saja,
-     * supaya halaman detail bersih. Teks utuh tetap dibacakan
-     * pembaca layar lewat contentDescription.
+     * Catatan "Yang baru" tampil UTUH, tidak pernah dipotong di
+     * tengah kalimat (keluhan Lutfi 15 Des 2026: catatan terpotong
+     * "...ditambah me..."). Halaman detail bisa digulir, jadi teks
+     * lengkap aman ditampilkan dan dibacakan satu kali.
      */
-    fun catatanPendek(catatan: String): String {
-        val bersih = catatan.trim()
-        if (bersih.length <= 120) return bersih
-        val akhirKalimat = bersih.indexOf(". ")
-        return if (akhirKalimat in 40..120) {
-            bersih.substring(0, akhirKalimat + 1)
-        } else {
-            bersih.take(117).trimEnd() + "…"
-        }
-    }
+    fun catatanYangBaru(catatan: String): String =
+        catatan.trim().ifBlank { "Belum ada catatan pembaruan." }
+
+    /**
+     * Label terbaca satu kali: gabungan bagian label tanpa
+     * mengulang bagian yang sama berurutan (aturan Lutfi: tulisan
+     * jangan dobel, cukup satu — bukan "emoji emoji").
+     */
+    fun labelSekali(vararg bagian: String): String =
+        bagian.map { it.trim().trimEnd('.') }
+            .filter { it.isNotBlank() }
+            .fold(mutableListOf<String>()) { hasil, kini ->
+                if (hasil.lastOrNull()?.equals(kini, ignoreCase = true) != true) {
+                    hasil.add(kini)
+                }
+                hasil
+            }
+            .joinToString(", ")
 
     // ---------- Pemilihan varian (memori cerdas) ----------
 
@@ -258,13 +267,13 @@ object StoreLogic {
     ): Boolean = sdkInt >= 31 && sudahTerpasang && tokoPemasangTercatat
 
     /**
-     * Kepala halaman detail bersih ala Google Play Store: hanya tombol
-     * Kembali dan nama aplikasi, lalu satu baris keadaan pendek.
-     * Tanpa baris pembuat. Tulisan jenis HP (64-bit/32-bit), tombol
-     * Segarkan, dan pernak-pernik beranda lain tidak ikut ke detail.
+     * Kepala halaman detail bersih ala Google Play Store: tombol
+     * Kembali, nama aplikasi SEKALI, dan pembuatnya. Tanpa judul
+     * atas yang mengulang nama, tanpa versi/ukuran (itu satu kali
+     * di Rincian), tanpa pernak-pernik beranda.
      */
     fun elemenKepalaDetail(namaAplikasi: String): List<String> =
-        listOf("Kembali", namaAplikasi)
+        listOf("Kembali", namaAplikasi, "M Lutfi Anwar")
 
     // ---------- Update diri PLA Store (perintah Lutfi 12 Des 2026) ----------
 
