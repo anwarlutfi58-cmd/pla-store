@@ -1,7 +1,7 @@
 {
   "aplikasi": [
     {
-      "catatan": "PLA Store update kali ini: katalog lebih aman dan pembaruan toko lebih kelihatan. Katalog lama yang disajikan ulang kini ditolak, sidik berkas tiap aplikasi diperiksa persis sebelum dipasang, dan PLA Store hanya menonjol di atas daftar bila ada pembaruan. Sesudah diperbarui, keadaannya berbunyi Sudah diperbarui ke versi terpasang di baris dan detailnya, tanpa pembaruan senyap.",
+      "catatan": "PLA Store update kali ini: tampilan lebih rapi dan bersih, tanpa teks ganda.",
       "ikon": "",
       "nama": "PLA Store",
       "package": "id.pla.store",
@@ -21,9 +21,9 @@
       ]
     },
     {
-      "catatan": "pla-Manager update kali ini: upgrade keamanan — backup aplikasi dimatikan total supaya token GitHub dan kunci pasangan ADB Pemisah Suara tidak ikut backup awan atau transfer perangkat, komponen yang terbuka untuk aplikasi lain ditinjau satu-satu, dan izin yang terbukti tidak dipakai dicabut. Fitur tidak berubah, update bisa langsung ditimpa tanpa lepas-pasang.",
+      "catatan": "PLA Manager update kali ini: upgrade keamanan — backup aplikasi dimatikan total supaya token GitHub dan kunci pasangan ADB Pemisah Suara tidak ikut backup awan atau transfer perangkat, komponen yang terbuka untuk aplikasi lain ditinjau satu-satu, dan izin yang terbukti tidak dipakai dicabut. Fitur tidak berubah, update bisa langsung ditimpa tanpa lepas-pasang.",
       "ikon": "",
-      "nama": "pla-Manager",
+      "nama": "PLA Manager",
       "package": "com.pla.manajer",
       "repo": "pla-Manager",
       "varian": [

@@ -497,13 +497,13 @@ class StoreLogicTest {
         )
         // Sudah diperbarui: PLA Store menghilang dari daftar.
         assertEquals(
-            listOf("Nusantara AI", "PLA Game"),
+            listOf("PLA Game", "Nusantara AI"),
             StoreLogic.urutkanDaftar(daftar, pembaruanTokoTersedia = false)
                 .map { it.nama }
         )
         // Ada pembaruan: menonjol di paling atas.
         assertEquals(
-            listOf("PLA Store", "Nusantara AI", "PLA Game"),
+            listOf("PLA Store", "PLA Game", "Nusantara AI"),
             StoreLogic.urutkanDaftar(daftar, pembaruanTokoTersedia = true)
                 .map { it.nama }
         )

@@ -121,16 +121,14 @@ object StoreLogic {
         // ada pembaruan. Sudah diperbarui berarti menghilang dari
         // daftar, seperti aplikasi yang sudah terpasang di toko
         // besar. Versi terpasang tetap terdengar di Bantuan.
-        val tampil = if (pembaruanTokoTersedia) {
-            aplikasi
-        } else {
-            aplikasi.filter { it.packageName != "id.pla.store" }
+        // Urutan daftar tetap urutan katalog seperti versi rapi
+        // sebelumnya, tidak diacak abjad.
+        if (!pembaruanTokoTersedia) {
+            return aplikasi.filter { it.packageName != "id.pla.store" }
         }
-        val urutAbjad = tampil.sortedBy { it.nama.lowercase() }
-        if (!pembaruanTokoTersedia) return urutAbjad
-        val toko = urutAbjad.firstOrNull { it.packageName == "id.pla.store" }
-            ?: return urutAbjad
-        return listOf(toko) + urutAbjad.filter { it.packageName != "id.pla.store" }
+        val toko = aplikasi.firstOrNull { it.packageName == "id.pla.store" }
+            ?: return aplikasi
+        return listOf(toko) + aplikasi.filter { it.packageName != "id.pla.store" }
     }
 
     /**
