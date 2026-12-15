@@ -1,7 +1,7 @@
 {
   "aplikasi": [
     {
-      "catatan": "PLA Store update kali ini: tampilan lebih rapi dan bersih, tanpa teks ganda.",
+      "catatan": "PLA Store update kali ini: katalog lebih aman dan pembaruan toko lebih kelihatan. Katalog lama yang disajikan ulang kini ditolak, sidik berkas tiap aplikasi diperiksa persis sebelum dipasang, dan PLA Store hanya menonjol di atas daftar bila ada pembaruan. Sesudah diperbarui, keadaannya berbunyi Sudah diperbarui ke versi terpasang di baris dan detailnya, tanpa pembaruan senyap.",
       "ikon": "",
       "nama": "PLA Store",
       "package": "id.pla.store",
@@ -11,12 +11,12 @@
           "abi": "universal",
           "label": "Universal",
           "repo": "pla-store",
-          "sha256": "71c73835d252a2806ddf0fbd1af1560800902e1cf9a77bcb095af383dbb7bdad",
+          "sha256": "e6ba3abc8df7bd200f536d454afb501cd066d01043d2c3cf3fa8d07dd4e5daeb",
           "status": "terbit",
-          "ukuranByte": 6860680,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.50/PLA-Store-v1.0.50.apk",
-          "versionCode": 10050,
-          "versionName": "1.0.50"
+          "ukuranByte": 6860556,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.51/PLA-Store-v1.0.51.apk",
+          "versionCode": 10051,
+          "versionName": "1.0.51"
         }
       ]
     },
@@ -246,5 +246,5 @@
   "diperbarui": "2026-12-15",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
   "tandaTangan": "",
-  "versiKatalog": 36
+  "versiKatalog": 37
 }
