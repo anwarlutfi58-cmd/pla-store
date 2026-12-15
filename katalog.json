@@ -223,7 +223,7 @@
       ]
     },
     {
-      "catatan": "PLA Mata Netra update kali ini: kini memakai Standar Akses PLA — pindah layar dan mode kamera terdengar namanya, hasil simpan foto diumumkan di layar kamera. Edit foto, cek uang, deteksi warna dan wajah tetap utuh.",
+      "catatan": "Kini tanpa ML Kit Google dan jauh lebih ringan. Versi diumumkan saat dibuka. Cek Uang lebih cepat, uang diluruskan sendiri, ada suara penanda saat uang terlihat, Rp75.000 dibedakan dari Rp100.000. Wajah, warna, dan foto otomatis diperbaiki supaya tidak diam.",
       "ikon": "",
       "nama": "PLA Mata Netra",
       "package": "com.pla.smartvision",
@@ -233,12 +233,12 @@
           "abi": "universal",
           "label": "Universal",
           "repo": "Smart-Vision",
-          "sha256": "1a09a00a442baedd8ef5370c4e7ab3dbe86af33935307ec09b84a61d5ed9fba2",
+          "sha256": "316c783533553d4c028f9eb9d65123be33c513126d7940b769916460fc17bda1",
           "status": "terbit",
-          "ukuranByte": 111686475,
-          "url": "https://github.com/anwarlutfi58-cmd/Smart-Vision/releases/download/mata-netra-v1.2.18/PLA-Mata-Netra-v1.2.18.apk",
-          "versionCode": 10018,
-          "versionName": "1.2.18"
+          "ukuranByte": 35906048,
+          "url": "https://github.com/anwarlutfi58-cmd/Smart-Vision/releases/download/mata-netra-v1.2.21/PLA-Mata-Netra-v1.2.21.apk",
+          "versionCode": 10021,
+          "versionName": "1.2.21"
         }
       ]
     }
@@ -246,5 +246,5 @@
   "diperbarui": "2026-12-15",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
   "tandaTangan": "",
-  "versiKatalog": 41
+  "versiKatalog": 42
 }
