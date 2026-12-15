@@ -1,7 +1,7 @@
 {
   "aplikasi": [
     {
-      "catatan": "PLA Store update kali ini: halaman rincian aplikasi dirapikan — nama aplikasi dan versi tampil satu kali saja, catatan Yang baru tampil utuh tidak terpotong, dan label tombol serta menu terbaca pembaca layar satu kali, tidak dobel.",
+      "catatan": "PLA Store update kali ini: beranda kini berkelompok seperti Google Play Store — Game, Musik dan Audio, Islami, Alat Bantu, dan Aksesibilitas — supaya aplikasi mudah ditemukan dan tidak membingungkan.",
       "ikon": "",
       "kategori": "Alat Bantu",
       "nama": "PLA Store",
@@ -12,12 +12,12 @@
           "abi": "universal",
           "label": "Universal",
           "repo": "pla-store",
-          "sha256": "55d7f3e75c757ea4f5d1b74b1d041043c694aa3ab62c2aba34779d740705649c",
+          "sha256": "9d0af88e32830a2e2c11ef1a9dc5a844c9b6ae37fa78db0e3d7121985711b5de",
           "status": "terbit",
-          "ukuranByte": 6860100,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.55/PLA-Store-v1.0.55.apk",
-          "versionCode": 10055,
-          "versionName": "1.0.55"
+          "ukuranByte": 6860264,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.57/PLA-Store-v1.0.57.apk",
+          "versionCode": 10057,
+          "versionName": "1.0.57"
         }
       ]
     },
@@ -257,5 +257,5 @@
   "diperbarui": "2026-12-16",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
   "tandaTangan": "",
-  "versiKatalog": 44
+  "versiKatalog": 45
 }
