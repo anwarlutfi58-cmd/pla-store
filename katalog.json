@@ -1,7 +1,7 @@
 {
   "aplikasi": [
     {
-      "catatan": "PLA Store update kali ini: pengerasan keamanan proses pembuatan aplikasi. Alat pembuat di GitHub kini dikunci ke versi persis yang terverifikasi dan izin menulisnya dibatasi hanya untuk penerbitan, supaya tidak ada pihak luar yang bisa menyusup ke proses rilis PLA Store. Tampilan dan cara pakai toko tidak berubah.",
+      "catatan": "PLA Store update kali ini: katalog lebih aman dan pembaruan toko lebih kelihatan. Katalog lama yang disajikan ulang kini ditolak, sidik berkas tiap aplikasi diperiksa persis sebelum dipasang, dan PLA Store hanya menonjol di atas daftar bila ada pembaruan. Sesudah diperbarui, keadaannya berbunyi Sudah diperbarui ke versi terpasang di baris dan detailnya, tanpa pembaruan senyap.",
       "ikon": "",
       "nama": "PLA Store",
       "package": "id.pla.store",
@@ -11,12 +11,12 @@
           "abi": "universal",
           "label": "Universal",
           "repo": "pla-store",
-          "sha256": "bdce1f169fa80acc63757172c882d5da28704e3b24aa871505b736fabfb8a109",
+          "sha256": "2dc73a8346ddbb3dc2e4a9d4cb693bc3d98ad75775cdfa90bd6022b5b275d898",
           "status": "terbit",
-          "ukuranByte": 6859956,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.48/PLA-Store-v1.0.48.apk",
-          "versionCode": 10048,
-          "versionName": "1.0.48"
+          "ukuranByte": 6860660,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.49/PLA-Store-v1.0.49.apk",
+          "versionCode": 10049,
+          "versionName": "1.0.49"
         }
       ]
     },
@@ -246,5 +246,5 @@
   "diperbarui": "2026-12-15",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
   "tandaTangan": "",
-  "versiKatalog": 34
+  "versiKatalog": 35
 }
