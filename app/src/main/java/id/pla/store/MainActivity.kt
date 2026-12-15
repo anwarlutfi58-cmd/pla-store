@@ -141,8 +141,6 @@ class MainActivity : ComponentActivity() {
     private var panduanTerbuka by mutableStateOf(false)
     private var penandaSegar by mutableStateOf(0)
     private var tampilPerbaruiToko by mutableStateOf(false)
-    private var labelPerbaruiToko by mutableStateOf("Perbarui PLA Store")
-    private var keteranganPerbaruiToko by mutableStateOf("")
     private var rilisTokoTerbaru: RilisToko? = null
     private var versiTokoTerakhirDiumumkan: Long = 0L
     /** Pengumuman umum terakhir, tinggal di layar sebagai live region. */
@@ -294,12 +292,8 @@ class MainActivity : ComponentActivity() {
             // pengumuman sekali saat dibuka.
             sudahDiperbaruiKeVersi = nama
             prefs.edit().putString(KUNCI_SUDAH_DIPERBARUI_KE, nama).apply()
-            prosesToko.hasil = "PLA Store sudah diperbarui ke versi $nama"
             window.decorView.postDelayed({
-                umumkan(
-                    "PLA Store sudah diperbarui ke versi $nama. " +
-                        "Keadaannya bisa didengar di baris dan detail PLA Store."
-                )
+                umumkan("PLA Store sudah diperbarui ke versi $nama.")
             }, 800)
         }
     }
@@ -355,7 +349,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Menampilkan atau menyembunyikan kartu Perbarui PLA Store. */
+    /**
+     * Baris PLA Store hanya tampil di daftar bila ada pembaruan;
+     * sudah terbaru berarti menghilang dari daftar. Pembaruan
+     * diumumkan sekali per versi.
+     */
     private fun tampilkanKartuUpdateToko() {
         val kodeTerpasang = KatalogLoader.versionCodeTerpasang(this, packageName)
         val tampil = StoreLogic.tombolPerbaruiTokoTampil(
@@ -363,66 +361,14 @@ class MainActivity : ComponentActivity() {
         )
         tampilPerbaruiToko = tampil
         val rilisSaatIni = rilisTokoTerbaru
-        if (tampil && rilisSaatIni != null) {
-            labelPerbaruiToko = StoreLogic.labelTombolPerbaruiToko(rilisSaatIni)
-            val namaTerpasang =
-                KatalogLoader.versionNameTerpasang(this, packageName)
-            keteranganPerbaruiToko = buildList {
-                if (!namaTerpasang.isNullOrBlank()) {
-                    add("Terpasang versi $namaTerpasang")
-                }
-                add("tersedia versi ${rilisSaatIni.versionName}")
-                if (rilisSaatIni.ukuranByte > 0) {
-                    add(StoreLogic.formatMB(rilisSaatIni.ukuranByte))
-                }
-            }.joinToString(" • ")
-            if (rilisSaatIni.versionCode != versiTokoTerakhirDiumumkan) {
-                versiTokoTerakhirDiumumkan = rilisSaatIni.versionCode
-                umumkan(
-                    "Ada pembaruan PLA Store versi ${rilisSaatIni.versionName}. " +
-                        "Tombol Perbarui PLA Store ada di beranda."
-                )
-            }
-        }
-    }
-
-    /** Sekali ketuk: unduh dan pasang PLA Store terbaru menimpa diri sendiri. */
-    private fun mulaiUpdateToko() {
-        // Tidak pernah diam: bila data rilis belum ada, katakan dan
-        // periksa lagi, jangan ketukan tanpa jawaban.
-        val rilis = rilisTokoTerbaru
-            ?: katalog?.let { StoreLogic.rilisTokoDariKatalog(it) }
-        if (rilis == null) {
-            umumkan("Memeriksa pembaruan PLA Store. Tunggu sebentar, lalu coba lagi.")
-            periksaUpdateToko()
-            return
-        }
-        rilisTokoTerbaru = rilis
-        val aplikasiToko = Aplikasi(
-            nama = "PLA Store",
-            packageName = packageName,
-            repo = "pla-store",
-            catatan = "",
-            ikonUrl = "",
-            varian = listOf(
-                Varian(
-                    label = "Universal",
-                    abi = "universal",
-                    repo = "pla-store",
-                    status = "terbit",
-                    versionName = rilis.versionName,
-                    versionCode = rilis.versionCode,
-                    ukuranByte = rilis.ukuranByte,
-                    url = rilis.url,
-                    sha256 = rilis.sha256
-                )
+        if (tampil && rilisSaatIni != null &&
+            rilisSaatIni.versionCode != versiTokoTerakhirDiumumkan
+        ) {
+            versiTokoTerakhirDiumumkan = rilisSaatIni.versionCode
+            umumkan(
+                "Ada pembaruan PLA Store versi ${rilisSaatIni.versionName}."
             )
-        )
-        aplikasiPerPaket[packageName] = aplikasiToko
-        prosesPerPaket[packageName] = prosesToko
-        mulaiUnduhDanPasang(
-            aplikasiToko, aplikasiToko.varian.first(), katalog, prosesToko
-        )
+        }
     }
 
     private fun muatDanTampilkan() {
@@ -529,10 +475,14 @@ class MainActivity : ComponentActivity() {
             // Status umum tinggal di luar panel layar supaya node
             // live region-nya tetap sama saat pindah layar dan
             // pengumuman lama tidak terulang.
-            PlaLiveStatus(
-                statusUmum,
-                modifier = Modifier.padding(horizontal = PlaSpacing.screenMargin)
-            )
+            if (!panduanTerbuka && !bantuanTerbuka && aplikasiDetail == null) {
+                PlaLiveStatus(
+                    statusUmum,
+                    modifier = Modifier.padding(
+                        horizontal = PlaSpacing.screenMargin
+                    )
+                )
+            }
             key(paneTitle) {
                 PlaScreen(title = paneTitle) {
                     when {
@@ -562,9 +512,6 @@ class MainActivity : ComponentActivity() {
                     vertical = PlaSpacing.s
                 )
             )
-            if (tampilPerbaruiToko) {
-                KartuPerbaruiToko()
-            }
             PlaSecondaryButton(
                 text = PanduanPemasangan.JUDUL_LAYAR,
                 onClick = { panduanTerbuka = true },
@@ -635,71 +582,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Pembaruan PLA Store sendiri: satu kartu tenang di atas daftar. */
-    @Composable
-    private fun KartuPerbaruiToko() {
-        Surface(
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            shape = MaterialTheme.shapes.large,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = PlaSpacing.screenMargin, vertical = PlaSpacing.s)
-        ) {
-            Column(modifier = Modifier.padding(PlaSpacing.m)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                                    .copy(alpha = 0.14f)
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            PlaIcons.Store,
-                            contentDescription = null,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                    Spacer(Modifier.width(PlaSpacing.m))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            "Pembaruan PLA Store",
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        if (keteranganPerbaruiToko.isNotBlank()) {
-                            Text(
-                                keteranganPerbaruiToko,
-                                style = MaterialTheme.typography.bodyMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-                Spacer(Modifier.height(PlaSpacing.m))
-                PlaPrimaryButton(
-                    text = "Perbarui PLA Store",
-                    onClick = { mulaiUpdateToko() },
-                    enabled = prosesToko.tombolAktif,
-                    modifier = Modifier.clearAndSetSemantics {
-                        contentDescription = labelPerbaruiToko
-                        role = Role.Button
-                        onClick(label = labelPerbaruiToko) {
-                            mulaiUpdateToko(); true
-                        }
-                    }
-                )
-                BlokProses(prosesToko, "PLA Store")
-            }
-        }
-    }
-
     /**
      * Baris daftar ala Google Play Store atas permintaan Bos: tanpa
      * tombol Instal/Perbarui/Buka di baris supaya tidak makan ruang.
@@ -725,18 +607,11 @@ class MainActivity : ComponentActivity() {
             if (aplikasi.packageName == packageName) sudahDiperbaruiKeVersi else null
         )
         val keteranganVersi = buildString {
-            append(StoreLogic.keteranganKeadaan(keadaan))
-            if (varian != null) {
-                append(", berkas ${varian.label} untuk HP ini")
-                if (varian.versionName.isNotBlank()) {
-                    append(", versi terbaru ${varian.versionName}")
-                }
-                if (varian.ukuranByte > 0) {
-                    append(", ukuran ${StoreLogic.formatMB(varian.ukuranByte)}")
-                }
-            }
-            if (kodeTerpasang != null && !namaVersiTerpasang.isNullOrBlank()) {
-                append(", terpasang versi $namaVersiTerpasang")
+            append(keteranganSingkat)
+            if (keadaan == Keadaan.ADA_PEMBARUAN && varian != null &&
+                varian.versionName.isNotBlank()
+            ) {
+                append(", versi terbaru ${varian.versionName}")
             }
             append(".")
         }
@@ -875,24 +750,25 @@ class MainActivity : ComponentActivity() {
         sudahDiperbaruiKeVersi: String? = null
     ): String =
         buildList {
-            // Versi terpasang kelihatan di baris, termasuk keadaan
-            // "Sudah diperbarui ke versi ..." untuk PLA Store.
+            // Satu keterangan pendek saja, seperti versi rapi
+            // sebelumnya: keadaan, lalu satu angka yang perlu.
+            // Rincian versi ada di halaman detail, tidak diulang
+            // di baris sampai terpotong.
             add(
                 StoreLogic.teksKeadaanTerpasang(
                     namaVersiTerpasang, keadaan, sudahDiperbaruiKeVersi
                 )
             )
-            if (varian != null && varian.versionName.isNotBlank() &&
-                keadaan == Keadaan.ADA_PEMBARUAN
-            ) {
-                add("tersedia versi ${varian.versionName}")
+            when (keadaan) {
+                Keadaan.SUDAH_TERBARU ->
+                    if (!namaVersiTerpasang.isNullOrBlank()) {
+                        add("versi $namaVersiTerpasang")
+                    }
+                else ->
+                    if (varian != null && varian.ukuranByte > 0) {
+                        add(StoreLogic.formatMB(varian.ukuranByte))
+                    }
             }
-            if (varian != null && varian.ukuranByte > 0 &&
-                keadaan != Keadaan.SUDAH_TERBARU
-            ) {
-                add(StoreLogic.formatMB(varian.ukuranByte))
-            }
-            if (varian != null) add(varian.label)
         }.joinToString(" • ")
 
     /**
@@ -1056,35 +932,29 @@ class MainActivity : ComponentActivity() {
 
             if (varian != null) {
                 PlaSectionTitle("Rincian")
-                PlaInfoRow(
-                    "Keadaan",
-                    StoreLogic.teksKeadaanTerpasang(
-                        namaVersiTerpasang, keadaan,
-                        if (aplikasi.packageName == packageName) {
-                            sudahDiperbaruiKeVersi
-                        } else {
-                            null
-                        }
-                    )
-                )
                 if (varian.versionName.isNotBlank()) {
                     PlaInfoRow("Versi terbaru", varian.versionName)
+                }
+                if (keadaan == Keadaan.ADA_PEMBARUAN &&
+                    !namaVersiTerpasang.isNullOrBlank()
+                ) {
+                    PlaInfoRow("Terpasang", "versi $namaVersiTerpasang")
                 }
                 if (varian.ukuranByte > 0) {
                     PlaInfoRow("Ukuran", StoreLogic.formatMB(varian.ukuranByte))
                 }
-                PlaInfoRow("Berkas", varian.label)
-                if (kodeTerpasang != null && !namaVersiTerpasang.isNullOrBlank()) {
-                    PlaInfoRow("Terpasang", "versi $namaVersiTerpasang")
-                }
             }
 
             PlaSectionTitle("Yang baru")
+            val catatan = aplikasi.catatan.ifBlank {
+                "Belum ada catatan pembaruan."
+            }
             Text(
-                aplikasi.catatan.ifBlank {
-                    "Belum ada catatan pembaruan."
-                },
-                style = MaterialTheme.typography.bodyMedium
+                StoreLogic.catatanPendek(catatan),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.semantics {
+                    contentDescription = catatan
+                }
             )
         }
     }
@@ -1122,19 +992,12 @@ class MainActivity : ComponentActivity() {
             BagianBantuan(
                 "Keamanan",
                 "Hanya aplikasi bertanda tangan kunci PLA resmi yang " +
-                    "dipasang, dan sidik berkasnya harus persis katalog. " +
-                    "Katalog lama yang disajikan ulang ditolak. " +
-                    "Berkas lain ditolak sebelum dipasang."
+                    "dipasang. Berkas lain ditolak sebelum dipasang."
             )
             BagianBantuan(
                 "Perbarui PLA Store",
-                "PLA Store hanya menonjol di atas daftar bila ada " +
-                    "pembaruan. Ketuk Perbarui, tahap mengunduh, " +
-                    "memeriksa, memasang, dan selesai diumumkan. " +
-                    "Sesudah diperbarui, PLA Store kembali ke tempat " +
-                    "biasa di daftar dan keadaannya berbunyi Sudah " +
-                    "diperbarui ke versi terpasang. Tidak ada " +
-                    "pembaruan senyap."
+                "PLA Store hanya muncul di daftar bila ada versi " +
+                    "baru. Ketuk PLA Store, lalu Perbarui."
             )
             BagianBantuan(
                 "Memulihkan katalog",

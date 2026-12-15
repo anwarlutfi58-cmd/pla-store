@@ -117,7 +117,16 @@ object StoreLogic {
         aplikasi: List<Aplikasi>,
         pembaruanTokoTersedia: Boolean
     ): List<Aplikasi> {
-        val urutAbjad = aplikasi.sortedBy { it.nama.lowercase() }
+        // Permintaan Bos: PLA Store hanya muncul di daftar bila
+        // ada pembaruan. Sudah diperbarui berarti menghilang dari
+        // daftar, seperti aplikasi yang sudah terpasang di toko
+        // besar. Versi terpasang tetap terdengar di Bantuan.
+        val tampil = if (pembaruanTokoTersedia) {
+            aplikasi
+        } else {
+            aplikasi.filter { it.packageName != "id.pla.store" }
+        }
+        val urutAbjad = tampil.sortedBy { it.nama.lowercase() }
         if (!pembaruanTokoTersedia) return urutAbjad
         val toko = urutAbjad.firstOrNull { it.packageName == "id.pla.store" }
             ?: return urutAbjad
@@ -135,13 +144,28 @@ object StoreLogic {
         keadaan: Keadaan,
         sudahDiperbaruiKeVersi: String? = null
     ): String = when {
-        namaVersiTerpasang.isNullOrBlank() -> keteranganKeadaan(keadaan)
         keadaan == Keadaan.SUDAH_TERBARU &&
+            !namaVersiTerpasang.isNullOrBlank() &&
             sudahDiperbaruiKeVersi == namaVersiTerpasang ->
-            "Sudah diperbarui ke versi $namaVersiTerpasang"
-        keadaan == Keadaan.ADA_PEMBARUAN ->
-            "Terpasang versi $namaVersiTerpasang, ada pembaruan"
-        else -> "Terpasang versi $namaVersiTerpasang, ${keteranganKeadaan(keadaan).lowercase()}"
+            "Sudah diperbarui"
+        keadaan == Keadaan.SUDAH_TERBARU -> "Terpasang"
+        else -> keteranganKeadaan(keadaan)
+    }
+
+    /**
+     * Catatan "Yang baru" yang tampil: kalimat pertama saja,
+     * supaya halaman detail bersih. Teks utuh tetap dibacakan
+     * pembaca layar lewat contentDescription.
+     */
+    fun catatanPendek(catatan: String): String {
+        val bersih = catatan.trim()
+        if (bersih.length <= 160) return bersih
+        val akhirKalimat = bersih.indexOf(". ")
+        return if (akhirKalimat in 40..160) {
+            bersih.substring(0, akhirKalimat + 1)
+        } else {
+            bersih.take(157).trimEnd() + "…"
+        }
     }
 
     // ---------- Pemilihan varian (memori cerdas) ----------

@@ -495,9 +495,9 @@ class StoreLogicTest {
             app("PLA Game", "com.pla.game"),
             app("Nusantara AI", "com.lutfi.nusantaraai")
         )
-        // Sudah diperbarui: kembali ke tempat biasa menurut abjad.
+        // Sudah diperbarui: PLA Store menghilang dari daftar.
         assertEquals(
-            listOf("Nusantara AI", "PLA Game", "PLA Store"),
+            listOf("Nusantara AI", "PLA Game"),
             StoreLogic.urutkanDaftar(daftar, pembaruanTokoTersedia = false)
                 .map { it.nama }
         )
@@ -512,19 +512,19 @@ class StoreLogicTest {
     @Test
     fun keadaanSudahDiperbaruiTinggalDiDaftarDetail() {
         assertEquals(
-            "Sudah diperbarui ke versi 1.0.49",
+            "Sudah diperbarui",
             StoreLogic.teksKeadaanTerpasang(
                 "1.0.49", Keadaan.SUDAH_TERBARU, "1.0.49"
             )
         )
         assertEquals(
-            "Terpasang versi 1.0.48, ada pembaruan",
+            "Ada pembaruan",
             StoreLogic.teksKeadaanTerpasang(
                 "1.0.48", Keadaan.ADA_PEMBARUAN, "1.0.48"
             )
         )
         assertEquals(
-            "Terpasang versi 1.0.49, sudah terbaru",
+            "Terpasang",
             StoreLogic.teksKeadaanTerpasang(
                 "1.0.49", Keadaan.SUDAH_TERBARU, null
             )
