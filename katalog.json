@@ -22,7 +22,7 @@
       ]
     },
     {
-      "catatan": "PLA Manager update kali ini: upgrade keamanan — backup dimatikan total supaya token GitHub dan kunci pasangan ADB tidak ikut backup awan, komponen terbuka ditinjau, dan izin tak terpakai dicabut. Fitur tidak berubah.",
+      "catatan": "PLA Manager update kali ini: tombol Segarkan di menu Equalizer kini benar-benar mengembalikan equalizer ke normal — semua 32 band kembali 0 dB, Bass Boost kembali 0, dan Crossover 4-Way semua kelompok menyala di tingkat 0 dB — lalu langsung diterapkan ke suara yang sedang diputar.",
       "ikon": "",
       "kategori": "Alat Bantu",
       "nama": "PLA Manager",
@@ -33,23 +33,23 @@
           "abi": "arm64-v8a",
           "label": "64-bit",
           "repo": "pla-Manager",
-          "sha256": "57adb98671abba3a82f612e484560baefa30ec175fb68c71dbd8e427e89c8799",
+          "sha256": "8504d6f1528d62258a49c39017b4f5d83f118ca6cfd487cbfa76e916850fd186",
           "status": "terbit",
-          "ukuranByte": 31170845,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.659/PLA-Manajer-64bit-v1.4.659.apk",
-          "versionCode": 1659,
-          "versionName": "1.4.659"
+          "ukuranByte": 31171600,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.662/PLA-Manajer-64bit-v1.4.662.apk",
+          "versionCode": 1662,
+          "versionName": "1.4.662"
         },
         {
           "abi": "armeabi-v7a",
           "label": "32-bit",
           "repo": "pla-Manager-C30",
-          "sha256": "5e8955e400f950ab28453b91454973357e1b72c535523856f6633ff19e410c34",
+          "sha256": "a4cc23f29ed1410b9fb7d956f8c3a4876a9cf7349de84a69721d6dc8d7be57f5",
           "status": "terbit",
-          "ukuranByte": 41653298,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.7/PLA-Manajer-C30-32bit-v1.4.7.apk",
-          "versionCode": 1007,
-          "versionName": "1.4.7"
+          "ukuranByte": 41654424,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.10/PLA-Manajer-C30-32bit-v1.4.10.apk",
+          "versionCode": 1010,
+          "versionName": "1.4.10"
         }
       ]
     },
@@ -254,8 +254,8 @@
       ]
     }
   ],
-  "diperbarui": "2026-12-15",
+  "diperbarui": "2026-12-16",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
   "tandaTangan": "",
-  "versiKatalog": 43
+  "versiKatalog": 44
 }
