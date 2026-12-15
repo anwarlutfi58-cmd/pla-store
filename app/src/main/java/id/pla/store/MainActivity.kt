@@ -563,6 +563,17 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 else -> {
+                    // Berkelompok ala Google Play Store (perintah
+                    // Bos 16 Des 2026): judul kelompok sebagai
+                    // heading terbaca satu kali, aplikasi di
+                    // bawahnya, urutan relatif tidak diacak.
+                    // Kelompok kosong tidak tampil.
+                    val kelompok = StoreLogic.kelompokkan(
+                        StoreLogic.urutkanDaftar(
+                            katalogSaatIni.aplikasi,
+                            pembaruanTokoTersedia = tampilPerbaruiToko
+                        )
+                    )
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(
@@ -570,14 +581,18 @@ class MainActivity : ComponentActivity() {
                             vertical = PlaSpacing.s
                         )
                     ) {
-                        items(
-                            StoreLogic.urutkanDaftar(
-                                katalogSaatIni.aplikasi,
-                                pembaruanTokoTersedia = tampilPerbaruiToko
-                            ),
-                            key = { it.packageName }
-                        ) { aplikasi ->
-                            BarisAplikasi(aplikasi, katalogSaatIni, perangkat64)
+                        for ((kategori, daftar) in kelompok) {
+                            item(key = "kategori-$kategori") {
+                                PlaSectionTitle(kategori)
+                            }
+                            items(
+                                daftar,
+                                key = { it.packageName }
+                            ) { aplikasi ->
+                                BarisAplikasi(
+                                    aplikasi, katalogSaatIni, perangkat64
+                                )
+                            }
                         }
                     }
                 }
@@ -940,6 +955,9 @@ class MainActivity : ComponentActivity() {
                 // kali, tidak mengulang kepala. Dua versi hanya
                 // tampil bila memang berbeda, yaitu ada pembaruan.
                 PlaSectionTitle("Rincian")
+                if (aplikasi.kategori.isNotBlank()) {
+                    PlaInfoRow("Kategori", aplikasi.kategori)
+                }
                 when {
                     keadaan == Keadaan.ADA_PEMBARUAN -> {
                         if (varian.versionName.isNotBlank()) {

@@ -566,4 +566,82 @@ class StoreLogicTest {
             )
         )
     }
+
+    private fun appContoh(nama: String, kategori: String) = Aplikasi(
+        nama = nama,
+        packageName = "id.pla." + nama.lowercase().replace(" ", ""),
+        repo = "repo",
+        catatan = "",
+        ikonUrl = "",
+        varian = emptyList(),
+        kategori = kategori
+    )
+
+    @Test
+    fun kelompokKategoriBerurutanTanpaKelompokKosong() {
+        // Urutan katalog seperti sekarang; Media Sosial belum ada
+        // isinya sehingga tidak boleh tampil sebagai kelompok kosong.
+        val daftar = listOf(
+            appContoh("PLA Manager", "Alat Bantu"),
+            appContoh("PLA Game", "Game"),
+            appContoh("PLA Player", "Musik dan Audio"),
+            appContoh("PLA Voice Keyboard", "Aksesibilitas"),
+            appContoh("PLA Installer", "Alat Bantu"),
+            appContoh("Nusantara AI", "Islami")
+        )
+        val kelompok = StoreLogic.kelompokkan(daftar)
+        assertEquals(
+            listOf(
+                "Alat Bantu", "Game", "Musik dan Audio",
+                "Aksesibilitas", "Islami"
+            ),
+            kelompok.map { it.first }
+        )
+        assertFalse(kelompok.any { it.first == "Media Sosial" })
+        // Urutan relatif di dalam kelompok tetap urutan katalog.
+        assertEquals(
+            listOf("PLA Manager", "PLA Installer"),
+            kelompok.first { it.first == "Alat Bantu" }.second.map { it.nama }
+        )
+        // Tidak ada aplikasi hilang atau dobel.
+        assertEquals(
+            daftar.map { it.nama }.sorted(),
+            kelompok.flatMap { it.second }.map { it.nama }.sorted()
+        )
+    }
+
+    @Test
+    fun kategoriKosongAtauAsingMasukLainnyaPalingBawah() {
+        val kelompok = StoreLogic.kelompokkan(
+            listOf(
+                appContoh("Lama", ""),
+                appContoh("PLA Game", "Game"),
+                appContoh("Asing", "Kategori Ngawur")
+            )
+        )
+        assertEquals(listOf("Game", "Lainnya"), kelompok.map { it.first })
+        assertEquals(
+            listOf("Lama", "Asing"),
+            kelompok.last().second.map { it.nama }
+        )
+    }
+
+    @Test
+    fun kategoriTerbacaDariKatalog() {
+        val json = """
+            {"versiKatalog": 43, "diperbarui": "16 Desember 2026",
+             "aplikasi": [
+               {"nama": "PLA Game", "package": "com.pla.game",
+                "repo": "pla-game", "catatan": "x", "ikon": "",
+                "kategori": "Game", "varian": []},
+               {"nama": "Lama", "package": "id.pla.lama",
+                "repo": "lama", "catatan": "x", "ikon": "",
+                "varian": []}
+             ]}
+        """.trimIndent()
+        val katalog = StoreLogic.parseKatalog(json)
+        assertEquals("Game", katalog.aplikasi[0].kategori)
+        assertEquals("", katalog.aplikasi[1].kategori)
+        assertTrue("Media Sosial" in StoreLogic.KATEGORI_SAH)
+    }
 }

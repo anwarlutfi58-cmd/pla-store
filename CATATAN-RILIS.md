@@ -1,1 +1,1 @@
-PLA Store update kali ini: halaman rincian aplikasi dirapikan — nama aplikasi dan versi tampil satu kali saja, catatan Yang baru tampil utuh tidak terpotong, dan label tombol serta menu terbaca pembaca layar satu kali, tidak dobel.
+PLA Store update kali ini: beranda kini berkelompok seperti Google Play Store — Game, Musik dan Audio, Islami, Alat Bantu, dan Aksesibilitas — supaya aplikasi mudah ditemukan dan tidak membingungkan.

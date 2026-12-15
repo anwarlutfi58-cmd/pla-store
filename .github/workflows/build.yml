@@ -151,6 +151,13 @@ jobs:
                   masalah.append(f"catatan {aplikasi['nama']} harus pola 'X update kali ini:' tepat satu kali")
               if len(catatan) > 400:
                   masalah.append(f"catatan {aplikasi['nama']} kepanjangan ({len(catatan)} karakter, maks 400): hanya versi ini, singkat")
+              # Pengelompokan ala Play Store (16 Des 2026): setiap
+              # aplikasi wajib satu kategori sah; kelompok kosong
+              # tidak ditampilkan aplikasi (diuji unit kelompokkan).
+              kategori_sah = {'Game', 'Musik dan Audio', 'Islami',
+                              'Media Sosial', 'Alat Bantu', 'Aksesibilitas'}
+              if aplikasi.get('kategori', '') not in kategori_sah:
+                  masalah.append(f"kategori {aplikasi['nama']} tidak sah/kosong: {aplikasi.get('kategori')!r}")
           for aplikasi in katalog['aplikasi']:
               for varian in aplikasi['varian']:
                   url = varian.get('url', '')
@@ -375,6 +382,7 @@ jobs:
           entri = {
               "catatan": open("CATATAN-RILIS.md", encoding="utf-8").read().strip(),
               "ikon": "",
+              "kategori": "Alat Bantu",
               "nama": "PLA Store",
               "package": "id.pla.store",
               "repo": "pla-store",

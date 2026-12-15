@@ -3,6 +3,7 @@
     {
       "catatan": "PLA Store update kali ini: halaman rincian aplikasi dirapikan — nama aplikasi dan versi tampil satu kali saja, catatan Yang baru tampil utuh tidak terpotong, dan label tombol serta menu terbaca pembaca layar satu kali, tidak dobel.",
       "ikon": "",
+      "kategori": "Alat Bantu",
       "nama": "PLA Store",
       "package": "id.pla.store",
       "repo": "pla-store",
@@ -23,6 +24,7 @@
     {
       "catatan": "PLA Manager update kali ini: upgrade keamanan — backup dimatikan total supaya token GitHub dan kunci pasangan ADB tidak ikut backup awan, komponen terbuka ditinjau, dan izin tak terpakai dicabut. Fitur tidak berubah.",
       "ikon": "",
+      "kategori": "Alat Bantu",
       "nama": "PLA Manager",
       "package": "com.pla.manajer",
       "repo": "pla-Manager",
@@ -54,6 +56,7 @@
     {
       "catatan": "PLA Game update kali ini: upgrade keamanan. Backup awan dimatikan supaya progres dan skor tetap di HP, lalu lintas teks jernih dimatikan, dan ada daftar periksa keamanan wajib sebelum rilis. Cara bermain 24 permainan tidak berubah.",
       "ikon": "",
+      "kategori": "Game",
       "nama": "PLA Game",
       "package": "com.pla.game",
       "repo": "pla-game",
@@ -74,6 +77,7 @@
     {
       "catatan": "PLA Player update kali ini: keamanan data diperkuat. Riwayat putar, pencarian, posisi, dan antrean tidak ikut cadangan Android; playlist dan pengaturan tetap bisa dipulihkan. Semua sambungan wajib HTTPS dan izin seminimal mungkin.",
       "ikon": "",
+      "kategori": "Musik dan Audio",
       "nama": "PLA Player",
       "package": "com.pla.player",
       "repo": "pla-player",
@@ -94,6 +98,7 @@
     {
       "catatan": "PLA Voice Keyboard update kali ini: upgrade keamanan. Kata yang dipelajari dari ketikan Anda dan Memori Kontak tidak lagi ikut cadangan awan, hanya tersimpan di HP Anda. Cara mengetik tidak berubah.",
       "ikon": "",
+      "kategori": "Aksesibilitas",
       "nama": "PLA Voice Keyboard",
       "package": "com.pla.voice",
       "repo": "pla-voice-keyboard",
@@ -125,6 +130,7 @@
     {
       "catatan": "TTS2 update kali ini: mesin Supertonic dihapus sehingga kini hanya memakai mesin Piper, dan menu utama menjadi hub menu berkelompok bergaya WhatsApp.",
       "ikon": "",
+      "kategori": "Aksesibilitas",
       "nama": "TTS2",
       "package": "com.pla.tts",
       "repo": "tts2",
@@ -145,6 +151,7 @@
     {
       "catatan": "PLA Installer update kali ini: kini memakai Standar Akses PLA — pindah layar terdengar namanya, hasil pemasangan diumumkan di layar, dan baris aplikasi terpasang punya aksi Buka. Pemeriksaan APK dan Sambungan ADB tetap utuh.",
       "ikon": "",
+      "kategori": "Alat Bantu",
       "nama": "PLA Installer",
       "package": "id.pla.installer",
       "repo": "pla-installer",
@@ -165,6 +172,7 @@
     {
       "catatan": "PLA Room Player update kali ini: pemutar request lagu room musik TikTok Live kini diterbitkan lewat GitHub Release agar bisa dipasang dan diperbarui langsung dari PLA Store.",
       "ikon": "",
+      "kategori": "Musik dan Audio",
       "nama": "PLA Room Player",
       "package": "com.pla.roomplayer",
       "repo": "pla-room-player",
@@ -185,6 +193,7 @@
     {
       "catatan": "Tap-Tap Layar update kali ini: cara menyalakan fitur tap layar kini bisa dipilih di pengaturan, penanda kecil di layar tidak lagi membekukan layar, dan ketukan berhenti sendiri saat sedang mengetik.",
       "ikon": "",
+      "kategori": "Aksesibilitas",
       "nama": "Tap-Tap Layar",
       "package": "com.pla.humantap",
       "repo": "tap-tap-layar",
@@ -205,6 +214,7 @@
     {
       "catatan": "Nusantara AI update kali ini: daftar dan berkas lagu kini terenkripsi supaya tidak bisa diambil dan disalahgunakan di luar aplikasi, kumpulan doa ditambah menjadi 78 doa, dan menu Hadis diperbaiki sumber datanya.",
       "ikon": "",
+      "kategori": "Islami",
       "nama": "Nusantara AI",
       "package": "com.lutfi.nusantaraai",
       "repo": "Nusantara",
@@ -225,6 +235,7 @@
     {
       "catatan": "Kini tanpa ML Kit Google dan jauh lebih ringan. Versi diumumkan saat dibuka. Cek Uang lebih cepat, uang diluruskan sendiri, ada suara penanda saat uang terlihat, Rp75.000 dibedakan dari Rp100.000. Wajah, warna, dan foto otomatis diperbaiki supaya tidak diam.",
       "ikon": "",
+      "kategori": "Aksesibilitas",
       "nama": "PLA Mata Netra",
       "package": "com.pla.smartvision",
       "repo": "Smart-Vision",
@@ -246,5 +257,5 @@
   "diperbarui": "2026-12-15",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
   "tandaTangan": "",
-  "versiKatalog": 42
+  "versiKatalog": 43
 }

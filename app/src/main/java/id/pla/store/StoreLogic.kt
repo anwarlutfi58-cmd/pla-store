@@ -30,7 +30,9 @@ data class Aplikasi(
     val repo: String,
     val catatan: String,
     val ikonUrl: String,
-    val varian: List<Varian>
+    val varian: List<Varian>,
+    /** Kelompok ala Play Store, mis. "Game"; kosong = katalog lama. */
+    val kategori: String = ""
 )
 
 data class Katalog(
@@ -129,6 +131,48 @@ object StoreLogic {
         val toko = aplikasi.firstOrNull { it.packageName == "id.pla.store" }
             ?: return aplikasi
         return listOf(toko) + aplikasi.filter { it.packageName != "id.pla.store" }
+    }
+
+    /**
+     * Kategori sah PLA Store ala Google Play Store (perintah Bos
+     * 16 Des 2026): game ya game, aplikasi biasa ya biasa, media
+     * sosial sendiri, supaya orang tidak bingung. "Media Sosial"
+     * sudah disiapkan di sini; kelompoknya baru tampil bila ada
+     * aplikasinya.
+     */
+    val KATEGORI_SAH = listOf(
+        "Game",
+        "Musik dan Audio",
+        "Islami",
+        "Media Sosial",
+        "Alat Bantu",
+        "Aksesibilitas"
+    )
+
+    /** Kelompok cadangan katalog lama/tidak dikenal, tidak hilang. */
+    const val KATEGORI_LAINNYA = "Lainnya"
+
+    /**
+     * Mengelompokkan daftar beranda per kategori. Urutan kelompok
+     * mengikuti kemunculan pertama di katalog dan urutan aplikasi
+     * di dalam kelompok tetap urutan katalog, jadi tatanan yang
+     * sudah disukai Bos tidak diacak. Kelompok kosong (mis. Media
+     * Sosial sebelum ada aplikasinya) tidak ikut tampil.
+     */
+    fun kelompokkan(
+        aplikasi: List<Aplikasi>
+    ): List<Pair<String, List<Aplikasi>>> {
+        val kelompok = LinkedHashMap<String, MutableList<Aplikasi>>()
+        for (app in aplikasi) {
+            val kategori = app.kategori.trim()
+                .takeIf { it in KATEGORI_SAH } ?: KATEGORI_LAINNYA
+            kelompok.getOrPut(kategori) { mutableListOf() }.add(app)
+        }
+        // "Lainnya" selalu paling bawah.
+        val lainnya = kelompok.remove(KATEGORI_LAINNYA)
+        val hasil = kelompok.entries.map { it.key to it.value.toList() }
+        return if (lainnya.isNullOrEmpty()) hasil
+        else hasil + (KATEGORI_LAINNYA to lainnya.toList())
     }
 
     /**
@@ -542,6 +586,7 @@ object StoreLogic {
                 repo = a.teks("repo"),
                 catatan = a.teks("catatan"),
                 ikonUrl = a.teks("ikon"),
+                kategori = a.teks("kategori").trim(),
                 varian = varianList.mapNotNull { vItem ->
                     val v = vItem as? Map<*, *> ?: return@mapNotNull null
                     Varian(
