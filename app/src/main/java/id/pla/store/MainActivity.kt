@@ -116,6 +116,8 @@ class MainActivity : ComponentActivity() {
         var tombolAktif by mutableStateOf(true)
         var sedangProses by mutableStateOf(false)
         var pengunduh: Downloader? = null
+        /** Satu konfirmasi sistem saja per proses, tidak bertumpuk. */
+        var konfirmasiSistemDibuka = false
 
         fun aturTombolAktif(aktif: Boolean) {
             tombolAktif = aktif
@@ -176,9 +178,13 @@ class MainActivity : ComponentActivity() {
                             "Memasang $namaAplikasi: menunggu persetujuan Anda di layar sistem."
                         }
                     )
+                    // Langsung buka SATU konfirmasi sistem itu,
+                    // tanpa langkah perantara buatan toko, dan
+                    // jangan bertumpuk bila status terkirim ulang.
                     @Suppress("DEPRECATION")
                     val intentKonfirmasi = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-                    if (intentKonfirmasi != null) {
+                    if (intentKonfirmasi != null && !proses.konfirmasiSistemDibuka) {
+                        proses.konfirmasiSistemDibuka = true
                         intentKonfirmasi.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         startActivity(intentKonfirmasi)
                     }
@@ -1003,9 +1009,14 @@ class MainActivity : ComponentActivity() {
         ) {
             BagianBantuan(
                 "Memasang aplikasi",
-                "Ketuk nama aplikasi, lalu ketuk Instal aplikasi. " +
-                    "Unduhan dan pemasangan berjalan sendiri. " +
-                    "Setujui layar sistem bila muncul."
+                "Pencet Instal aplikasi atau Perbarui sekali saja, " +
+                    "lalu tunggu sampai 100 persen dan selesai. " +
+                    "Pembaruan aplikasi yang dulu dipasang dari PLA " +
+                    "Store berjalan sendiri di Android 12 ke atas. " +
+                    "Instal pertama, aplikasi yang dulu dipasang " +
+                    "manual, atau Android di bawah 12: Android " +
+                    "menampilkan satu layar persetujuan sistem, " +
+                    "setujui layar itu saja."
             )
             BagianBantuan(
                 "Memperbarui",
@@ -1187,6 +1198,7 @@ class MainActivity : ComponentActivity() {
         if (proses.sedangProses) return
         proses.hasil = null
         proses.sedangProses = true
+        proses.konfirmasiSistemDibuka = false
         proses.aturTombolAktif(false)
         proses.status = "Menunggu persetujuan di layar sistem"
         umumkan("Menghapus ${aplikasi.nama}.")
@@ -1364,37 +1376,40 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     else -> {
-                        // Sekali ketuk langsung sampai terpasang: senyap bila
-                        // Android mengizinkan, konfirmasi sistem bila wajib.
+                        // Satu pencet sampai selesai: unduhan 100%,
+                        // lalu pasang otomatis. Permintaan senyap
+                        // selalu dikirim di Android 12+ (termasuk
+                        // memperbarui PLA Store sendiri, yang
+                        // diizinkan Android); perkiraan senyap di
+                        // sini hanya untuk teks keadaan yang jujur.
+                        proses.persen = 100
                         val sudahTerpasang =
                             KatalogLoader.versionCodeTerpasang(
                                 this, aplikasi.packageName
                             ) != null
-                        // Memperbarui diri sendiri selalu lewat
-                        // persetujuan sistem, tidak pernah senyap:
-                        // jalur senyap untuk paket sendiri tidak
-                        // diandalkan Android dan bisa gagal diam-diam.
-                        val senyap = aplikasi.packageName != packageName &&
-                            StoreLogic.instalSenyapBoleh(
-                                Build.VERSION.SDK_INT,
-                                sudahTerpasang,
-                                Installer.tokoPemasangTercatat(this, aplikasi.packageName)
-                            )
+                        val senyap = StoreLogic.instalSenyapBoleh(
+                            Build.VERSION.SDK_INT,
+                            sudahTerpasang,
+                            Installer.tokoPemasangTercatat(this, aplikasi.packageName),
+                            memperbaruiDiriSendiri =
+                                aplikasi.packageName == packageName,
+                            targetSdkApk = Installer.targetSdkApk(this, berkasApk)
+                        )
                         proses.status = if (senyap) {
-                            "Memasang otomatis…"
+                            "Memasang otomatis… tunggu sampai selesai"
                         } else {
                             "Memasang… setujui layar sistem bila muncul"
                         }
                         umumkan(
                             "Memasang ${aplikasi.nama} versi " +
                                 "${varian.versionName}." +
-                                (if (senyap) "" else
+                                (if (senyap) " Tunggu sampai selesai." else
                                     " Setujui layar sistem bila muncul.")
                         )
                         try {
                             Installer.pasang(
                                 this, berkasApk, aplikasi.packageName,
-                                varian.label, senyap
+                                varian.label
                             )
                         } catch (e: Exception) {
                             proses.selesai()

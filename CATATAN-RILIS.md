@@ -1,1 +1,1 @@
-PLA Store update kali ini: beranda kini berkelompok seperti Google Play Store — Game, Musik dan Audio, Islami, Alat Bantu, dan Aksesibilitas — supaya aplikasi mudah ditemukan dan tidak membingungkan.
+PLA Store update kali ini: instal dan perbarui kini benar-benar satu pencet seperti Google Play Store — pencet sekali lalu tunggu sampai 100 persen dan selesai, termasuk memperbarui PLA Store sendiri. Satu layar persetujuan sistem hanya muncul bila Android mewajibkannya, misalnya instal pertama.

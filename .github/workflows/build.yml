@@ -192,6 +192,34 @@ jobs:
           print('OK: daftar periksa keamanan MASVS lulus (backup mati, izin minimal, exported hanya launcher, URL katalog resmi, tanpa rahasia tertanam).')
           PY
 
+      # Satu pencet seperti Google Play Store (perintah Lutfi
+      # 16 Des 2026): permintaan tanpa aksi pengguna tidak boleh
+      # hilang atau digerbang lagi, termasuk memperbarui diri.
+      - name: Periksa instal satu pencet
+        run: |
+          python3 - <<'PY'
+          import sys
+          installer = open('app/src/main/java/id/pla/store/Installer.kt', encoding='utf-8').read()
+          utama = open('app/src/main/java/id/pla/store/MainActivity.kt', encoding='utf-8').read()
+          masalah = []
+          if 'USER_ACTION_NOT_REQUIRED' not in installer:
+              masalah.append('permintaan USER_ACTION_NOT_REQUIRED hilang dari Installer')
+          if 'USER_ACTION_REQUIRED' in installer.replace('USER_ACTION_NOT_REQUIRED', ''):
+              masalah.append('USER_ACTION_REQUIRED muncul lagi: konfirmasi dipaksa toko')
+          if 'mintaTanpaAksiPengguna' not in installer:
+              masalah.append('gerbang mintaTanpaAksiPengguna hilang dari Installer')
+          if 'aplikasi.packageName != packageName' in utama:
+              masalah.append('larangan senyap memperbarui diri sendiri muncul lagi')
+          if 'konfirmasiSistemDibuka' not in utama:
+              masalah.append('penjaga satu konfirmasi sistem hilang')
+          if masalah:
+              print('PERIKSA INSTAL SATU PENCET GAGAL:')
+              for m in masalah:
+                  print(' -', m)
+              sys.exit(1)
+          print('OK: instal satu pencet utuh (selalu minta tanpa aksi pengguna di Android 12+, satu konfirmasi sistem bila Android mewajibkan).')
+          PY
+
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: 'temurin'

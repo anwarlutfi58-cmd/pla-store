@@ -188,6 +188,59 @@ class StoreLogicTest {
     }
 
     @Test
+    fun satuPencetSelaluMintaTanpaAksiPenggunaDiAndroid12() {
+        // Permintaan senyap selalu dikirim di Android 12+, untuk
+        // instal pertama maupun update; Android yang memutuskan
+        // dan menampilkan satu konfirmasi sistem bila wajib.
+        assertTrue(StoreLogic.mintaTanpaAksiPengguna(31))
+        assertTrue(StoreLogic.mintaTanpaAksiPengguna(35))
+        assertFalse(StoreLogic.mintaTanpaAksiPengguna(30))
+    }
+
+    @Test
+    fun memperbaruiDiriSendiriBolehSenyap() {
+        // Android mengizinkan aplikasi memperbarui dirinya
+        // sendiri senyap, walau pemasang tercatatnya bukan toko.
+        assertTrue(
+            StoreLogic.instalSenyapBoleh(
+                34, sudahTerpasang = true, tokoPemasangTercatat = false,
+                memperbaruiDiriSendiri = true, targetSdkApk = 34
+            )
+        )
+        // Instal pertama dirinya sendiri tetap konfirmasi.
+        assertFalse(
+            StoreLogic.instalSenyapBoleh(
+                34, sudahTerpasang = false, tokoPemasangTercatat = false,
+                memperbaruiDiriSendiri = true, targetSdkApk = 34
+            )
+        )
+    }
+
+    @Test
+    fun targetSdkApkDiBawahBatasAndroidTidakSenyap() {
+        // Batas targetSdk naik tiap Android: APK target 29 senyap
+        // di Android 12, tidak lagi di Android 14 (batas 31).
+        assertTrue(
+            StoreLogic.instalSenyapBoleh(
+                31, sudahTerpasang = true, tokoPemasangTercatat = true,
+                targetSdkApk = 29
+            )
+        )
+        assertFalse(
+            StoreLogic.instalSenyapBoleh(
+                34, sudahTerpasang = true, tokoPemasangTercatat = true,
+                targetSdkApk = 29
+            )
+        )
+        assertEquals(29, StoreLogic.targetSdkMinimumSenyap(31))
+        assertEquals(30, StoreLogic.targetSdkMinimumSenyap(33))
+        assertEquals(31, StoreLogic.targetSdkMinimumSenyap(34))
+        assertEquals(33, StoreLogic.targetSdkMinimumSenyap(35))
+        assertEquals(34, StoreLogic.targetSdkMinimumSenyap(36))
+        assertEquals(35, StoreLogic.targetSdkMinimumSenyap(37))
+    }
+
+    @Test
     fun kepalaDetailBersihTanpaPernakPernikBeranda() {
         val kepala = StoreLogic.elemenKepalaDetail("pla-Manager")
         // Kembali + nama SEKALI + pembuat; tanpa judul pengulang,

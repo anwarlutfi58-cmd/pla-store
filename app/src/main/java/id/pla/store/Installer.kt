@@ -102,7 +102,26 @@ object Installer {
         } catch (_: Exception) {
             null
         }
-        return pemasang == context.packageName
+        if (pemasang == context.packageName) return true
+        // Android 14+: pemilik update (update owner) juga berhak
+        // update senyap, walau pemasang tercatatnya aplikasi lain.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val pemilik = try {
+                pm.getInstallSourceInfo(namaPaket).updateOwnerPackageName
+            } catch (_: Exception) {
+                null
+            }
+            if (pemilik == context.packageName) return true
+        }
+        return false
+    }
+
+    /** targetSdk di dalam berkas APK unduhan, untuk syarat senyap Android. */
+    fun targetSdkApk(context: Context, berkasApk: File): Int? {
+        @Suppress("DEPRECATION")
+        val info = context.packageManager.getPackageArchiveInfo(berkasApk.absolutePath, 0)
+            ?: return null
+        return info.applicationInfo?.targetSdkVersion
     }
 
     private fun pengirimStatus(
@@ -131,29 +150,28 @@ object Installer {
      * Memulai sesi pemasangan. Hasilnya datang lewat broadcast
      * [ACTION_STATUS] yang diterima MainActivity.
      *
-     * [senyap] true hanya bila [StoreLogic.instalSenyapBoleh] mengizinkan
-     * (Android 12+, update aplikasi yang dulu dipasang dari toko ini):
-     * pemasangan berjalan sampai selesai tanpa ketukan kedua. Bila
-     * false, konfirmasi sistem ditampilkan apa adanya oleh Android.
+     * Satu pencet: di Android 12+ selalu meminta
+     * USER_ACTION_NOT_REQUIRED untuk semua jalur (instal katalog,
+     * perbarui katalog, memperbarui PLA Store sendiri). Bila
+     * syarat senyap Android terpenuhi, pemasangan selesai tanpa
+     * ketukan kedua; bila tidak, Android mengirim
+     * STATUS_PENDING_USER_ACTION dan MainActivity langsung
+     * membuka satu konfirmasi sistem itu. Android di bawah 12
+     * tidak punya pilihan ini, konfirmasi sistem selalu tampil.
      */
     fun pasang(
         context: Context,
         berkasApk: File,
         namaPaket: String,
-        labelVarian: String,
-        senyap: Boolean
+        labelVarian: String
     ) {
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(
             PackageInstaller.SessionParams.MODE_FULL_INSTALL
         )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (StoreLogic.mintaTanpaAksiPengguna(Build.VERSION.SDK_INT)) {
             params.setRequireUserAction(
-                if (senyap) {
-                    PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED
-                } else {
-                    PackageInstaller.SessionParams.USER_ACTION_REQUIRED
-                }
+                PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED
             )
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

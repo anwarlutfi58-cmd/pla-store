@@ -298,17 +298,59 @@ object StoreLogic {
     }
 
     /**
-     * Instal/update senyap (tanpa ketukan kedua) hanya diminta bila
-     * Android mengizinkan: Android 12+ (API 31), aplikasi sudah
-     * terpasang (update, bukan instal pertama), dan PLA Store adalah
-     * pemasang tercatatnya (installer-of-record). Di luar itu Android
-     * mewajibkan konfirmasi sistem dan toko menampilkannya apa adanya.
+     * Satu pencet seperti Google Play Store (perintah Lutfi
+     * 16 Des 2026): di Android 12+ (API 31) toko SELALU meminta
+     * pemasangan tanpa aksi pengguna lagi
+     * (USER_ACTION_NOT_REQUIRED), untuk instal katalog, perbarui
+     * katalog, dan memperbarui PLA Store sendiri. Android yang
+     * memutuskan: bila syarat senyapnya terpenuhi pemasangan
+     * berjalan sendiri sampai selesai; bila tidak, Android
+     * menampilkan SATU konfirmasi sistemnya dan toko langsung
+     * membukanya tanpa langkah perantara buatan toko. Toko tidak
+     * lagi menebak-nebak dengan gerbang sendiri yang lebih ketat
+     * dari Android (sebab lama konfirmasi tetap muncul, termasuk
+     * larangan senyap memperbarui diri sendiri padahal Android
+     * mengizinkannya).
+     */
+    fun mintaTanpaAksiPengguna(sdkInt: Int): Boolean = sdkInt >= 31
+
+    /**
+     * Batas bawah targetSdk APK yang dipasang agar Android mau
+     * senyap; batas ini naik tiap versi Android (dokumentasi
+     * PackageInstaller.SessionParams.setRequireUserAction):
+     * Android 12-12L target 29+, 13 target 30+, 14 target 31+,
+     * 15 target 33+, 16 target 34+, 17 target 35+.
+     */
+    fun targetSdkMinimumSenyap(sdkInt: Int): Int = when {
+        sdkInt >= 37 -> 35
+        sdkInt == 36 -> 34
+        sdkInt == 35 -> 33
+        sdkInt == 34 -> 31
+        sdkInt == 33 -> 30
+        sdkInt >= 31 -> 29
+        else -> Int.MAX_VALUE
+    }
+
+    /**
+     * Perkiraan jujur apakah Android akan memasang senyap, hanya
+     * untuk teks keadaan ("Memasang otomatis…" lawan "setujui
+     * layar sistem bila muncul"). Syarat Android: API 31+,
+     * aplikasi sudah terpasang (update), toko adalah pemasang
+     * tercatat/pemilik update-nya ATAU toko memperbarui dirinya
+     * sendiri, dan targetSdk APK mencapai batas versi Android
+     * ini. Permintaan senyapnya sendiri tetap selalu dikirim
+     * (lihat [mintaTanpaAksiPengguna]); perkiraan ini tidak
+     * pernah menahan permintaan itu.
      */
     fun instalSenyapBoleh(
         sdkInt: Int,
         sudahTerpasang: Boolean,
-        tokoPemasangTercatat: Boolean
-    ): Boolean = sdkInt >= 31 && sudahTerpasang && tokoPemasangTercatat
+        tokoPemasangTercatat: Boolean,
+        memperbaruiDiriSendiri: Boolean = false,
+        targetSdkApk: Int? = null
+    ): Boolean = sdkInt >= 31 && sudahTerpasang &&
+        (tokoPemasangTercatat || memperbaruiDiriSendiri) &&
+        (targetSdkApk == null || targetSdkApk >= targetSdkMinimumSenyap(sdkInt))
 
     /**
      * Kepala halaman detail bersih ala Google Play Store: tombol
