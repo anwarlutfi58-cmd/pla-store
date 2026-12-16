@@ -169,7 +169,9 @@ object Installer {
         val params = PackageInstaller.SessionParams(
             PackageInstaller.SessionParams.MODE_FULL_INSTALL
         )
-        if (StoreLogic.mintaTanpaAksiPengguna(Build.VERSION.SDK_INT)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            StoreLogic.mintaTanpaAksiPengguna(Build.VERSION.SDK_INT)
+        ) {
             params.setRequireUserAction(
                 PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED
             )
