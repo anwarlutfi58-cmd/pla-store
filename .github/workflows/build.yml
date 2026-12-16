@@ -259,7 +259,7 @@ jobs:
             if [ "$kode" = "0" ]; then
               break
             fi
-            if ! grep -qiE "429|too many requests|could not resolve|read timed out|connection reset|failed to download" /tmp/build.log; then
+            if ! grep -qiE "429|too many requests|could not resolve|read timed out|connection reset|failed to download|failed to fetch maven" /tmp/build.log; then
               echo "Build gagal bukan karena jaringan; baris galat pertama:"
               grep -E "^e: |error:|FAILED|What went wrong" -A 3 /tmp/build.log | head -n 60 || true
               galat=$(grep -m1 -E "^e: |error:" /tmp/build.log || true)
