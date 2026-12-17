@@ -12,17 +12,17 @@
           "abi": "universal",
           "label": "Universal",
           "repo": "pla-store",
-          "sha256": "dfeb04e91a187cc88010f0892adee5d79c7db3926460f0bf67c687e78b4fa6c0",
+          "sha256": "cc835a4c07f03eb85b659b5ab60abeec12a4d5e10058ba5a8546dba7d912934f",
           "status": "terbit",
-          "ukuranByte": 6860320,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.67/PLA-Store-v1.0.67.apk",
-          "versionCode": 10067,
-          "versionName": "1.0.67"
+          "ukuranByte": 6860388,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.66/PLA-Store-v1.0.66.apk",
+          "versionCode": 10066,
+          "versionName": "1.0.66"
         }
       ]
     },
     {
-      "catatan": "PLA Manager update kali ini: pratinjau editor audio kini diputar langsung secara real time, tanpa menunggu render selesai. Menekan Putar langsung berbunyi, dan menggeser kontrol apa pun saat berbunyi langsung terdengar berubah dari posisi yang sama, sama persis dengan hasil simpan.",
+      "catatan": "PLA Manager update kali ini: pemutar mini di bawah Beranda kini punya tombol Lagu sebelumnya dan Lagu berikutnya yang benar-benar memindahkan lagu dalam antrean yang sama. Memutar atau membuka pemutar mini melanjutkan lagu dan nomor yang sedang berjalan, tidak kembali ke nomor satu, termasuk sesudah jeda lama.",
       "ikon": "",
       "kategori": "Alat Bantu",
       "nama": "PLA Manager",
@@ -33,23 +33,23 @@
           "abi": "arm64-v8a",
           "label": "64-bit",
           "repo": "pla-Manager",
-          "sha256": "7db15343f9b9782cd033755be7b253ae9cc181b1c5252095a7acb0fa708eeaa4",
+          "sha256": "613514bab9f932778a181be7a4957ec618c623337eb92d8c1aba2376b2321044",
           "status": "terbit",
-          "ukuranByte": 31175372,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.663/PLA-Manajer-64bit-v1.4.663.apk",
-          "versionCode": 1663,
-          "versionName": "1.4.663"
+          "ukuranByte": 31176921,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.664/PLA-Manajer-64bit-v1.4.664.apk",
+          "versionCode": 1664,
+          "versionName": "1.4.664"
         },
         {
           "abi": "armeabi-v7a",
           "label": "32-bit",
           "repo": "pla-Manager-C30",
-          "sha256": "21982a23e7f2bb71085b5b3885d143f3e2b19e036d8c29ef204c03afe70c349f",
+          "sha256": "2781fe68ec5fae5603e0c0d64832b21e391bdc5ec8ad5e1dc4535430d0ff0589",
           "status": "terbit",
-          "ukuranByte": 41658231,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.11/PLA-Manajer-C30-32bit-v1.4.11.apk",
-          "versionCode": 1011,
-          "versionName": "1.4.11"
+          "ukuranByte": 41659964,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.12/PLA-Manajer-C30-32bit-v1.4.12.apk",
+          "versionCode": 1012,
+          "versionName": "1.4.12"
         }
       ]
     },
