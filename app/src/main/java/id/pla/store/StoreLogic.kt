@@ -175,6 +175,70 @@ object StoreLogic {
         else hasil + (KATEGORI_LAINNYA to lainnya.toList())
     }
 
+    /** Kategori ternormalisasi satu aplikasi, sama seperti kelompokkan. */
+    fun kategoriAplikasi(aplikasi: Aplikasi): String =
+        aplikasi.kategori.trim()
+            .takeIf { it in KATEGORI_SAH } ?: KATEGORI_LAINNYA
+
+    /**
+     * Isi satu halaman kelompok: hanya aplikasi kelompok itu,
+     * urutan relatif tetap urutan katalog. Kelompok lain tidak
+     * ikut terbawa, seperti menu WhatsApp yang sendiri-sendiri
+     * (koreksi Bos 17 Des 2026).
+     */
+    fun isiKelompok(
+        aplikasi: List<Aplikasi>,
+        kategori: String
+    ): List<Aplikasi> =
+        aplikasi.filter { kategoriAplikasi(it) == kategori }
+
+    /** Satu baris menu kelompok di beranda. */
+    data class MenuKelompok(
+        val kategori: String,
+        val daftar: List<Aplikasi>,
+        val jumlahPembaruan: Int
+    ) {
+        val jumlah: Int get() = daftar.size
+    }
+
+    /**
+     * Menu kelompok beranda: satu baris satu kelompok, kelompok
+     * kosong (Media Sosial selagi belum ada isinya, Lainnya bila
+     * tidak ada aplikasi asing) tidak tampil. [paketAdaPembaruan]
+     * adalah paket yang jujur ada pembaruannya dari perbandingan
+     * katalog vs terpasang, supaya baris kelompok bisa
+     * menyebutkannya dan pembaruan tetap mudah diketahui.
+     */
+    fun menuKelompok(
+        aplikasi: List<Aplikasi>,
+        paketAdaPembaruan: Set<String> = emptySet()
+    ): List<MenuKelompok> =
+        kelompokkan(aplikasi).map { (kategori, daftar) ->
+            MenuKelompok(
+                kategori = kategori,
+                daftar = daftar,
+                jumlahPembaruan = daftar.count {
+                    it.packageName in paketAdaPembaruan
+                }
+            )
+        }
+
+    /**
+     * Keterangan baris menu kelompok, terbaca satu kali sesudah
+     * nama kelompoknya: jumlah aplikasi, dan jumlah pembaruan
+     * bila ada. Contoh: "1 aplikasi", "4 aplikasi, 2 ada
+     * pembaruan".
+     */
+    fun keteranganMenuKelompok(
+        jumlah: Int,
+        jumlahPembaruan: Int
+    ): String = buildString {
+        append("$jumlah aplikasi")
+        if (jumlahPembaruan > 0) {
+            append(", $jumlahPembaruan ada pembaruan")
+        }
+    }
+
     /**
      * Keadaan versi terpasang yang tinggal di daftar/detail dan
      * bisa didengar kapan saja, bukan pengumuman sekali lewat.

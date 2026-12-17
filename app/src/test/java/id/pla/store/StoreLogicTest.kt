@@ -680,6 +680,95 @@ class StoreLogicTest {
     }
 
     @Test
+    fun menuKelompokSendiriSendiriTanpaKelompokKosong() {
+        // Menu kelompok beranda seperti WhatsApp (koreksi Bos
+        // 17 Des 2026): satu baris satu kelompok, Media Sosial
+        // kosong tidak tampil, Lainnya hanya bila ada isinya.
+        val daftar = listOf(
+            appContoh("PLA Manager", "Alat Bantu"),
+            appContoh("PLA Game", "Game"),
+            appContoh("PLA Player", "Musik dan Audio"),
+            appContoh("PLA Voice Keyboard", "Aksesibilitas"),
+            appContoh("PLA Installer", "Alat Bantu"),
+            appContoh("Nusantara AI", "Islami")
+        )
+        val menu = StoreLogic.menuKelompok(daftar)
+        assertEquals(
+            listOf(
+                "Alat Bantu", "Game", "Musik dan Audio",
+                "Aksesibilitas", "Islami"
+            ),
+            menu.map { it.kategori }
+        )
+        assertFalse(menu.any { it.kategori == "Media Sosial" })
+        assertFalse(menu.any { it.kategori == "Lainnya" })
+        // Jumlah per kelompok benar.
+        assertEquals(
+            listOf(2, 1, 1, 1, 1), menu.map { it.jumlah }
+        )
+        assertEquals(
+            daftar.size, menu.sumOf { it.jumlah }
+        )
+    }
+
+    @Test
+    fun isiHalamanKelompokHanyaKelompokItu() {
+        val daftar = listOf(
+            appContoh("PLA Manager", "Alat Bantu"),
+            appContoh("PLA Game", "Game"),
+            appContoh("PLA Player", "Musik dan Audio"),
+            appContoh("PLA Installer", "Alat Bantu"),
+            appContoh("Asing", "Kategori Ngawur")
+        )
+        // Ketuk Game: hanya PLA Game, tidak ada aplikasi lain.
+        assertEquals(
+            listOf("PLA Game"),
+            StoreLogic.isiKelompok(daftar, "Game").map { it.nama }
+        )
+        // Urutan relatif di dalam kelompok tetap urutan katalog.
+        assertEquals(
+            listOf("PLA Manager", "PLA Installer"),
+            StoreLogic.isiKelompok(daftar, "Alat Bantu").map { it.nama }
+        )
+        // Kategori asing masuk Lainnya, kelompok kosong isinya kosong.
+        assertEquals(
+            listOf("Asing"),
+            StoreLogic.isiKelompok(daftar, "Lainnya").map { it.nama }
+        )
+        assertTrue(
+            StoreLogic.isiKelompok(daftar, "Media Sosial").isEmpty()
+        )
+    }
+
+    @Test
+    fun keteranganMenuKelompokJumlahDanPembaruan() {
+        assertEquals(
+            "1 aplikasi", StoreLogic.keteranganMenuKelompok(1, 0)
+        )
+        assertEquals(
+            "4 aplikasi, 2 ada pembaruan",
+            StoreLogic.keteranganMenuKelompok(4, 2)
+        )
+        // Jumlah pembaruan dihitung dari paket yang ada
+        // pembaruannya, per kelompoknya sendiri.
+        val daftar = listOf(
+            appContoh("PLA Manager", "Alat Bantu"),
+            appContoh("PLA Game", "Game"),
+            appContoh("PLA Installer", "Alat Bantu")
+        )
+        val menu = StoreLogic.menuKelompok(
+            daftar,
+            paketAdaPembaruan = setOf("id.pla.plagame")
+        )
+        assertEquals(
+            0, menu.first { it.kategori == "Alat Bantu" }.jumlahPembaruan
+        )
+        assertEquals(
+            1, menu.first { it.kategori == "Game" }.jumlahPembaruan
+        )
+    }
+
+    @Test
     fun kategoriTerbacaDariKatalog() {
         val json = """
             {"versiKatalog": 43, "diperbarui": "16 Desember 2026",

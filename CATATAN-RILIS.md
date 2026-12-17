@@ -1,1 +1,1 @@
-PLA Store update kali ini: instal dan perbarui kini benar-benar satu pencet seperti Google Play Store — pencet sekali lalu tunggu sampai 100 persen dan selesai, termasuk memperbarui PLA Store sendiri. Satu layar persetujuan sistem hanya muncul bila Android mewajibkannya, misalnya instal pertama.
+PLA Store update kali ini: beranda kini menu kelompok sendiri-sendiri seperti WhatsApp — Alat Bantu, Game, Musik dan Audio, Aksesibilitas, dan Islami masing-masing punya halaman sendiri, diketuk untuk melihat isinya.

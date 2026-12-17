@@ -69,6 +69,7 @@ import id.pla.design.PlaIcons
 import id.pla.design.PlaInfoRow
 import id.pla.design.PlaLiveStatus
 import id.pla.design.PlaLoading
+import id.pla.design.PlaMenuRow
 import id.pla.design.PlaProgress
 import id.pla.design.PlaPrimaryButton
 import id.pla.design.PlaScreen
@@ -139,6 +140,8 @@ class MainActivity : ComponentActivity() {
     private var memuat by mutableStateOf(true)
     private var gagalMuat by mutableStateOf(false)
     private var detailPaket by mutableStateOf<String?>(null)
+    /** Kelompok yang halamannya sedang dibuka; null = menu kelompok. */
+    private var kelompokTerbuka by mutableStateOf<String?>(null)
     private var bantuanTerbuka by mutableStateOf(false)
     private var panduanTerbuka by mutableStateOf(false)
     private var penandaSegar by mutableStateOf(0)
@@ -438,12 +441,16 @@ class MainActivity : ComponentActivity() {
             katalogSaatIni?.aplikasi?.firstOrNull { it.packageName == paket }
         }
         BackHandler(
-            enabled = bantuanTerbuka || panduanTerbuka || aplikasiDetail != null
+            enabled = bantuanTerbuka || panduanTerbuka ||
+                aplikasiDetail != null || kelompokTerbuka != null
         ) {
             when {
                 panduanTerbuka -> panduanTerbuka = false
                 bantuanTerbuka -> bantuanTerbuka = false
-                else -> detailPaket = null
+                // Dari detail kembali ke halaman kelompoknya,
+                // dari halaman kelompok kembali ke menu kelompok.
+                aplikasiDetail != null -> detailPaket = null
+                else -> kelompokTerbuka = null
             }
         }
         // Nama panel unik per layar (Standar Akses PLA): pindah
@@ -452,6 +459,7 @@ class MainActivity : ComponentActivity() {
             panduanTerbuka -> "Panduan PLA Store"
             bantuanTerbuka -> "Bantuan PLA Store"
             aplikasiDetail != null -> "Detail aplikasi"
+            kelompokTerbuka != null -> "Halaman kelompok"
             else -> "Beranda PLA Store"
         }
         Column(modifier = Modifier.fillMaxSize()) {
@@ -470,6 +478,16 @@ class MainActivity : ComponentActivity() {
                 aplikasiDetail != null && katalogSaatIni != null -> PlaTopBar(
                     title = "",
                     onBack = { detailPaket = null }
+                )
+                // Halaman kelompok: judul kelompok sekali di bilah
+                // atas, Kembali terbaca sekali, isi halaman hanya
+                // aplikasi kelompok itu.
+                kelompokTerbuka != null && katalogSaatIni != null -> PlaTopBar(
+                    title = kelompokTerbuka ?: "",
+                    onBack = { kelompokTerbuka = null },
+                    actionIcon = PlaIcons.Refresh,
+                    actionLabel = "Segarkan daftar aplikasi",
+                    onAction = { muatDanTampilkan() }
                 )
                 else -> PlaTopBar(
                     title = "PLA Store",
@@ -499,6 +517,8 @@ class MainActivity : ComponentActivity() {
                         bantuanTerbuka -> LayarBantuan()
                         aplikasiDetail != null && katalogSaatIni != null ->
                             LayarDetail(aplikasiDetail, katalogSaatIni)
+                        kelompokTerbuka != null && katalogSaatIni != null ->
+                            LayarKelompok(kelompokTerbuka!!, katalogSaatIni)
                         else -> LayarBeranda(katalogSaatIni)
                     }
                 }
@@ -521,6 +541,35 @@ class MainActivity : ComponentActivity() {
                     vertical = PlaSpacing.s
                 )
             )
+            // Perbarui PLA Store tetap di beranda dekat Segarkan
+            // (bilah atas) bila ada versi toko lebih baru: satu
+            // pencet lalu tunggu, sama seperti aplikasi lain.
+            val rilisToko = rilisTokoTerbaru
+            if (tampilPerbaruiToko && rilisToko != null) {
+                PlaPrimaryButton(
+                    text = "Perbarui PLA Store",
+                    onClick = { perbaruiTokoSendiri(rilisToko) },
+                    enabled = prosesToko.tombolAktif,
+                    modifier = Modifier
+                        .padding(
+                            horizontal = PlaSpacing.screenMargin,
+                            vertical = PlaSpacing.s
+                        )
+                        .clearAndSetSemantics {
+                            contentDescription =
+                                StoreLogic.labelTombolPerbaruiToko(rilisToko)
+                            role = Role.Button
+                            onClick { perbaruiTokoSendiri(rilisToko); true }
+                        }
+                )
+                Box(
+                    modifier = Modifier.padding(
+                        horizontal = PlaSpacing.screenMargin
+                    )
+                ) {
+                    BlokProses(prosesToko, "PLA Store")
+                }
+            }
             PlaSecondaryButton(
                 text = PanduanPemasangan.JUDUL_LAYAR,
                 onClick = { panduanTerbuka = true },
@@ -569,16 +618,21 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 else -> {
-                    // Berkelompok ala Google Play Store (perintah
-                    // Bos 16 Des 2026): judul kelompok sebagai
-                    // heading terbaca satu kali, aplikasi di
-                    // bawahnya, urutan relatif tidak diacak.
-                    // Kelompok kosong tidak tampil.
-                    val kelompok = StoreLogic.kelompokkan(
-                        StoreLogic.urutkanDaftar(
-                            katalogSaatIni.aplikasi,
-                            pembaruanTokoTersedia = tampilPerbaruiToko
-                        )
+                    // Menu kelompok sendiri-sendiri seperti WhatsApp
+                    // (koreksi Bos 17 Des 2026): beranda hanya menu
+                    // kelompok, satu baris satu kelompok; diketuk
+                    // membuka halaman kelompok itu saja. Bukan lagi
+                    // judul kategori berjejer dengan aplikasi dalam
+                    // satu daftar. Kelompok kosong tidak tampil,
+                    // urutan kelompok dan urutan relatif aplikasi
+                    // tetap seperti yang sudah disukai Bos.
+                    val daftarTampil = StoreLogic.urutkanDaftar(
+                        katalogSaatIni.aplikasi,
+                        pembaruanTokoTersedia = tampilPerbaruiToko
+                    )
+                    val menu = StoreLogic.menuKelompok(
+                        daftarTampil,
+                        paketAdaPembaruan(daftarTampil, perangkat64)
                     )
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -587,23 +641,119 @@ class MainActivity : ComponentActivity() {
                             vertical = PlaSpacing.s
                         )
                     ) {
-                        for ((kategori, daftar) in kelompok) {
-                            item(key = "kategori-$kategori") {
-                                PlaSectionTitle(kategori)
-                            }
-                            items(
-                                daftar,
-                                key = { it.packageName }
-                            ) { aplikasi ->
-                                BarisAplikasi(
-                                    aplikasi, katalogSaatIni, perangkat64
-                                )
-                            }
+                        items(menu, key = { it.kategori }) { kelompok ->
+                            PlaMenuRow(
+                                icon = PlaIcons.Apps,
+                                title = kelompok.kategori,
+                                subtitle = StoreLogic.keteranganMenuKelompok(
+                                    kelompok.jumlah,
+                                    kelompok.jumlahPembaruan
+                                ),
+                                onClickLabel = "Buka kelompok"
+                            ) { kelompokTerbuka = kelompok.kategori }
+                            HorizontalDivider(
+                                modifier = Modifier.padding(start = 56.dp),
+                                thickness = 1.dp,
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            )
                         }
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Halaman satu kelompok: hanya aplikasi kelompok itu, urutan
+     * relatif tetap, tombol dan label sama seperti sebelumnya.
+     * Kembali lewat tombol Kembali bilah atas atau tombol kembali
+     * HP, dua-duanya ke menu kelompok.
+     */
+    @Composable
+    private fun LayarKelompok(kategori: String, katalogSaatIni: Katalog) {
+        val perangkat64 = KatalogLoader.perangkat64Bit()
+        val isi = StoreLogic.isiKelompok(
+            StoreLogic.urutkanDaftar(
+                katalogSaatIni.aplikasi,
+                pembaruanTokoTersedia = tampilPerbaruiToko
+            ),
+            kategori
+        )
+        if (isi.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = PlaSpacing.screenMargin)
+            ) {
+                PlaEmptyState(
+                    text = "Belum ada aplikasi di kelompok ini",
+                    buttonText = "Kembali",
+                    onButton = { kelompokTerbuka = null }
+                )
+            }
+            return
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                horizontal = PlaSpacing.screenMargin,
+                vertical = PlaSpacing.s
+            )
+        ) {
+            items(isi, key = { it.packageName }) { aplikasi ->
+                BarisAplikasi(aplikasi, katalogSaatIni, perangkat64)
+            }
+        }
+    }
+
+    /**
+     * Paket yang jujur ada pembaruannya: versi katalog lebih baru
+     * dari yang terpasang. PLA Store sendiri mengikuti pemeriksaan
+     * rilis toko. Dipakai baris menu kelompok supaya pembaruan
+     * tetap mudah diketahui tanpa membuka tiap kelompok.
+     */
+    private fun paketAdaPembaruan(
+        daftar: List<Aplikasi>,
+        perangkat64: Boolean
+    ): Set<String> {
+        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+        return daftar.filter { aplikasi ->
+            if (aplikasi.packageName == packageName) {
+                tampilPerbaruiToko
+            } else {
+                val varian = StoreLogic.pilihVarian(
+                    aplikasi, perangkat64,
+                    prefs.getString(
+                        kunciVarianTerakhir(aplikasi.packageName), null
+                    )
+                )
+                StoreLogic.keadaan(
+                    KatalogLoader.versionCodeTerpasang(
+                        this, aplikasi.packageName
+                    ),
+                    varian
+                ) == Keadaan.ADA_PEMBARUAN
+            }
+        }.map { it.packageName }.toSet()
+    }
+
+    /** Satu pencet memperbarui PLA Store sendiri dari beranda. */
+    private fun perbaruiTokoSendiri(rilis: RilisToko) {
+        val aplikasiToko = katalog?.aplikasi?.firstOrNull {
+            it.packageName == packageName
+        } ?: Aplikasi(
+            nama = "PLA Store", packageName = packageName,
+            repo = "pla-store", catatan = "", ikonUrl = "",
+            varian = emptyList(), kategori = "Alat Bantu"
+        )
+        val varian = Varian(
+            label = "Universal", abi = "universal", repo = "pla-store",
+            status = "terbit", versionName = rilis.versionName,
+            versionCode = rilis.versionCode,
+            ukuranByte = rilis.ukuranByte, url = rilis.url,
+            sha256 = rilis.sha256
+        )
+        mulaiUnduhDanPasang(aplikasiToko, varian, katalog, prosesToko)
     }
 
     /**
@@ -1020,8 +1170,11 @@ class MainActivity : ComponentActivity() {
             )
             BagianBantuan(
                 "Memperbarui",
-                "Ada pembaruan berarti versi baru tersedia. Ketuk nama " +
-                    "aplikasi, lalu ketuk Perbarui di kanan."
+                "Aplikasi berkelompok sendiri-sendiri di beranda: Alat " +
+                    "Bantu, Game, Musik dan Audio, Aksesibilitas, " +
+                    "dan Islami. Ketuk kelompoknya, ketuk nama " +
+                    "aplikasi, lalu ketuk Perbarui di kanan. Kelompok " +
+                    "yang berisi pembaruan menyebutkannya di barisnya."
             )
             BagianBantuan(
                 "Catatan pembaruan",
@@ -1039,8 +1192,9 @@ class MainActivity : ComponentActivity() {
             )
             BagianBantuan(
                 "Perbarui PLA Store",
-                "PLA Store hanya muncul di daftar bila ada versi " +
-                    "baru. Ketuk PLA Store, lalu Perbarui."
+                "Bila ada versi toko lebih baru, tombol Perbarui PLA " +
+                    "Store tampil di beranda. Pencet sekali lalu " +
+                    "tunggu sampai selesai."
             )
             BagianBantuan(
                 "Memulihkan katalog",
