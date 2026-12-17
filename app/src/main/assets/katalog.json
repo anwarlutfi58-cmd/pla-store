@@ -22,7 +22,7 @@
    ]
   },
   {
-   "catatan": "PLA Manager update kali ini: pratinjau editor audio kini diputar langsung secara real time, tanpa menunggu render selesai. Menekan Putar langsung berbunyi, dan menggeser kontrol apa pun saat berbunyi langsung terdengar berubah dari posisi yang sama, sama persis dengan hasil simpan.",
+   "catatan": "PLA Manager update kali ini: Crossover 4-Way diperbaiki seperti crossover analog — 1W Subwoofer, 2W Bass, 3W Menengah, 4W Tinggi, tiap way satu penggeser Frekuensi dan satu Volume sendiri. Subwoofer 20–120 Hz diatur pengguna, Bass mulai 60 Hz bisa diatur naik. Segarkan mengembalikan semua frekuensi dan volume ke 0 persen, benar-benar nol.",
    "ikon": "",
    "kategori": "Alat Bantu",
    "nama": "PLA Manager",
@@ -33,23 +33,23 @@
      "abi": "arm64-v8a",
      "label": "64-bit",
      "repo": "pla-Manager",
-     "sha256": "7db15343f9b9782cd033755be7b253ae9cc181b1c5252095a7acb0fa708eeaa4",
+     "sha256": "a5925276ac759af227296d3d75eb59419a8aa54e7a8724a9caa4a1e5c8137337",
      "status": "terbit",
-     "ukuranByte": 31175372,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.663/PLA-Manajer-64bit-v1.4.663.apk",
-     "versionCode": 1663,
-     "versionName": "1.4.663"
+     "ukuranByte": 31176723,
+     "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.674/PLA-Manajer-64bit-v1.4.674.apk",
+     "versionCode": 1674,
+     "versionName": "1.4.674"
     },
     {
      "abi": "armeabi-v7a",
      "label": "32-bit",
      "repo": "pla-Manager-C30",
-     "sha256": "21982a23e7f2bb71085b5b3885d143f3e2b19e036d8c29ef204c03afe70c349f",
+     "sha256": "43496a19de06117166fa45aef6318b5e0ecd8692128960c11110d97f6c27b7db",
      "status": "terbit",
-     "ukuranByte": 41658231,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.11/PLA-Manajer-C30-32bit-v1.4.11.apk",
-     "versionCode": 1011,
-     "versionName": "1.4.11"
+     "ukuranByte": 41658848,
+     "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.22/PLA-Manajer-C30-32bit-v1.4.22.apk",
+     "versionCode": 1022,
+     "versionName": "1.4.22"
     }
    ]
   },
@@ -257,5 +257,5 @@
  "diperbarui": "2026-12-17",
  "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
  "tandaTangan": "",
- "versiKatalog": 57
+ "versiKatalog": 61
 }

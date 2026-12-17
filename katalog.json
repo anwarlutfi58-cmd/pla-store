@@ -22,7 +22,7 @@
    ]
   },
   {
-   "catatan": "pla-Manager update kali ini: Crossover diperbaiki persis seperti crossover analog — judulnya cukup Crossover 4-Way tanpa keterangan panjang, empat way terpisah 1W Subwoofer, 2W Bass, 3W Menengah, 4W Tinggi, tiap way tepat satu penggeser Frekuensi dan satu penggeser Volume yang berdiri sendiri, tidak ada lagi Bass bawah dan Bass atas terpisah. Subwoofer mulai 20 Hz standar audio sampai 120 Hz dan titiknya diatur pengguna, bisa 20, 31, 40, 60 Hz dan seterusnya; Bass titiknya mulai 60 Hz mengikuti karakternya dan bisa diatur naik. Segarkan mengembalikan frekuensi dan volume semuanya 0 persen benar-benar nol, bukan 100 atau 19 persen lagi.",
+   "catatan": "PLA Manager update kali ini: Crossover 4-Way diperbaiki seperti crossover analog — 1W Subwoofer, 2W Bass, 3W Menengah, 4W Tinggi, tiap way satu penggeser Frekuensi dan satu Volume sendiri. Subwoofer 20–120 Hz diatur pengguna, Bass mulai 60 Hz bisa diatur naik. Segarkan mengembalikan semua frekuensi dan volume ke 0 persen, benar-benar nol.",
    "ikon": "",
    "kategori": "Alat Bantu",
    "nama": "PLA Manager",
@@ -257,5 +257,5 @@
  "diperbarui": "2026-12-17",
  "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
  "tandaTangan": "",
- "versiKatalog": 60
+ "versiKatalog": 61
 }

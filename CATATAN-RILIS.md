@@ -1,1 +1,1 @@
-PLA Store update kali ini: beranda kini menu kelompok sendiri-sendiri seperti WhatsApp — Alat Bantu, Game, Musik dan Audio, Aksesibilitas, dan Islami masing-masing punya halaman sendiri, diketuk untuk melihat isinya.
+PLA Store update kali ini: katalog diselaraskan dan catatan pembaruan PLA Manager diringkas, supaya pembaruan aplikasi tampil benar di toko.
