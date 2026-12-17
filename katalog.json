@@ -12,12 +12,12 @@
           "abi": "universal",
           "label": "Universal",
           "repo": "pla-store",
-          "sha256": "cc835a4c07f03eb85b659b5ab60abeec12a4d5e10058ba5a8546dba7d912934f",
+          "sha256": "dfeb04e91a187cc88010f0892adee5d79c7db3926460f0bf67c687e78b4fa6c0",
           "status": "terbit",
-          "ukuranByte": 6860388,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.66/PLA-Store-v1.0.66.apk",
-          "versionCode": 10066,
-          "versionName": "1.0.66"
+          "ukuranByte": 6860320,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.67/PLA-Store-v1.0.67.apk",
+          "versionCode": 10067,
+          "versionName": "1.0.67"
         }
       ]
     },
@@ -257,5 +257,5 @@
   "diperbarui": "2026-12-17",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
   "tandaTangan": "",
-  "versiKatalog": 52
+  "versiKatalog": 53
 }
