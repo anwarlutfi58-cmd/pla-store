@@ -212,7 +212,7 @@
    ]
   },
   {
-   "catatan": "Nusantara AI update kali ini: AI langsung bisa dipakai tanpa mengisi token, memakai token bawaan berurutan (bila satu kena kuota, lanjut berikutnya). Model AI diperbarui ke model yang terbukti hidup. Kunci API sendiri di Pengaturan API tetap bisa dipakai dan didahulukan.",
+   "catatan": "Nusantara AI update kali ini: Konsultasi Kesehatan AI tidak lagi menampilkan keterangan disclaimer, langsung memberi saran terbaik.",
    "ikon": "",
    "kategori": "Islami",
    "nama": "Nusantara AI",
@@ -223,12 +223,12 @@
      "abi": "universal",
      "label": "Universal",
      "repo": "Nusantara",
-     "sha256": "387810289368f5523cb83d21e4a84f65cf1f89096684ee40d41400e79886042c",
+     "sha256": "8e1fbb2d005ad9535539ec3a04db781f34a2811a0d483cf0085746bc8cca1c13",
      "status": "terbit",
-     "ukuranByte": 14441599,
-     "url": "https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/v1.0.42/Nusantara-AI-v1.0.42.apk",
-     "versionCode": 42,
-     "versionName": "1.0.42"
+     "ukuranByte": 14441627,
+     "url": "https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/v1.0.43/Nusantara-AI-v1.0.43.apk",
+     "versionCode": 43,
+     "versionName": "1.0.43"
     }
    ]
   },
@@ -257,5 +257,5 @@
  "diperbarui": "2026-12-17",
  "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
  "tandaTangan": "",
- "versiKatalog": 56
+ "versiKatalog": 57
 }
