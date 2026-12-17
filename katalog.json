@@ -22,7 +22,7 @@
    ]
   },
   {
-   "catatan": "pla-Manager update kali ini: Kendali Crossover di equalizer global dan editor audio kini memakai volume persen yang terbaca jelas — 100 persen normal, 50 persen setengah, bisa di atas 100, dan 0 persen berarti pita mati. Tiap pita hanya mengendalikan wilayahnya sendiri, dan layar crossover bersih dari teks penjelasan: tinggal nama pita, frekuensi, dan volume persen.",
+   "catatan": "pla-Manager update kali ini: Crossover diperbaiki sampai benar-benar terasa berubah — volume tiap pita mulai dari 0 persen di ujung kiri sampai mentok 200 persen, tanpa minus/plus dan tanpa titik tengah seperti equalizer; 0 persen datar apa adanya, 50 persen dinaikkan setengah, 100 persen dinaikkan penuh. Menggeser volume atau frekuensi crossover kini menyalakan efeknya sendiri bila masih mati, Penggeser frekuensi terbaca persen dan Hz-nya, satu strip benar-benar mengubah wilayah suara, volume pita menaikkan suara pitanya saja tanpa mengubah volume HP, dan Segarkan mengembalikan semua volume crossover ke 0 persen benar-benar nol. Bilah pemutar mini di Beranda kini cukup judul, Putar, dan Tutup.",
    "ikon": "",
    "kategori": "Alat Bantu",
    "nama": "PLA Manager",
@@ -33,23 +33,23 @@
      "abi": "arm64-v8a",
      "label": "64-bit",
      "repo": "pla-Manager",
-     "sha256": "95a8fe17d57cdba56f05b4905c3dada75abf34ed1b7231076daaa062d991b5d7",
+     "sha256": "4e81287ae548ebf24a4b579ba32f04858be01b6593368101f25f808f293831fa",
      "status": "terbit",
-     "ukuranByte": 31181894,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.668/PLA-Manajer-64bit-v1.4.668.apk",
-     "versionCode": 1668,
-     "versionName": "1.4.668"
+     "ukuranByte": 31182516,
+     "url": "https://github.com/anwarlutfi58-cmd/pla-Manager/releases/download/v1.4.671/PLA-Manajer-64bit-v1.4.671.apk",
+     "versionCode": 1671,
+     "versionName": "1.4.671"
     },
     {
      "abi": "armeabi-v7a",
      "label": "32-bit",
      "repo": "pla-Manager-C30",
-     "sha256": "38c1a24709fe4b3be4b949f3a3ef36e23097cac7c7ed8b62539e4e1c1fe4ba13",
+     "sha256": "113d2a68e4b4d6d9f763aed2757e91d84ddac6b5ef47386d4c541a1d2a92efff",
      "status": "terbit",
-     "ukuranByte": 41664457,
-     "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.16/PLA-Manajer-C30-32bit-v1.4.16.apk",
-     "versionCode": 1016,
-     "versionName": "1.4.16"
+     "ukuranByte": 41664093,
+     "url": "https://github.com/anwarlutfi58-cmd/pla-Manager-C30/releases/download/v1.4.19/PLA-Manajer-C30-32bit-v1.4.19.apk",
+     "versionCode": 1019,
+     "versionName": "1.4.19"
     }
    ]
   },
@@ -257,5 +257,5 @@
  "diperbarui": "2026-12-17",
  "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
  "tandaTangan": "",
- "versiKatalog": 58
+ "versiKatalog": 59
 }
