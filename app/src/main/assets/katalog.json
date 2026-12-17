@@ -1,7 +1,7 @@
 {
   "aplikasi": [
     {
-      "catatan": "PLA Store update kali ini: instal dan perbarui kini benar-benar satu pencet seperti Google Play Store — pencet sekali lalu tunggu sampai 100 persen dan selesai, termasuk memperbarui PLA Store sendiri. Satu layar persetujuan sistem hanya muncul bila Android mewajibkannya, misalnya instal pertama.",
+      "catatan": "PLA Store update kali ini: beranda kini menu kelompok sendiri-sendiri seperti WhatsApp — Alat Bantu, Game, Musik dan Audio, Aksesibilitas, dan Islami masing-masing punya halaman sendiri, diketuk untuk melihat isinya.",
       "ikon": "",
       "kategori": "Alat Bantu",
       "nama": "PLA Store",
@@ -12,12 +12,12 @@
           "abi": "universal",
           "label": "Universal",
           "repo": "pla-store",
-          "sha256": "f3d248927194ae24eb0c13f92876f50846e00e2d2cfdb7f47e77a20730b9c452",
+          "sha256": "cc835a4c07f03eb85b659b5ab60abeec12a4d5e10058ba5a8546dba7d912934f",
           "status": "terbit",
-          "ukuranByte": 6860336,
-          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.65/PLA-Store-v1.0.65.apk",
-          "versionCode": 10065,
-          "versionName": "1.0.65"
+          "ukuranByte": 6860388,
+          "url": "https://github.com/anwarlutfi58-cmd/pla-store/releases/download/v1.0.66/PLA-Store-v1.0.66.apk",
+          "versionCode": 10066,
+          "versionName": "1.0.66"
         }
       ]
     },
@@ -254,8 +254,8 @@
       ]
     }
   ],
-  "diperbarui": "2026-12-16",
+  "diperbarui": "2026-12-17",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
   "tandaTangan": "",
-  "versiKatalog": 50
+  "versiKatalog": 51
 }
