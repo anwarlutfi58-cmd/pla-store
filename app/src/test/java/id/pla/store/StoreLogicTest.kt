@@ -269,6 +269,78 @@ class StoreLogicTest {
     }
 
     @Test
+    fun deskripsiDipisahPerParagrafDanBagian() {
+        val blok = StoreLogic.pisahDeskripsi(
+            "Paragraf pertama baris satu\nmasih paragraf pertama.\n\n\n" +
+                "## Fitur utama\n" +
+                "- Butir satu\n- Butir dua\n\n" +
+                "Paragraf penutup."
+        )
+        assertEquals(
+            listOf(
+                BlokDeskripsi.Paragraf(
+                    "Paragraf pertama baris satu masih paragraf pertama."
+                ),
+                BlokDeskripsi.Judul("Fitur utama"),
+                BlokDeskripsi.Paragraf("- Butir satu"),
+                BlokDeskripsi.Paragraf("- Butir dua"),
+                BlokDeskripsi.Paragraf("Paragraf penutup.")
+            ),
+            blok
+        )
+    }
+
+    @Test
+    fun deskripsiKosongDanBarisTunggal() {
+        assertEquals(emptyList<BlokDeskripsi>(), StoreLogic.pisahDeskripsi(""))
+        assertEquals(
+            emptyList<BlokDeskripsi>(),
+            StoreLogic.pisahDeskripsi("  \n\n\n  ")
+        )
+        assertEquals(
+            listOf(BlokDeskripsi.Paragraf("Satu baris saja.")),
+            StoreLogic.pisahDeskripsi("Satu baris saja.")
+        )
+        // Judul bagian tanpa isi tidak menghasilkan paragraf kosong.
+        assertEquals(
+            listOf(BlokDeskripsi.Judul("Bagian")),
+            StoreLogic.pisahDeskripsi("## Bagian\n\n")
+        )
+    }
+
+    @Test
+    fun deskripsiSangatPanjangPakaiBacaSelengkapnya() {
+        val paragrafPanjang = "Kalimat penjelasan yang cukup panjang. ".repeat(8)
+        val blok = StoreLogic.pisahDeskripsi(
+            (1..6).joinToString("\n\n") { "Paragraf $it. $paragrafPanjang" }
+        )
+        assertEquals(6, blok.size)
+        assertTrue(StoreLogic.deskripsiPerluSelengkapnya(blok))
+        // Ringkasan awal = paragraf utuh pertama, tidak dipotong.
+        val ringkasan = StoreLogic.ringkasanDeskripsi(blok)
+        assertEquals(StoreLogic.MAKS_BLOK_RINGKASAN, ringkasan.size)
+        assertEquals(blok.first(), ringkasan.first())
+        assertFalse(
+            (ringkasan.last() as BlokDeskripsi.Paragraf).teks.endsWith("…")
+        )
+        // Deskripsi pendek tampil utuh tanpa tombol.
+        val pendek = StoreLogic.pisahDeskripsi("Singkat saja.\n\nDua paragraf.")
+        assertFalse(StoreLogic.deskripsiPerluSelengkapnya(pendek))
+    }
+
+    @Test
+    fun katalogTanpaDeskripsiTetapTerbaca() {
+        val lama = StoreLogic.parseKatalog(
+            """{"versiKatalog":1,"aplikasi":[{"nama":"A","package":"a.b","catatan":"c"}]}"""
+        )
+        assertEquals("", lama.aplikasi.first().deskripsi)
+        val baru = StoreLogic.parseKatalog(
+            """{"versiKatalog":2,"aplikasi":[{"nama":"A","package":"a.b","deskripsi":"Satu.\n\nDua."}]}"""
+        )
+        assertEquals("Satu.\n\nDua.", baru.aplikasi.first().deskripsi)
+    }
+
+    @Test
     fun labelTerbacaSekaliTidakDobel() {
         assertEquals(
             "Nusantara AI, M Lutfi Anwar",
@@ -785,5 +857,97 @@ class StoreLogicTest {
         assertEquals("Game", katalog.aplikasi[0].kategori)
         assertEquals("", katalog.aplikasi[1].kategori)
         assertTrue("Media Sosial" in StoreLogic.KATEGORI_SAH)
+    }
+
+    // ---------- Notifikasi pembaruan cerdas (25 Des 2026) ----------
+
+    private fun pembaruan(nama: String, paket: String, kode: Long) =
+        StoreLogic.PembaruanTersedia(nama, paket, kode)
+
+    @Test
+    fun notifikasiPembaruanSamaTidakDiulang() {
+        val tersedia = listOf(pembaruan("PLA Game", "com.pla.game", 10015))
+        // Pertama kali: diberitahukan.
+        val pertama = StoreLogic.pembaruanUntukDiberitahukan(tersedia, emptyMap())
+        assertEquals(tersedia, pertama)
+        // Tanda disimpan; pemeriksaan pagi/malam berikutnya: diam.
+        val tanda = StoreLogic.gabungTandaNotifikasi(emptyMap(), pertama)
+        assertTrue(
+            StoreLogic.pembaruanUntukDiberitahukan(tersedia, tanda).isEmpty()
+        )
+        // Tanda bertahan lewat simpan/baca teks (digeser pun tetap diam).
+        val tandaBaca = StoreLogic.decodeTandaNotifikasi(
+            StoreLogic.encodeTandaNotifikasi(tanda)
+        )
+        assertEquals(tanda, tandaBaca)
+        assertTrue(
+            StoreLogic.pembaruanUntukDiberitahukan(tersedia, tandaBaca).isEmpty()
+        )
+    }
+
+    @Test
+    fun notifikasiPembaruanLebihBaruDiberitahukanLagi() {
+        val tanda = mapOf("com.pla.game" to 10015L)
+        val lebihBaru = listOf(pembaruan("PLA Game", "com.pla.game", 10016))
+        assertEquals(
+            lebihBaru,
+            StoreLogic.pembaruanUntukDiberitahukan(lebihBaru, tanda)
+        )
+        // Paket lain yang baru ada pembaruannya ikut diberitahukan,
+        // yang sama tidak diulang.
+        val campuran = listOf(
+            pembaruan("PLA Game", "com.pla.game", 10015),
+            pembaruan("PLA Player", "com.pla.player", 10063)
+        )
+        assertEquals(
+            listOf(campuran[1]),
+            StoreLogic.pembaruanUntukDiberitahukan(campuran, tanda)
+        )
+    }
+
+    @Test
+    fun notifikasiTanpaPembaruanTidakMuncul() {
+        assertTrue(
+            StoreLogic.pembaruanUntukDiberitahukan(emptyList(), emptyMap())
+                .isEmpty()
+        )
+        // Versi katalog sama/lebih rendah dari tanda: tidak muncul.
+        val lama = listOf(pembaruan("PLA Game", "com.pla.game", 10014))
+        assertTrue(
+            StoreLogic.pembaruanUntukDiberitahukan(
+                lama, mapOf("com.pla.game" to 10015L)
+            ).isEmpty()
+        )
+        // Keadaan sungguhan: belum terpasang / sudah terbaru bukan
+        // pembaruan, hanya terpasang lebih lama dari katalog.
+        val varian = Varian(
+            "Universal", "universal", "pla-game", "terbit",
+            "1.0.15", 10015, 1000, "https://contoh.invalid/a.apk"
+        )
+        assertEquals(Keadaan.BELUM_TERPASANG, StoreLogic.keadaan(null, varian))
+        assertEquals(Keadaan.SUDAH_TERBARU, StoreLogic.keadaan(10015, varian))
+        assertEquals(Keadaan.SUDAH_TERBARU, StoreLogic.keadaan(10016, varian))
+        assertEquals(Keadaan.ADA_PEMBARUAN, StoreLogic.keadaan(10014, varian))
+    }
+
+    @Test
+    fun notifikasiBatasWaktuDanTeks() {
+        // Hilang sendiri sekitar 10 menit.
+        assertEquals(600_000L, StoreLogic.BATAS_TAMPIL_NOTIFIKASI_MS)
+        assertEquals(
+            "Pembaruan tersedia: PLA Game. " +
+                "Ketuk untuk membuka PLA Store dan memperbarui.",
+            StoreLogic.teksNotifikasiPembaruan(
+                listOf(pembaruan("PLA Game", "com.pla.game", 10015))
+            )
+        )
+        val teksBanyak = StoreLogic.teksNotifikasiPembaruan(
+            listOf(
+                pembaruan("PLA Game", "com.pla.game", 10015),
+                pembaruan("PLA Player", "com.pla.player", 10063)
+            )
+        )
+        assertTrue(teksBanyak.contains("2 aplikasi"))
+        assertTrue(teksBanyak.contains("PLA Game, PLA Player"))
     }
 }

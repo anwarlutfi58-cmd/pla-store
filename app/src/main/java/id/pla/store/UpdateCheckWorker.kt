@@ -16,8 +16,16 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Pemeriksaan pembaruan berkala di latar belakang.
- * Bila ada aplikasi terpasang yang versi barunya tersedia di katalog,
- * pengguna diberi tahu lewat notifikasi Bahasa Indonesia.
+ *
+ * Notifikasi cerdas (perintah Bos 25 Des 2026): hanya muncul bila
+ * ada pembaruan sungguhan (aplikasi terpasang dan katalog lebih
+ * baru), pembaruan yang sama diberitahukan SEKALI saja — tanda
+ * paket+versionCode terakhir yang diberitahukan disimpan, jadi
+ * pemeriksaan berikutnya pagi/malam tidak mengulanginya, dan
+ * menggeser notifikasi tidak memunculkannya lagi. Baru
+ * diberitahukan lagi bila ada pembaruan yang lebih baru.
+ * Notifikasi hilang sendiri sesudah sekitar 10 menit dan
+ * dibatalkan saat PLA Store dibuka. Satu notifikasi ringkas saja.
  */
 class UpdateCheckWorker(
     appContext: Context,
@@ -31,7 +39,7 @@ class UpdateCheckWorker(
             val prefs = applicationContext.getSharedPreferences(
                 MainActivity.PREFS, Context.MODE_PRIVATE
             )
-            val adaPembaruan = katalog.aplikasi.filter { aplikasi ->
+            val tersedia = katalog.aplikasi.mapNotNull { aplikasi ->
                 val varian = StoreLogic.pilihVarian(
                     aplikasi,
                     perangkat64,
@@ -40,10 +48,39 @@ class UpdateCheckWorker(
                 val terpasang = KatalogLoader.versionCodeTerpasang(
                     applicationContext, aplikasi.packageName
                 )
-                StoreLogic.keadaan(terpasang, varian) == Keadaan.ADA_PEMBARUAN
+                if (varian != null &&
+                    StoreLogic.keadaan(terpasang, varian) == Keadaan.ADA_PEMBARUAN
+                ) {
+                    StoreLogic.PembaruanTersedia(
+                        nama = aplikasi.nama,
+                        packageName = aplikasi.packageName,
+                        versionCodeKatalog = varian.versionCode
+                    )
+                } else {
+                    null
+                }
             }
-            if (adaPembaruan.isNotEmpty()) {
-                tampilkanNotifikasi(adaPembaruan.map { it.nama })
+            val sudahDiberitahukan = StoreLogic.decodeTandaNotifikasi(
+                prefs.getString(KUNCI_TANDA_NOTIFIKASI, null)
+            )
+            val baru = StoreLogic.pembaruanUntukDiberitahukan(
+                tersedia, sudahDiberitahukan
+            )
+            if (baru.isEmpty()) {
+                // Tidak ada yang baru: jangan tampilkan apa pun.
+                // Notifikasi lama yang mungkin masih menggantung
+                // (mis. pembaruan sudah selesai) dibersihkan.
+                batalkanNotifikasi(applicationContext)
+            } else if (tampilkanNotifikasi(baru)) {
+                // Tanda disimpan hanya bila notifikasi benar-benar
+                // ditampilkan; sesudah ini pembaruan yang sama tidak
+                // diberitahukan lagi, termasuk bila digeser pengguna.
+                prefs.edit().putString(
+                    KUNCI_TANDA_NOTIFIKASI,
+                    StoreLogic.encodeTandaNotifikasi(
+                        StoreLogic.gabungTandaNotifikasi(sudahDiberitahukan, baru)
+                    )
+                ).apply()
             }
             Result.success()
         } catch (_: Exception) {
@@ -51,9 +88,12 @@ class UpdateCheckWorker(
         }
     }
 
-    private fun tampilkanNotifikasi(namaAplikasi: List<String>) {
+    /** Mengembalikan true bila notifikasi benar-benar ditampilkan. */
+    private fun tampilkanNotifikasi(
+        baru: List<StoreLogic.PembaruanTersedia>
+    ): Boolean {
         val manager = applicationContext.getSystemService(NotificationManager::class.java)
-            ?: return
+            ?: return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
@@ -73,13 +113,7 @@ class UpdateCheckWorker(
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val teks = if (namaAplikasi.size == 1) {
-            "Pembaruan tersedia: ${namaAplikasi[0]}. Buka PLA Store untuk memperbarui."
-        } else {
-            "Pembaruan tersedia untuk ${namaAplikasi.size} aplikasi: " +
-                namaAplikasi.joinToString(", ") +
-                ". Buka PLA Store untuk memperbarui."
-        }
+        val teks = StoreLogic.teksNotifikasiPembaruan(baru)
         val notifikasi = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher)
             .setContentTitle("PLA Store")
@@ -87,17 +121,35 @@ class UpdateCheckWorker(
             .setStyle(NotificationCompat.BigTextStyle().bigText(teks))
             .setContentIntent(pi)
             .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
+            // Muncul sebentar lalu hilang sendiri sekitar 10 menit.
+            .setTimeoutAfter(StoreLogic.BATAS_TAMPIL_NOTIFIKASI_MS)
             .build()
-        try {
-            manager.notify(1001, notifikasi)
+        return try {
+            manager.notify(ID_NOTIFIKASI, notifikasi)
+            true
         } catch (_: SecurityException) {
-            // Izin notifikasi belum diberikan; pemeriksaan tetap berjalan diam-diam.
+            // Izin notifikasi belum diberikan; tanda tidak disimpan
+            // supaya pembaruan tetap diberitahukan bila izin kelak ada.
+            false
         }
     }
 
     companion object {
         private const val CHANNEL_ID = "pembaruan_pla_store"
         private const val NAMA_KERJA = "cek_pembaruan_pla_store"
+        private const val KUNCI_TANDA_NOTIFIKASI = "notifikasi_pembaruan_terakhir"
+        const val ID_NOTIFIKASI = 1001
+
+        /** Toko dibuka = notifikasi pembaruan tidak diperlukan lagi. */
+        fun batalkanNotifikasi(context: Context) {
+            try {
+                context.getSystemService(NotificationManager::class.java)
+                    ?.cancel(ID_NOTIFIKASI)
+            } catch (_: Exception) {
+                // Tidak ada notifikasi yang perlu dibatalkan.
+            }
+        }
 
         fun jadwalkan(context: Context) {
             val permintaan = PeriodicWorkRequestBuilder<UpdateCheckWorker>(

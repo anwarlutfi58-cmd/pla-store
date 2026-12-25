@@ -32,8 +32,20 @@ data class Aplikasi(
     val ikonUrl: String,
     val varian: List<Varian>,
     /** Kelompok ala Play Store, mis. "Game"; kosong = katalog lama. */
-    val kategori: String = ""
+    val kategori: String = "",
+    /**
+     * Deskripsi panjang ala Play Store (opsional, katalog lama
+     * tanpa field ini tetap terbaca). Paragraf dipisah baris
+     * kosong; baris diawali "## " adalah judul bagian.
+     */
+    val deskripsi: String = ""
 )
+
+/** Satu blok deskripsi: judul bagian atau satu paragraf utuh. */
+sealed class BlokDeskripsi {
+    data class Judul(val teks: String) : BlokDeskripsi()
+    data class Paragraf(val teks: String) : BlokDeskripsi()
+}
 
 data class Katalog(
     val versiKatalog: Int,
@@ -268,6 +280,74 @@ object StoreLogic {
         catatan.trim().ifBlank { "Belum ada catatan pembaruan." }
 
     /**
+     * Memisah deskripsi panjang per bagian/paragraf ala Play Store
+     * (perintah Lutfi 18 Des 2026: dipisah-pisah supaya pengguna
+     * tidak merasa kepotong saat membaca). Aturan penulis katalog:
+     * baris kosong memisah paragraf; baris diawali "## " adalah
+     * judul bagian; baris tunggal di dalam paragraf digabung dengan
+     * spasi; baris diawali "- " menjadi paragraf butir tersendiri.
+     * Paragraf kosong ganda dibuang. Teks tidak pernah dipotong.
+     */
+    fun pisahDeskripsi(deskripsi: String): List<BlokDeskripsi> {
+        val hasil = mutableListOf<BlokDeskripsi>()
+        val berjalan = mutableListOf<String>()
+        fun tutupParagraf() {
+            if (berjalan.isNotEmpty()) {
+                hasil.add(
+                    BlokDeskripsi.Paragraf(
+                        berjalan.joinToString(" ").trim()
+                    )
+                )
+                berjalan.clear()
+            }
+        }
+        for (barisMentah in deskripsi.replace("\r\n", "\n").split("\n")) {
+            val baris = barisMentah.trim()
+            when {
+                baris.isBlank() -> tutupParagraf()
+                baris.startsWith("## ") -> {
+                    tutupParagraf()
+                    val judul = baris.removePrefix("## ").trim()
+                    if (judul.isNotBlank()) {
+                        hasil.add(BlokDeskripsi.Judul(judul))
+                    }
+                }
+                baris.startsWith("- ") -> {
+                    tutupParagraf()
+                    hasil.add(BlokDeskripsi.Paragraf(baris))
+                }
+                else -> berjalan.add(baris)
+            }
+        }
+        tutupParagraf()
+        return hasil
+    }
+
+    /** Batas ringkasan awal deskripsi sebelum "Baca selengkapnya". */
+    const val MAKS_BLOK_RINGKASAN = 3
+    const val MAKS_HURUF_RINGKASAN = 600
+
+    /**
+     * Deskripsi sangat panjang: tampilkan ringkasan awal lalu
+     * tombol "Baca selengkapnya" (pola Play Store), bukan ellipsis
+     * di tengah kalimat. Pendek: tampil utuh tanpa tombol.
+     */
+    fun deskripsiPerluSelengkapnya(blok: List<BlokDeskripsi>): Boolean {
+        if (blok.size <= MAKS_BLOK_RINGKASAN) return false
+        val huruf = blok.sumOf {
+            when (it) {
+                is BlokDeskripsi.Judul -> it.teks.length
+                is BlokDeskripsi.Paragraf -> it.teks.length
+            }
+        }
+        return huruf > MAKS_HURUF_RINGKASAN
+    }
+
+    /** Blok ringkasan awal: paragraf utuh pertama, tidak dipotong. */
+    fun ringkasanDeskripsi(blok: List<BlokDeskripsi>): List<BlokDeskripsi> =
+        blok.take(MAKS_BLOK_RINGKASAN)
+
+    /**
      * Label terbaca satu kali: gabungan bagian label tanpa
      * mengulang bagian yang sama berurutan (aturan Lutfi: tulisan
      * jangan dobel, cukup satu — bukan "emoji emoji").
@@ -328,6 +408,73 @@ object StoreLogic {
             Keadaan.SUDAH_TERBARU
         }
     }
+
+    // ---------- Notifikasi pembaruan cerdas ----------
+
+    /** Satu pembaruan sungguhan: terpasang dan katalog lebih baru. */
+    data class PembaruanTersedia(
+        val nama: String,
+        val packageName: String,
+        val versionCodeKatalog: Long
+    )
+
+    /** Notifikasi hanya tampil sebentar, lalu hilang sendiri. */
+    const val BATAS_TAMPIL_NOTIFIKASI_MS = 10L * 60L * 1000L
+
+    /**
+     * Pembaruan yang sama diberitahukan sekali saja (perintah Bos
+     * 25 Des 2026: notifikasi muncul terus pagi/malam mengganggu).
+     * Hanya pembaruan yang versionCode katalognya lebih baru dari
+     * yang terakhir diberitahukan untuk paket itu yang layak
+     * diberitahukan lagi. Menggeser/menutup notifikasi tidak
+     * memunculkannya lagi karena tanda disimpan saat ditampilkan.
+     */
+    fun pembaruanUntukDiberitahukan(
+        tersedia: List<PembaruanTersedia>,
+        sudahDiberitahukan: Map<String, Long>
+    ): List<PembaruanTersedia> = tersedia.filter {
+        it.versionCodeKatalog > (sudahDiberitahukan[it.packageName] ?: 0L)
+    }
+
+    /** Gabung tanda lama dengan yang baru ditampilkan, ambil tertinggi. */
+    fun gabungTandaNotifikasi(
+        lama: Map<String, Long>,
+        baruDitampilkan: List<PembaruanTersedia>
+    ): Map<String, Long> {
+        val hasil = lama.toMutableMap()
+        for (p in baruDitampilkan) {
+            val kini = hasil[p.packageName] ?: 0L
+            if (p.versionCodeKatalog > kini) hasil[p.packageName] = p.versionCodeKatalog
+        }
+        return hasil
+    }
+
+    /** Tanda disimpan sebagai teks "paket=versionCode;paket=versionCode". */
+    fun encodeTandaNotifikasi(tanda: Map<String, Long>): String =
+        tanda.entries.sortedBy { it.key }
+            .joinToString(";") { "${it.key}=${it.value}" }
+
+    fun decodeTandaNotifikasi(teks: String?): Map<String, Long> {
+        if (teks.isNullOrBlank()) return emptyMap()
+        return teks.split(";").mapNotNull { bagian ->
+            val pisah = bagian.lastIndexOf('=')
+            if (pisah <= 0) return@mapNotNull null
+            val kode = bagian.substring(pisah + 1).toLongOrNull()
+                ?: return@mapNotNull null
+            bagian.substring(0, pisah) to kode
+        }.toMap()
+    }
+
+    /** Teks notifikasi Bahasa Indonesia, menyebut aplikasi/jumlah. */
+    fun teksNotifikasiPembaruan(baru: List<PembaruanTersedia>): String =
+        if (baru.size == 1) {
+            "Pembaruan tersedia: ${baru[0].nama}. " +
+                "Ketuk untuk membuka PLA Store dan memperbarui."
+        } else {
+            "Pembaruan tersedia untuk ${baru.size} aplikasi: " +
+                baru.joinToString(", ") { it.nama } +
+                ". Ketuk untuk membuka PLA Store dan memperbarui."
+        }
 
     /** Kata tombol persis menurut aturan resmi Lutfi. */
     fun teksTombol(keadaan: Keadaan): String = when (keadaan) {
@@ -693,6 +840,7 @@ object StoreLogic {
                 catatan = a.teks("catatan"),
                 ikonUrl = a.teks("ikon"),
                 kategori = a.teks("kategori").trim(),
+                deskripsi = a.teks("deskripsi"),
                 varian = varianList.mapNotNull { vItem ->
                     val v = vItem as? Map<*, *> ?: return@mapNotNull null
                     Varian(

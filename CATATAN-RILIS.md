@@ -1,1 +1,1 @@
-PLA Store update kali ini: katalog diselaraskan dan catatan pembaruan PLA Manager diringkas, supaya pembaruan aplikasi tampil benar di toko.
+PLA Store update kali ini: notifikasi pembaruan kini cerdas — hanya muncul sekali untuk pembaruan yang sama, hilang sendiri sekitar 10 menit, dan tidak mengulang pagi atau malam berikutnya. Deskripsi aplikasi kini tampil per bagian dan paragraf seperti Google Play Store, dengan tombol Baca selengkapnya untuk deskripsi yang sangat panjang.

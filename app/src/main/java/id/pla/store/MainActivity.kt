@@ -47,6 +47,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -268,6 +269,9 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
+        // Toko dibuka: notifikasi pembaruan dibersihkan, tidak
+        // menggantung mengganggu (perintah Bos 25 Des 2026).
+        UpdateCheckWorker.batalkanNotifikasi(this)
         UpdateCheckWorker.jadwalkan(this)
 
         setContent {
@@ -1106,6 +1110,52 @@ class MainActivity : ComponentActivity() {
 
             BlokProses(proses, aplikasi.nama)
 
+            // Tentang aplikasi ini: deskripsi panjang per bagian/
+            // paragraf ala Play Store (perintah Lutfi 18 Des 2026).
+            // Tiap paragraf satu perhentian TalkBack terbaca utuh
+            // satu kali, jarak antarparagraf jelas, tidak ada
+            // ellipsis di tengah kalimat. Sangat panjang: ringkasan
+            // awal + tombol Baca selengkapnya. Tanpa deskripsi di
+            // katalog, bagian ini tidak tampil sama sekali.
+            val blokDeskripsi = remember(aplikasi.packageName) {
+                StoreLogic.pisahDeskripsi(aplikasi.deskripsi)
+            }
+            if (blokDeskripsi.isNotEmpty()) {
+                var deskripsiUtuh by remember(aplikasi.packageName) {
+                    mutableStateOf(false)
+                }
+                val perluSelengkapnya =
+                    StoreLogic.deskripsiPerluSelengkapnya(blokDeskripsi)
+                PlaSectionTitle("Tentang aplikasi ini")
+                BlokTeksPerParagraf(
+                    if (perluSelengkapnya && !deskripsiUtuh) {
+                        StoreLogic.ringkasanDeskripsi(blokDeskripsi)
+                    } else {
+                        blokDeskripsi
+                    }
+                )
+                if (perluSelengkapnya) {
+                    Spacer(Modifier.height(PlaSpacing.s))
+                    val teksTombol = if (deskripsiUtuh) {
+                        "Tutup deskripsi"
+                    } else {
+                        "Baca selengkapnya"
+                    }
+                    PlaSecondaryButton(
+                        text = teksTombol,
+                        onClick = { deskripsiUtuh = !deskripsiUtuh },
+                        modifier = Modifier.clearAndSetSemantics {
+                            contentDescription =
+                                "$teksTombol ${aplikasi.nama}"
+                            role = Role.Button
+                            onClick {
+                                deskripsiUtuh = !deskripsiUtuh; true
+                            }
+                        }
+                    )
+                }
+            }
+
             if (varian != null) {
                 // Rincian ringkas: versi satu kali, ukuran satu
                 // kali, tidak mengulang kepala. Dua versi hanya
@@ -1137,13 +1187,41 @@ class MainActivity : ComponentActivity() {
             }
 
             PlaSectionTitle("Yang baru")
-            // Catatan tampil utuh dan terbaca satu kali: tidak
-            // dipotong di tengah kalimat, tidak ada
+            // Catatan tampil utuh per paragraf dan terbaca satu
+            // kali: tidak dipotong di tengah kalimat, tidak ada
             // contentDescription yang mengulang teks tampil.
-            Text(
-                StoreLogic.catatanYangBaru(aplikasi.catatan),
-                style = MaterialTheme.typography.bodyMedium
+            BlokTeksPerParagraf(
+                StoreLogic.pisahDeskripsi(
+                    StoreLogic.catatanYangBaru(aplikasi.catatan)
+                )
             )
+        }
+    }
+
+    /**
+     * Menampilkan blok teks per bagian/paragraf: judul bagian
+     * sebagai heading, tiap paragraf Text tersendiri dengan jarak
+     * jelas — satu paragraf satu perhentian TalkBack, terbaca utuh
+     * satu kali, tanpa contentDescription pengulang teks tampil.
+     */
+    @Composable
+    private fun BlokTeksPerParagraf(blok: List<BlokDeskripsi>) {
+        blok.forEachIndexed { indeks, item ->
+            if (indeks > 0) {
+                Spacer(Modifier.height(PlaSpacing.s))
+            }
+            when (item) {
+                is BlokDeskripsi.Judul -> Text(
+                    item.teks,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.semantics { heading() }
+                )
+                is BlokDeskripsi.Paragraf -> Text(
+                    item.teks,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
     }
 

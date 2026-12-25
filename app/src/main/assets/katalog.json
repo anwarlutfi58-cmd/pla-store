@@ -2,6 +2,7 @@
   "aplikasi": [
     {
       "catatan": "PLA Store update kali ini: katalog diselaraskan dan catatan pembaruan PLA Manager diringkas, supaya pembaruan aplikasi tampil benar di toko.",
+      "deskripsi": "PLA Store adalah toko aplikasi PLA. Dari sini aplikasi PLA dipasang dan diperbarui langsung, tanpa dikirim berkas satu per satu.\n\n## Cara kerja\n\nAplikasi dikelompokkan seperti toko besar: Alat Bantu, Game, Musik dan Audio, Aksesibilitas, dan Islami. Toko memilihkan berkas 32-bit atau 64-bit yang cocok untuk HP Anda.\n\nKemajuan unduhan tampil apa adanya, dan berkas diperiksa tanda tangannya sebelum dipasang.",
       "ikon": "",
       "kategori": "Alat Bantu",
       "nama": "PLA Store",
@@ -23,6 +24,7 @@
     },
     {
       "catatan": "PLA Manager update kali ini: Crossover 4-Way diperbaiki seperti crossover analog — 1W Subwoofer, 2W Bass, 3W Menengah, 4W Tinggi, tiap way satu penggeser Frekuensi dan satu Volume sendiri. Subwoofer 20–120 Hz diatur pengguna, Bass mulai 60 Hz bisa diatur naik. Segarkan mengembalikan semua frekuensi dan volume ke 0 persen, benar-benar nol.",
+      "deskripsi": "PLA Manager adalah pengelola berkas dan alat audio PLA.\n\n## Isinya\n\nJelajahi penyimpanan HP, lalu edit audio dengan equalizer, crossover 4-way seperti crossover analog, dan alat suara lainnya.\n\nTersedia untuk HP 64-bit dan 32-bit; PLA Store memilihkan yang cocok.",
       "ikon": "",
       "kategori": "Alat Bantu",
       "nama": "PLA Manager",
@@ -55,6 +57,7 @@
     },
     {
       "catatan": "PLA Game update kali ini: upgrade keamanan. Backup awan dimatikan supaya progres dan skor tetap di HP, lalu lintas teks jernih dimatikan, dan ada daftar periksa keamanan wajib sebelum rilis. Cara bermain 24 permainan tidak berubah.",
+      "deskripsi": "PLA Game berisi banyak permainan yang bisa dimainkan dengan pembaca layar.\n\n## Isinya\n\nAntara lain Ular Tangga, Catur, Teka-Teki, Sudoku Mini, Labirin, Menara Hanoi, dan permainan kata serta angka.\n\nProgres dan skor tersimpan di HP Anda.",
       "ikon": "",
       "kategori": "Game",
       "nama": "PLA Game",
@@ -76,6 +79,7 @@
     },
     {
       "catatan": "PLA Player update kali ini: keamanan data diperkuat. Riwayat putar, pencarian, posisi, dan antrean tidak ikut cadangan Android; playlist dan pengaturan tetap bisa dipulihkan. Semua sambungan wajib HTTPS dan izin seminimal mungkin.",
+      "deskripsi": "PLA Player adalah pemutar musik PLA.\n\n## Isinya\n\nCari dan putar lagu, buat playlist, dan lanjutkan putaran dari posisi terakhir.\n\nRiwayat putar dan pencarian tersimpan di HP Anda.",
       "ikon": "",
       "kategori": "Musik dan Audio",
       "nama": "PLA Player",
@@ -97,6 +101,7 @@
     },
     {
       "catatan": "PLA Voice Keyboard update kali ini: upgrade keamanan. Kata yang dipelajari dari ketikan Anda dan Memori Kontak tidak lagi ikut cadangan awan, hanya tersimpan di HP Anda. Cara mengetik tidak berubah.",
+      "deskripsi": "PLA Voice Keyboard adalah papan ketik suara PLA.\n\n## Isinya\n\nMengetik dengan suara dan dengan ketukan, dengan label yang jelas untuk pembaca layar.\n\nKata yang dipelajari dari ketikan Anda hanya tersimpan di HP Anda. Tersedia untuk HP 64-bit dan 32-bit.",
       "ikon": "",
       "kategori": "Aksesibilitas",
       "nama": "PLA Voice Keyboard",
@@ -129,6 +134,7 @@
     },
     {
       "catatan": "TTS2 update kali ini: mesin Supertonic dihapus sehingga kini hanya memakai mesin Piper, dan menu utama menjadi hub menu berkelompok bergaya WhatsApp.",
+      "deskripsi": "TTS2 adalah mesin suara Bahasa Indonesia PLA.\n\n## Isinya\n\nMemakai mesin Piper untuk membacakan teks dengan suara Indonesia.\n\nMenu utamanya berkelompok seperti WhatsApp, mudah dijelajahi pembaca layar.",
       "ikon": "",
       "kategori": "Aksesibilitas",
       "nama": "TTS2",
@@ -150,6 +156,7 @@
     },
     {
       "catatan": "PLA Installer update kali ini: kini memakai Standar Akses PLA — pindah layar terdengar namanya, hasil pemasangan diumumkan di layar, dan baris aplikasi terpasang punya aksi Buka. Pemeriksaan APK dan Sambungan ADB tetap utuh.",
+      "deskripsi": "PLA Installer membantu memasang berkas aplikasi dengan aman.\n\n## Isinya\n\nBerkas APK diperiksa dulu sebelum dipasang, dan hasil pemasangan diumumkan dengan jelas.\n\nBaris aplikasi terpasang punya aksi Buka.",
       "ikon": "",
       "kategori": "Alat Bantu",
       "nama": "PLA Installer",
@@ -171,6 +178,7 @@
     },
     {
       "catatan": "PLA Room Player update kali ini: pemutar request lagu room musik TikTok Live kini diterbitkan lewat GitHub Release agar bisa dipasang dan diperbarui langsung dari PLA Store.",
+      "deskripsi": "PLA Room Player adalah pemutar request lagu untuk room musik TikTok Live.\n\n## Isinya\n\nRequest lagu dari penonton room diputar berurutan.\n\nDipasang dan diperbarui langsung dari PLA Store.",
       "ikon": "",
       "kategori": "Musik dan Audio",
       "nama": "PLA Room Player",
@@ -192,6 +200,7 @@
     },
     {
       "catatan": "Tap-Tap Layar update kali ini: cara menyalakan fitur tap layar kini bisa dipilih di pengaturan, penanda kecil di layar tidak lagi membekukan layar, dan ketukan berhenti sendiri saat sedang mengetik.",
+      "deskripsi": "Tap-Tap Layar membantu ketukan layar untuk pengguna pembaca layar.\n\n## Isinya\n\nCara menyalakan fitur tap layar bisa dipilih di pengaturan.\n\nKetukan berhenti sendiri saat sedang mengetik.",
       "ikon": "",
       "kategori": "Aksesibilitas",
       "nama": "Tap-Tap Layar",
@@ -213,6 +222,7 @@
     },
     {
       "catatan": "Nusantara AI update kali ini: Konsultasi Kesehatan AI tidak lagi menampilkan keterangan disclaimer, langsung memberi saran terbaik.",
+      "deskripsi": "Nusantara AI adalah aplikasi Islami PLA.\n\n## Isinya\n\nAl-Qur'an per ayat dan per surat dengan audio, kumpulan doa, jadwal salat, dan pengingat puasa sunnah.\n\nSatu berkas untuk HP 32-bit dan 64-bit.",
       "ikon": "",
       "kategori": "Islami",
       "nama": "Nusantara AI",
@@ -234,6 +244,7 @@
     },
     {
       "catatan": "PLA Mata Netra update kali ini: kini tanpa ML Kit Google dan jauh lebih ringan. Versi diumumkan saat dibuka. Cek Uang lebih cepat, uang diluruskan sendiri, ada suara penanda saat uang terlihat, Rp75.000 dibedakan dari Rp100.000. Wajah, warna, dan foto otomatis diperbaiki supaya tidak diam.",
+      "deskripsi": "PLA Mata Netra membantu mengenali uang dan benda dengan kamera.\n\n## Isinya\n\nCek Uang mengenali pecahan rupiah dan meluruskan uang sendiri, dengan suara penanda saat uang terlihat.\n\nRingan dan tanpa ML Kit Google.",
       "ikon": "",
       "kategori": "Aksesibilitas",
       "nama": "PLA Mata Netra",
@@ -257,5 +268,5 @@
   "diperbarui": "2026-12-18",
   "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
   "tandaTangan": "",
-  "versiKatalog": 62
+  "versiKatalog": 63
 }
