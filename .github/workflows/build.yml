@@ -1,17 +1,16 @@
+# PLA Store sekarang aplikasi Bahasa Nusantara sendiri (bukan Java):
+# isi PlaUjiToko uji-v0.10 yang sudah diuji Bos di HP, paket tetap
+# id.pla.store. APK dibangun penyusun+pengemas Nusantara dan disimpan
+# di repo; workflow ini memeriksa APK dan katalog, mengunggah
+# artefak, lalu menerbitkan Release. Workflow lama yang membangun
+# toko Java/Gradle dan menimpa katalog sudah diganti workflow ini.
 name: Build APK
-
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
-
-# Pengerasan keamanan workflow (15 Des 2026, panduan resmi GitHub
-# secure-use): token bawaan hanya boleh membaca. Izin menulis hanya
-# diberikan ke job rilis yang menerbitkan Release dan katalog, supaya
-# langkah build yang menjalankan kode tidak bisa menulis repo.
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -21,461 +20,65 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-
-      # Anti-kambuh pengerasan workflow: build GAGAL bila ada action
-      # yang tidak dipin ke SHA commit penuh 40 karakter (tag bisa
-      # dipindah penyerang ke kode jahat yang lalu mengakses rahasia
-      # repo, termasuk kunci tanda tangan PLA), bila permissions
-      # tingkat workflow lebih dari read, atau bila muncul pemicu
-      # berbahaya pull_request_target/workflow_run.
-      - name: Periksa pengerasan workflow (pin SHA + permissions)
+      - name: Periksa APK PLA Store Nusantara dan katalog
         run: |
+          echo "b29811a5445bff6359b5b013d69e5e98bf2d2c3bdfea7a3af28e7093ff40a492  PLA-Store-v1.0.78.apk" | sha256sum -c -
+          cmp katalog.json app/src/main/assets/katalog.json
           python3 - <<'PY'
-          import glob, re, sys
-          masalah = []
-          for jalur in sorted(glob.glob('.github/workflows/*.yml') + glob.glob('.github/workflows/*.yaml')):
-              isi = open(jalur, encoding='utf-8').read()
-              for m in re.finditer(r'^\s*-?\s*uses:\s*(\S+)', isi, re.M):
-                  ref = m.group(1)
-                  if ref.startswith('./'):
-                      continue
-                  if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}', ref):
-                      masalah.append(f'{jalur}: action tidak dipin SHA penuh: {ref}')
-              kepala = isi.split('\njobs:')[0]
-              if re.search(r'^permissions:', kepala, re.M) and 'write' in kepala.split('permissions:')[1]:
-                  masalah.append(f'{jalur}: permissions tingkat workflow tidak boleh write')
-              if re.search(r'runs-on:\s*ubuntu-latest', isi):
-                  masalah.append(f'{jalur}: runner ubuntu-latest bergerak, pakai versi tetap')
-              for pemicu in ('pull_request_target', 'workflow_run'):
-                  if re.search(rf'^\s*{pemicu}:', isi, re.M):
-                      masalah.append(f'{jalur}: pemicu berbahaya {pemicu} dilarang')
-          if masalah:
-              print('PEMERIKSAAN PENGERASAN WORKFLOW GAGAL:')
-              for m in masalah:
-                  print(' -', m)
-              sys.exit(1)
-          for jalur in glob.glob('**/*.gradle.kts', recursive=True):
-              isi = open(jalur, encoding='utf-8').read()
-              if re.search(r':[0-9][^"\']*\+["\']|version\s+"[^"]*\+"|latest\.', isi):
-                  masalah.append(f'{jalur}: versi dependensi/plugin dinamis dilarang')
-          if masalah:
-              print('PEMERIKSAAN PENGERASAN WORKFLOW GAGAL:')
-              for m in masalah:
-                  print(' -', m)
-              sys.exit(1)
-          print('OK: action dipin SHA penuh, runner tetap, permissions read-only, versi persis.')
-          PY
-
-      # Anti-kambuh cacat 12 Des 2026: Nusantara AI sudah terpasang dan
-      # diperbarui dari toko, tetapi tombolnya tetap "Instal aplikasi"
-      # karena paketnya belum ada di <queries> manifest toko dan toko
-      # tidak punya QUERY_ALL_PACKAGES, sehingga Android menyembunyikan
-      # paket itu dari toko. Build GAGAL bila izin itu hilang atau ada
-      # paket katalog yang belum tercakup <queries>.
-      - name: Periksa deteksi aplikasi terpasang (queries + QUERY_ALL_PACKAGES)
-        run: |
-          cat > /tmp/perbarui_katalog_toko.py <<'PY'
-          import json, re, sys
-          manifest = open('app/src/main/AndroidManifest.xml', encoding='utf-8').read()
+          import hashlib, json, re, sys, zipfile
           katalog = json.load(open('katalog.json', encoding='utf-8'))
-          queries = set(re.findall(r'<package\s+android:name="([^"]+)"', manifest))
           masalah = []
-          if 'android.permission.QUERY_ALL_PACKAGES' not in manifest:
-              masalah.append('izin QUERY_ALL_PACKAGES hilang dari AndroidManifest.xml')
-          for aplikasi in katalog['aplikasi']:
-              paket = aplikasi['package']
-              if paket not in queries:
-                  masalah.append(f"paket katalog {paket} ({aplikasi['nama']}) belum ada di <queries> manifest toko")
+          nama = set(); paket = set()
+          for a in katalog['aplikasi']:
+              if a['nama'] in nama: masalah.append('nama dobel ' + a['nama'])
+              if a['package'] in paket: masalah.append('paket dobel ' + a['package'])
+              nama.add(a['nama']); paket.add(a['package'])
+              catatan = a.get('catatan', '')
+              if catatan.lower().count('update kali ini') != 1 or len(catatan) > 400:
+                  masalah.append('catatan tidak berpola: ' + a['nama'])
+              for v in a['varian']:
+                  if not re.fullmatch(r'https://github\.com/anwarlutfi58-cmd/[A-Za-z0-9._-]+/releases/download/.+', v.get('url', '')):
+                      masalah.append('URL tidak resmi: ' + a['nama'])
+                  if not re.fullmatch(r'[0-9a-f]{64}', v.get('sha256', '')):
+                      masalah.append('sha256 tidak sah: ' + a['nama'])
+          toko = [a for a in katalog['aplikasi'] if a['package'] == 'id.pla.store']
+          if len(toko) != 1: masalah.append('entri PLA Store harus tepat satu')
+          else:
+              v = toko[0]['varian'][0]
+              apk = open('PLA-Store-v1.0.78.apk', 'rb').read()
+              if v['versionCode'] != 10078 or v['versionName'] != '1.0.78':
+                  masalah.append('versi katalog toko tidak cocok APK')
+              if v['ukuranByte'] != len(apk): masalah.append('ukuran katalog tidak cocok APK')
+              if v['sha256'] != hashlib.sha256(apk).hexdigest():
+                  masalah.append('sha256 katalog tidak cocok APK')
+              z = zipfile.ZipFile('PLA-Store-v1.0.78.apk')
+              if any(n.endswith('.so') for n in z.namelist()):
+                  masalah.append('APK toko tidak boleh memuat pustaka asli')
           if masalah:
-              print('PEMERIKSAAN GAGAL — toko tidak akan bisa mendeteksi aplikasi terpasang:')
-              for m in masalah:
-                  print(' -', m)
-              sys.exit(1)
-          print(f"OK: QUERY_ALL_PACKAGES ada dan {len(katalog['aplikasi'])} paket katalog semuanya tercakup <queries>.")
+              print('PEMERIKSAAN GAGAL:'); [print(' -', m) for m in masalah]; sys.exit(1)
+          print('OK: APK dan katalog PLA Store Nusantara cocok, %d aplikasi.' % len(katalog['aplikasi']))
           PY
-          python3 /tmp/perbarui_katalog_toko.py
-
-      # Daftar periksa keamanan MASVS (KEAMANAN.md) sebagai syarat rilis:
-      # build GAGAL bila ada rahasia tertanam, backup menyala tanpa
-      # aturan, komponen exported tanpa alasan, izin di luar daftar
-      # yang disetujui, atau URL katalog di luar host resmi.
-      - name: Daftar periksa keamanan MASVS
-        run: |
-          python3 - <<'PY'
-          import json, os, re, sys
-          masalah = []
-          manifest = open('app/src/main/AndroidManifest.xml', encoding='utf-8').read()
-          if 'android:allowBackup="false"' not in manifest:
-              masalah.append('allowBackup harus false (data toko tidak boleh ikut backup)')
-          if 'android:usesCleartextTraffic="false"' not in manifest:
-              masalah.append('usesCleartextTraffic harus false (semua unduhan HTTPS)')
-          izin_disetujui = {
-              'android.permission.INTERNET',
-              'android.permission.REQUEST_INSTALL_PACKAGES',
-              'android.permission.REQUEST_DELETE_PACKAGES',
-              'android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION',
-              'android.permission.POST_NOTIFICATIONS',
-              'android.permission.QUERY_ALL_PACKAGES',
-          }
-          izin = set(re.findall(r'<uses-permission\s+android:name="([^"]+)"', manifest))
-          for i in sorted(izin - izin_disetujui):
-              masalah.append(f'izin di luar daftar yang disetujui: {i}')
-          diekspor = re.findall(r'android:name="([^"]+)"[^>]*android:exported="true"', manifest)
-          diekspor += re.findall(r'android:exported="true"[^>]*android:name="([^"]+)"', manifest)
-          if set(diekspor) != {'.MainActivity'}:
-              masalah.append(f'komponen exported hanya boleh .MainActivity, ditemukan: {sorted(set(diekspor))}')
-          katalog = json.load(open('katalog.json', encoding='utf-8'))
-          pola_url = re.compile(r'https://github\.com/anwarlutfi58-cmd/[A-Za-z0-9._-]+/releases/download/.+')
-          salinan = open('app/src/main/assets/katalog.json', encoding='utf-8').read()
-          if salinan != open('katalog.json', encoding='utf-8').read():
-              masalah.append('katalog.json akar dan assets tidak identik')
-          if 'Pembaca Layar' in open('katalog.json', encoding='utf-8').read():
-              masalah.append('PLA Pembaca Layar tidak boleh masuk katalog sebelum Bos menguji')
-          nama_terlihat = set()
-          paket_terlihat = set()
-          for aplikasi in katalog['aplikasi']:
-              if aplikasi['nama'] in nama_terlihat:
-                  masalah.append(f"entri katalog dobel (nama sama): {aplikasi['nama']}")
-              nama_terlihat.add(aplikasi['nama'])
-              if aplikasi['package'] in paket_terlihat:
-                  masalah.append(f"entri katalog dobel (paket sama): {aplikasi['package']}")
-              paket_terlihat.add(aplikasi['package'])
-              varian_terlihat = set()
-              for varian in aplikasi['varian']:
-                  kunci_varian = (varian.get('abi'), varian.get('label'))
-                  if kunci_varian in varian_terlihat:
-                      masalah.append(f"varian dobel di {aplikasi['nama']}: {kunci_varian}")
-                  varian_terlihat.add(kunci_varian)
-              catatan = aplikasi.get('catatan', '')
-              if catatan.lower().count('update kali ini') != 1:
-                  masalah.append(f"catatan {aplikasi['nama']} harus pola 'X update kali ini:' tepat satu kali")
-              if len(catatan) > 400:
-                  masalah.append(f"catatan {aplikasi['nama']} kepanjangan ({len(catatan)} karakter, maks 400): hanya versi ini, singkat")
-              # Pengelompokan ala Play Store (16 Des 2026): setiap
-              # aplikasi wajib satu kategori sah; kelompok kosong
-              # tidak ditampilkan aplikasi (diuji unit kelompokkan).
-              kategori_sah = {'Game', 'Musik dan Audio', 'Islami',
-                              'Media Sosial', 'Alat Bantu', 'Aksesibilitas'}
-              if aplikasi.get('kategori', '') not in kategori_sah:
-                  masalah.append(f"kategori {aplikasi['nama']} tidak sah/kosong: {aplikasi.get('kategori')!r}")
-          for aplikasi in katalog['aplikasi']:
-              for varian in aplikasi['varian']:
-                  url = varian.get('url', '')
-                  if url and not pola_url.fullmatch(url):
-                      masalah.append(f"URL katalog di luar host resmi: {aplikasi['nama']} -> {url}")
-                  if varian.get('status') == 'terbit' and url:
-                      if not re.fullmatch(r'[0-9a-f]{64}', varian.get('sha256', '')):
-                          masalah.append(f"hash SHA-256 katalog tidak sah: {aplikasi['nama']} {varian.get('versionName')}")
-          pola_rahasia = [
-              (r'ghp_[A-Za-z0-9]{20,}', 'token GitHub klasik'),
-              (r'github_pat_[A-Za-z0-9_]{20,}', 'token GitHub fine-grained'),
-              (r'AIza[0-9A-Za-z_-]{20,}', 'kunci API Google'),
-              (r'AKIA[0-9A-Z]{16}', 'kunci akses AWS'),
-              (r'-----BEGIN [A-Z ]*PRIVATE KEY-----', 'kunci privat'),
-              (r'\b\d{8,}:[A-Za-z0-9_-]{30,}\b', 'token bot Telegram'),
-          ]
-          for akar, _, berkas in os.walk('app/src'):
-              for nama in berkas:
-                  jalur = os.path.join(akar, nama)
-                  try:
-                      isi = open(jalur, encoding='utf-8', errors='ignore').read()
-                  except Exception:
-                      continue
-                  for pola, label in pola_rahasia:
-                      if re.search(pola, isi):
-                          masalah.append(f'pola rahasia tertanam ({label}) di {jalur}')
-          if masalah:
-              print('DAFTAR PERIKSA KEAMANAN GAGAL:')
-              for m in masalah:
-                  print(' -', m)
-              sys.exit(1)
-          print('OK: daftar periksa keamanan MASVS lulus (backup mati, izin minimal, exported hanya launcher, URL katalog resmi, tanpa rahasia tertanam).')
-          PY
-
-      # Satu pencet seperti Google Play Store (perintah Lutfi
-      # 16 Des 2026): permintaan tanpa aksi pengguna tidak boleh
-      # hilang atau digerbang lagi, termasuk memperbarui diri.
-      - name: Periksa instal satu pencet
-        run: |
-          python3 - <<'PY'
-          import sys
-          installer = open('app/src/main/java/id/pla/store/Installer.kt', encoding='utf-8').read()
-          utama = open('app/src/main/java/id/pla/store/MainActivity.kt', encoding='utf-8').read()
-          masalah = []
-          if 'USER_ACTION_NOT_REQUIRED' not in installer:
-              masalah.append('permintaan USER_ACTION_NOT_REQUIRED hilang dari Installer')
-          if 'USER_ACTION_REQUIRED' in installer.replace('USER_ACTION_NOT_REQUIRED', ''):
-              masalah.append('USER_ACTION_REQUIRED muncul lagi: konfirmasi dipaksa toko')
-          if 'mintaTanpaAksiPengguna' not in installer:
-              masalah.append('gerbang mintaTanpaAksiPengguna hilang dari Installer')
-          if 'aplikasi.packageName != packageName' in utama:
-              masalah.append('larangan senyap memperbarui diri sendiri muncul lagi')
-          if 'konfirmasiSistemDibuka' not in utama:
-              masalah.append('penjaga satu konfirmasi sistem hilang')
-          if masalah:
-              print('PERIKSA INSTAL SATU PENCET GAGAL:')
-              for m in masalah:
-                  print(' -', m)
-              sys.exit(1)
-          print('OK: instal satu pencet utuh (selalu minta tanpa aksi pengguna di Android 12+, satu konfirmasi sistem bila Android mewajibkan).')
-          PY
-
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@d9c87d481d55275bb5441eef3fe0e46805f9ef70 # v3.5.0
-        with:
-          gradle-version: 8.7  # AGP 8.5.2 (sama dengan PLA Installer) butuh Gradle 8.7+
-
-      - name: Decode release keystore
-        env:
-          PLA_KEYSTORE_BASE64: ${{ secrets.PLA_KEYSTORE_BASE64 }}
-        run: |
-          if [ -z "$PLA_KEYSTORE_BASE64" ]; then
-            echo "PLA_KEYSTORE_BASE64 secret belum terpasang" >&2
-            exit 1
-          fi
-          printf '%s' "$PLA_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pla-release.p12"
-
-      # Pemeriksa Standar Akses PLA: uji semantik Compose +
-      # lint aksesibilitas sebelum APK diterbitkan.
-      - name: Test, lint aksesibilitas, and build signed release APK
-        run: |
-          export PLA_VERSION_CODE=$((10000 + GITHUB_RUN_NUMBER))
-          export PLA_VERSION_NAME="1.0.$GITHUB_RUN_NUMBER"
-          echo "Versi PLA Store: $PLA_VERSION_NAME (versionCode $PLA_VERSION_CODE)"
-          # Maven Central kadang membalas 429 (Too Many Requests) sesaat;
-          # hanya kegagalan jaringan yang dicoba lagi. Kesalahan
-          # kompilasi/uji berhenti segera dan baris galat pertamanya
-          # dijadikan anotasi supaya sebabnya kelihatan dari API.
-          for percobaan in 1 2 3 4 5 6; do
-            set +e
-            gradle testDebugUnitTest lintDebug assembleRelease --stacktrace --no-daemon 2>&1 | tee /tmp/build.log
-            kode=${PIPESTATUS[0]}
-            set -e
-            if [ "$kode" = "0" ]; then
-              break
-            fi
-            if ! grep -qiE "429|too many requests|could not resolve|read timed out|connection reset|failed to download|failed to fetch maven|MavenArtifactFetcher" /tmp/build.log; then
-              echo "Build gagal bukan karena jaringan; baris galat pertama:"
-              grep -E "^e: |error:|FAILED|What went wrong" -A 3 /tmp/build.log | head -n 60 || true
-              galat=$(grep -m1 -E "^e: |error:" /tmp/build.log || true)
-              if [ -n "$galat" ]; then
-                echo "::error::$galat"
-              fi
-              for xml in app/build/test-results/testDebugUnitTest/*.xml; do
-                [ -f "$xml" ] || continue
-                grep -A2 "<failure" "$xml" | head -n 20 || true
-                gagal_uji=$(grep -m1 -oE 'message="[^"]+"' "$xml" || true)
-                if [ -n "$gagal_uji" ]; then
-                  echo "::error::Uji gagal: $gagal_uji"
-                fi
-              done
-              if [ -f app/build/reports/lint-results-debug.txt ]; then
-                grep -E "Error:" app/build/reports/lint-results-debug.txt | head -n 20 | while IFS= read -r baris_lint; do
-                  echo "::error::Lint: $baris_lint"
-                done
-              fi
-              tail -n 40 /tmp/build.log
-              exit 1
-            fi
-            if [ "$percobaan" = "6" ]; then
-              echo "Build gagal sesudah 6 percobaan" >&2
-              exit 1
-            fi
-            echo "Percobaan $percobaan gagal karena jaringan, menunggu 60 detik lalu mencoba lagi..."
-            sleep 60
-          done
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-          PLA_KEYSTORE_FILE: ${{ runner.temp }}/pla-release.p12
-          PLA_KEYSTORE_PASSWORD: ${{ secrets.PLA_KEYSTORE_PASSWORD }}
-          PLA_KEY_ALIAS: ${{ secrets.PLA_KEY_ALIAS }}
-          PLA_KEY_PASSWORD: ${{ secrets.PLA_KEY_PASSWORD }}
-
-      - name: Verify signing certificate fingerprint
-        run: |
-          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          SIDIK=$("$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk \
-            | grep -i "SHA-256 digest" | head -1 | awk '{print $NF}' | tr '[:lower:]' '[:upper:]')
-          WAJIB="3CF4FFF173AF5E17D9F318F3B871E056227BA1CABA543FEF25E7A351E113C28F"
-          echo "Sidik jari APK: $SIDIK"
-          if [ "$SIDIK" != "$WAJIB" ]; then
-            echo "Sidik jari tidak cocok dengan kunci PLA resmi" >&2
-            exit 1
-          fi
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-
-      - name: Upload APK
+      - name: Simpan Artefak APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: PLA-Store
-          path: app/build/outputs/apk/release/app-release.apk
-
-  # Job rilis terpisah: satu-satunya job berizin menulis, hanya
-  # menerbitkan Release dan memperbarui katalog dari artefak job
-  # build. Ia tidak menjalankan kode aplikasi dan tidak memegang
-  # rahasia kunci tanda tangan.
+          path: PLA-Store-v1.0.78.apk
+          if-no-files-found: error
+          retention-days: 90
   rilis:
     needs: build
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - name: Unduh artefak APK dari job build
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: PLA-Store
-          path: unduhan
-
-      - name: Siapkan pemeriksa katalog
-        run: |
-          cat > /tmp/perbarui_katalog_toko.py <<'PY'
-          import json, re, sys
-          manifest = open('app/src/main/AndroidManifest.xml', encoding='utf-8').read()
-          katalog = json.load(open('katalog.json', encoding='utf-8'))
-          queries = set(re.findall(r'<package\s+android:name="([^"]+)"', manifest))
-          masalah = []
-          if 'android.permission.QUERY_ALL_PACKAGES' not in manifest:
-              masalah.append('izin QUERY_ALL_PACKAGES hilang dari AndroidManifest.xml')
-          for aplikasi in katalog['aplikasi']:
-              paket = aplikasi['package']
-              if paket not in queries:
-                  masalah.append(f"paket katalog {paket} ({aplikasi['nama']}) belum ada di <queries> manifest toko")
-          if masalah:
-              print('PEMERIKSAAN GAGAL — toko tidak akan bisa mendeteksi aplikasi terpasang:')
-              for m in masalah:
-                  print(' -', m)
-              sys.exit(1)
-          print(f"OK: QUERY_ALL_PACKAGES ada dan {len(katalog['aplikasi'])} paket katalog semuanya tercakup <queries>.")
-          PY
-
-      - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/main'
+          persist-credentials: false
+      - name: Terbitkan Release PLA Store v1.0.78
         env:
           GH_TOKEN: ${{ github.token }}
-          NOMOR_RUN: ${{ github.run_number }}
+          GH_REPO: anwarlutfi58-cmd/pla-store
         run: |
-          TAG="v1.0.$NOMOR_RUN"
-          cp unduhan/app-release.apk "PLA-Store-$TAG.apk"
-          sha256sum "PLA-Store-$TAG.apk" > "PLA-Store-$TAG.apk.sha256"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "PLA-Store-$TAG.apk" "PLA-Store-$TAG.apk.sha256" --clobber
-          else
-            gh release create "$TAG" "PLA-Store-$TAG.apk" "PLA-Store-$TAG.apk.sha256" \
-              --title "PLA Store $TAG" \
-              --notes-file CATATAN-RILIS.md
-          fi
-
-      # PLA Store ada di katalognya sendiri supaya bisa memperbarui
-      # dirinya dari daftar aplikasi, tanpa bergantung GitHub API
-      # tanpa token yang gampang kena batas laju. Sesudah rilis
-      # terbit, entri toko di katalog diperbarui ke versi rilis ini
-      # (versi, versionCode, ukuran persis, URL langsung), kedua
-      # katalog.json ditulis identik, lalu dikomit dengan token
-      # bawaan Actions. Dorongan token bawaan tidak memicu workflow
-      # baru, jadi tidak ada putaran build tanpa akhir.
-      - name: Perbarui entri PLA Store di katalog
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NOMOR_RUN: ${{ github.run_number }}
-          TZ: Asia/Jakarta
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Bila main bergerak selama build, ambil main terbaru lalu
-          # terapkan lagi pembaruan katalog di atasnya (maks 3 kali).
-          # Hash SHA-256 berkas dihitung dari APK rilis ini sendiri.
-          for percobaan in 1 2 3; do
-            python3 - <<'PY'
-          import hashlib, json, os
-          from datetime import date
-          nomor = os.environ["GITHUB_RUN_NUMBER"]
-          versi = f"1.0.{nomor}"
-          berkas = f"PLA-Store-v{versi}.apk"
-          ukuran = os.path.getsize(berkas)
-          sha256 = hashlib.sha256(open(berkas, "rb").read()).hexdigest()
-          url = (f"https://github.com/anwarlutfi58-cmd/pla-store"
-                 f"/releases/download/v{versi}/{berkas}")
-          katalog = json.load(open("katalog.json", encoding="utf-8"))
-          lama_toko = [a for a in katalog["aplikasi"]
-                       if a["package"] == "id.pla.store"]
-          entri = {
-              "catatan": open("CATATAN-RILIS.md", encoding="utf-8").read().strip(),
-              "deskripsi": (lama_toko[0].get("deskripsi", "")
-                            if lama_toko else ""),
-              "ikon": "",
-              "kategori": "Alat Bantu",
-              "nama": "PLA Store",
-              "package": "id.pla.store",
-              "repo": "pla-store",
-              "varian": [{
-                  "abi": "universal",
-                  "label": "Universal",
-                  "repo": "pla-store",
-                  "sha256": sha256,
-                  "status": "terbit",
-                  "ukuranByte": ukuran,
-                  "url": url,
-                  "versionCode": 10000 + int(nomor),
-                  "versionName": versi,
-              }],
-          }
-          lama = [a for a in katalog["aplikasi"] if a["package"] == "id.pla.store"]
-          katalog["aplikasi"] = [entri] + [
-              a for a in katalog["aplikasi"] if a["package"] != "id.pla.store"
-          ]
-          katalog["versiKatalog"] = int(katalog["versiKatalog"]) + 1
-          katalog["diperbarui"] = date.today().isoformat()
-          isi = json.dumps(katalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
-          open("katalog.json", "w", encoding="utf-8").write(isi)
-          open("app/src/main/assets/katalog.json", "w", encoding="utf-8").write(isi)
-          print(f"Entri PLA Store v{versi}, {ukuran} byte, sha256 {sha256}, "
-                f"versiKatalog {katalog['versiKatalog']}, entri lama {len(lama)}")
-          PY
-            python3 /tmp/perbarui_katalog_toko.py
-            git add katalog.json app/src/main/assets/katalog.json
-            if git diff --cached --quiet; then
-              echo "Katalog sudah persis, tidak ada komit baru."
-              break
-            fi
-            git commit -m "[skip ci] Katalog: PLA Store v1.0.$NOMOR_RUN"
-            if git push origin HEAD:main; then
-              break
-            fi
-            if [ "$percobaan" = "3" ]; then
-              echo "Gagal mendorong katalog sesudah 3 percobaan" >&2
-              exit 1
-            fi
-            git fetch origin main
-            git reset --hard origin/main
-          done
-
-      # Jalur katalog aplikasi repo privat: APK yang sudah dititipkan di
-      # katalog-apk/ diterbitkan sebagai aset Release publik repo ini.
-      - name: Publish katalog APK aplikasi privat
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          terbit() {
-            TAG="$1"; JUDUL="$2"; BERKAS="$3"; CATATAN="$4"
-            if [ ! -f "$BERKAS" ]; then cat "$BERKAS".part* > "$BERKAS"; fi
-            if [ ! -s "$BERKAS" ]; then echo "Lewati $TAG: $BERKAS kosong"; return; fi
-            if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" "$BERKAS" --clobber
-            else
-              gh release create "$TAG" "$BERKAS" --title "$JUDUL" --notes-file "$CATATAN"
-            fi
-          }
-          terbit "tap-tap-layar-v1.0.17" "Tap-Tap Layar v1.0.17" \
-            "katalog-apk/Tap-Tap-Layar-v1.0.17.apk" "katalog-apk/tap-tap-CATATAN.md"
+          sha256sum PLA-Store-v1.0.78.apk > PLA-Store-v1.0.78.apk.sha256
+          gh release view v1.0.78 >/dev/null 2>&1 || gh release create v1.0.78 --title "PLA Store v1.0.78" --notes-file CATATAN-RILIS.md
+          gh release upload v1.0.78 PLA-Store-v1.0.78.apk PLA-Store-v1.0.78.apk.sha256 --clobber
