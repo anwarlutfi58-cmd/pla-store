@@ -1,1 +1,1 @@
-PLA Store update kali ini: PLA Store kini punya logo sendiri motif jagat Nusantara, teks tampil utuh dengan huruf halus seperti sebelumnya dan label terbaca utuh, dan aplikasi baru berkategori baru langsung muncul sesudah Segarkan Katalog tanpa memperbarui toko.
+PLA Store update kali ini: sisa nama lama di dalam berkas toko dibersihkan, sekarang seluruh isi APK bernama PLA Store dengan paket id.pla.store. Tampilan, logo, teks utuh, kelompok katalog, dan cara unduh pasang tidak berubah.

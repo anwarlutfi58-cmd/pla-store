@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - name: Periksa APK PLA Store Nusantara dan katalog
         run: |
-          echo "03715e0b768b096b56a27b0bc943c1b7ad1b931dec2c9a33a2ab6bbcc3e05d7d  PLA-Store-v1.0.79.apk" | sha256sum -c -
+          echo "305a9cd645602ce7b358d4c86cad5247c3a74ce247675a6bba3c9c8496c6ad81  PLA-Store-v1.0.80.apk" | sha256sum -c -
           cmp katalog.json app/src/main/assets/katalog.json
           python3 - <<'PY'
           import hashlib, json, re, sys, zipfile
@@ -45,17 +45,19 @@ jobs:
           if len(toko) != 1: masalah.append('entri PLA Store harus tepat satu')
           else:
               v = toko[0]['varian'][0]
-              apk = open('PLA-Store-v1.0.79.apk', 'rb').read()
-              if v['versionCode'] != 10079 or v['versionName'] != '1.0.79':
+              apk = open('PLA-Store-v1.0.80.apk', 'rb').read()
+              if v['versionCode'] != 10080 or v['versionName'] != '1.0.80':
                   masalah.append('versi katalog toko tidak cocok APK')
               if v['ukuranByte'] != len(apk): masalah.append('ukuran katalog tidak cocok APK')
               if v['sha256'] != hashlib.sha256(apk).hexdigest():
                   masalah.append('sha256 katalog tidak cocok APK')
-              z = zipfile.ZipFile('PLA-Store-v1.0.79.apk')
+              z = zipfile.ZipFile('PLA-Store-v1.0.80.apk')
               if 'res/mipmap-xxxhdpi-v4/ic_launcher.png' not in z.namelist():
                   masalah.append('ikon PLA Store tidak ada di APK')
               if any(n.endswith('.so') for n in z.namelist()):
                   masalah.append('APK toko tidak boleh memuat pustaka asli')
+              if b'ujitoko' in apk.lower():
+                  masalah.append('sisa nama lama uji toko di dalam APK')
           if masalah:
               print('PEMERIKSAAN GAGAL:'); [print(' -', m) for m in masalah]; sys.exit(1)
           print('OK: APK dan katalog PLA Store Nusantara cocok, %d aplikasi.' % len(katalog['aplikasi']))
@@ -64,7 +66,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: PLA-Store
-          path: PLA-Store-v1.0.79.apk
+          path: PLA-Store-v1.0.80.apk
           if-no-files-found: error
           retention-days: 90
   rilis:
@@ -76,11 +78,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: Terbitkan Release PLA Store v1.0.79
+      - name: Terbitkan Release PLA Store v1.0.80
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: anwarlutfi58-cmd/pla-store
         run: |
-          sha256sum PLA-Store-v1.0.79.apk > PLA-Store-v1.0.79.apk.sha256
-          gh release view v1.0.79 >/dev/null 2>&1 || gh release create v1.0.79 --title "PLA Store v1.0.79" --notes-file CATATAN-RILIS.md
-          gh release upload v1.0.79 PLA-Store-v1.0.79.apk PLA-Store-v1.0.79.apk.sha256 --clobber
+          sha256sum PLA-Store-v1.0.80.apk > PLA-Store-v1.0.80.apk.sha256
+          gh release view v1.0.80 >/dev/null 2>&1 || gh release create v1.0.80 --title "PLA Store v1.0.80" --notes-file CATATAN-RILIS.md
+          gh release upload v1.0.80 PLA-Store-v1.0.80.apk PLA-Store-v1.0.80.apk.sha256 --clobber
