@@ -221,8 +221,8 @@
    ]
   },
   {
-   "catatan": "Nusantara AI update kali ini: Konsultasi Kesehatan AI tidak lagi menampilkan keterangan disclaimer, langsung memberi saran terbaik.",
-   "deskripsi": "Nusantara AI adalah aplikasi Islami PLA.\n\n## Isinya\n\nAl-Qur'an per ayat dan per surat dengan audio, kumpulan doa, jadwal salat, dan pengingat puasa sunnah.\n\nSatu berkas untuk HP 32-bit dan 64-bit.",
+   "catatan": "Nusantara AI update kali ini: pencarian Al-Qur'an per mode sebelum qari, Favorit sebelah Kembali dan menu Favorit Beranda, Terakhir Kali Didengar teks dan audio. Notifikasi puasa sesuai masanya dengan Aktifkan/Nonaktifkan, Ramadan mengikuti Muhammadiyah KHGT atau NU isbat Kemenag, jadwal sholat sunnah diperbaiki.",
+   "deskripsi": "Nusantara AI adalah aplikasi Islami PLA.\n\n## Al-Qur'an\n\nAl-Qur'an per ayat, per surat, dan per juz dengan audio dan terjemahan. Pencarian sendiri-sendiri tiap mode sebelum tombol qari, tombol Favorit di sebelah Kembali, menu Favorit di Beranda, dan Terakhir Kali Didengar/Dibaca mode teks dan audio terpisah.\n\n## Ibadah harian\n\nKumpulan doa, hadis, jadwal salat, dan pengingat puasa sunnah serta sholat sunnah yang bisa diaktifkan atau dinonaktifkan satu-satu. Ramadan mengikuti pilihan Muhammadiyah atau NU tanpa isi manual.\n\nSatu berkas untuk HP 32-bit dan 64-bit.",
    "ikon": "",
    "kategori": "Islami",
    "nama": "Nusantara AI",
@@ -233,12 +233,12 @@
      "abi": "universal",
      "label": "Universal",
      "repo": "Nusantara",
-     "sha256": "8e1fbb2d005ad9535539ec3a04db781f34a2811a0d483cf0085746bc8cca1c13",
+     "sha256": "e6eb32d9d0d97f6fa14886ba315fe921c284e263fda160a90a030bf47fc8e242",
      "status": "terbit",
-     "ukuranByte": 14441627,
-     "url": "https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/v1.0.43/Nusantara-AI-v1.0.43.apk",
-     "versionCode": 43,
-     "versionName": "1.0.43"
+     "ukuranByte": 14485055,
+     "url": "https://github.com/anwarlutfi58-cmd/Nusantara/releases/download/v1.0.44/Nusantara-AI-v1.0.44.apk",
+     "versionCode": 44,
+     "versionName": "1.0.44"
     }
    ]
   },
@@ -265,8 +265,8 @@
    ]
   }
  ],
- "diperbarui": "2026-12-31",
+ "diperbarui": "2027-01-01",
  "sidikJariWajib": "3C:F4:FF:F1:73:AF:5E:17:D9:F3:18:F3:B8:71:E0:56:22:7B:A1:CA:BA:54:3F:EF:25:E7:A3:51:E1:13:C2:8F",
  "tandaTangan": "",
- "versiKatalog": 67
+ "versiKatalog": 68
 }
